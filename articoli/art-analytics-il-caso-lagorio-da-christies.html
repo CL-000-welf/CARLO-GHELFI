@@ -5,21 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Art Analytics — Valutare un'opera tra stime degli esperti e dati d'asta: il caso Lagorio da Christie's</title>
 
-<!-- SEO Primario & Canonical -->
+  <!-- SEO Primario & Canonical -->
   <meta name="description" content="Analisi empirica ex-post dell'asta Christie's 24570/31216 (148 lotti) e verifica bayesiana rispetto a un'offerta privata pre-asta al 333,3% su un'opera di Lev Feliksovič Lagorio." />
   <meta name="author" content="Carlo Ghelfi" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://carloghelfi.it/articoli/art-analytics-il-caso-lagorio-da-christies.html" />
 
   <!-- Favicon & Mobile Icons -->
-  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#1e4e68" />
 
-  <!-- Open Graph & Twitter Card (Anteprima Social con og-lagorio.png) -->
+  <!-- Open Graph & Twitter Card -->
   <meta property="og:type" content="article" />
   <meta property="og:locale" content="it_IT" />
   <meta property="og:site_name" content="Carlo Ghelfi" />
@@ -35,7 +34,7 @@
   <meta name="twitter:description" content="Analisi quantitativa ex-post della vendita Christie's 24570/31216 e verifica probabilistica bayesiana." />
   <meta name="twitter:image" content="https://carloghelfi.it/assets/img/og-lagorio.png" />
 
-  <!-- Dati Strutturati JSON-LD per Google (Articolo / Studio) -->
+  <!-- Dati Strutturati JSON-LD per Google -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -63,9 +62,7 @@
   }
   </script>
 
-
-  
-  <!-- Google Fonts: Tipografia Editoriale & Scientifica -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
@@ -94,16 +91,18 @@
     };
   </script>
 
-  <!-- KaTeX per formule matematiche LaTeX -->
+  <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
-  <!-- Plotly.js per grafici interattivi -->
+  <!-- Plotly.js -->
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 
   <style>
-    body {
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
       background-color: #fafaf8;
       color: #1a202c;
       font-family: 'Inter', system-ui, sans-serif;
@@ -117,7 +116,7 @@
     .drop-cap::first-letter {
       float: left;
       font-family: 'Newsreader', Georgia, serif;
-      font-size: 3.4rem;
+      font-size: 3.2rem;
       line-height: 0.85;
       padding-top: 4px;
       padding-right: 10px;
@@ -126,11 +125,11 @@
       font-weight: 600;
     }
 
-    /* Slider personalizzato */
+    /* Slider personalizzato touch-friendly */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      height: 6px;
+      height: 8px;
       background: #cbd5e1;
       border-radius: 999px;
       outline: none;
@@ -138,44 +137,36 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #276749;
       cursor: pointer;
       border: 3px solid #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
     }
 
-    /* Stile personalizzato e compatto per la Plotly ModeBar (su singola riga) */
+    /* ModeBar compatta */
     .js-plotly-plot .plotly .modebar {
-      top: 6px !important;
-      right: 8px !important;
+      top: 4px !important;
+      right: 4px !important;
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
       align-items: center !important;
       gap: 2px !important;
       background: rgba(255, 255, 255, 0.95) !important;
-      backdrop-filter: blur(4px);
       border: 1px solid #e2e8f0 !important;
       border-radius: 8px !important;
       padding: 2px 4px !important;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
       width: auto !important;
-      max-width: none !important;
       z-index: 20 !important;
     }
 
     .js-plotly-plot .plotly .modebar-group {
       display: inline-flex !important;
       flex-direction: row !important;
-      flex-wrap: nowrap !important;
-      align-items: center !important;
       background: transparent !important;
       padding: 0 !important;
       margin: 0 !important;
@@ -185,69 +176,40 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      width: 25px !important;
-      height: 25px !important;
+      width: 24px !important;
+      height: 24px !important;
       padding: 3px !important;
       border-radius: 5px !important;
-      transition: background-color 0.15s ease, transform 0.1s ease !important;
     }
 
     .js-plotly-plot .plotly .modebar-btn svg {
-      width: 14px !important;
-      height: 14px !important;
+      width: 13px !important;
+      height: 13px !important;
     }
 
     .js-plotly-plot .plotly .modebar-btn path {
       fill: #334155 !important;
     }
 
-    .js-plotly-plot .plotly .modebar-btn:hover {
-      background-color: #f1f5f9 !important;
-    }
-
-    .js-plotly-plot .plotly .modebar-btn:hover path,
-    .js-plotly-plot .plotly .modebar-btn.active path {
-      fill: #0f3d5e !important;
-    }
-
-    /* Stili di stampa puliti */
     @media print {
-      body {
-        background-color: #ffffff !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .chart-card {
-        break-inside: avoid;
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
+      body { background-color: #ffffff !important; }
+      .no-print { display: none !important; }
+      .chart-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
   </style>
 </head>
 <body class="selection:bg-slatebrand/15 selection:text-slatebrand">
 
-  <!-- Barra superiore sticky di navigazione e stampa -->
+  <!-- Barra superiore sticky (pulita per mobile e desktop) -->
   <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stone-200/80 no-print">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 shrink-0">
-
-
-<div class="flex items-center gap-2.5 shrink-0">
-        <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 hover:text-slatebrand transition-colors mr-1" title="Torna alla Home di Carlo Ghelfi">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 h-13 sm:h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="../index.html" class="inline-flex items-center gap-1 text-xs font-medium text-stone-700 hover:text-slatebrand transition-colors shrink-0 py-1 px-2 rounded-md hover:bg-stone-100" title="Torna alla Home di Carlo Ghelfi">
           <span>← Home</span>
         </a>
-        <span class="text-stone-300">|</span>
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-slatebrand shrink-0"></span>
-        <span class="font-mono text-xs tracking-wider uppercase text-slatebrand font-semibold whitespace-nowrap">Art Analytics</span>
-        <span class="hidden lg:inline text-stone-300">|</span>
-        <span class="hidden lg:inline text-xs text-stone-500 whitespace-nowrap">Christie’s Sale 24570/31216</span>
-      </div>
-
-        
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-slatebrand shrink-0"></span>
-        <span class="font-mono text-xs tracking-wider uppercase text-slatebrand font-semibold whitespace-nowrap">Art Analytics</span>
+        <span class="text-stone-300 shrink-0">|</span>
+        <span class="inline-block w-2 h-2 rounded-full bg-slatebrand shrink-0"></span>
+        <span class="font-mono text-[11px] sm:text-xs tracking-wider uppercase text-slatebrand font-semibold truncate">Art Analytics</span>
         <span class="hidden lg:inline text-stone-300">|</span>
         <span class="hidden lg:inline text-xs text-stone-500 whitespace-nowrap">Christie’s Sale 24570/31216</span>
       </div>
@@ -260,88 +222,85 @@
         <a href="#implicazioni" class="hover:text-slatebrand transition-colors whitespace-nowrap">4. Implicazioni</a>
       </nav>
 
-      <button onclick="window.print()" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-700 bg-white border border-stone-300 hover:border-slatebrand hover:text-slatebrand hover:bg-slatebrand/[0.03] shadow-2xs transition-all cursor-pointer">
+      <button onclick="window.print()" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-700 bg-white border border-stone-300 hover:border-slatebrand hover:text-slatebrand shadow-2xs transition-all cursor-pointer">
         <svg class="w-3.5 h-3.5 text-slatebrand shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
         </svg>
-        <span>Stampa / PDF</span>
+        <span class="hidden sm:inline">Stampa / PDF</span>
+        <span class="sm:hidden">PDF</span>
       </button>
     </div>
   </header>
 
   <!-- Contenitore Principale dell'Articolo -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20">
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-20">
     <article>
       <!-- Testata Editoriale -->
-      <header class="max-w-3xl mx-auto text-center sm:text-left mb-10">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slatebrand/10 text-slatebrand font-mono text-xs font-semibold tracking-wider uppercase mb-4">
+      <header class="max-w-3xl mx-auto text-left mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slatebrand/10 text-slatebrand font-mono text-[11px] sm:text-xs font-semibold tracking-wider uppercase mb-4">
           <span>Art Analytics &amp; Decisioni in Condizioni di Incertezza</span>
         </div>
 
-        <h1 class="editorial-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-ink leading-[1.15] tracking-tight mb-4">
+        <h1 class="editorial-serif text-[1.85rem] sm:text-4xl lg:text-[2.75rem] font-bold text-ink leading-[1.18] tracking-tight mb-4">
           Valutare un’opera tra stime degli esperti e dati d’asta: il caso Lagorio da Christie’s
         </h1>
 
-        <p class="text-lg sm:text-xl text-stone-600 font-light leading-relaxed mb-6">
+        <p class="text-base sm:text-xl text-stone-600 font-light leading-relaxed mb-6">
           Analisi empirica ex-post della vendita <em>Christie’s 24570/31216</em> e verifica probabilistica rispetto a un’offerta privata pre-asta pari al <span class="font-semibold text-emeraldbrand">333,3% della stima minima</span>.
         </p>
 
         <!-- Metadati del Catalogo -->
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2 pt-4 border-t border-stone-200 text-xs text-stone-500 font-mono">
-          <span class="flex items-center gap-1.5">
-            <strong class="text-stone-700 font-semibold">Catalogo:</strong> Christie’s Old Masters to Modern Day Sale (Sale 24570/31216)
-          </span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 border-t border-stone-200 text-xs text-stone-500 font-mono">
+          <span><strong class="text-stone-700 font-semibold">Catalogo:</strong> Christie’s Sale 24570/31216</span>
           <span class="hidden sm:inline text-stone-300">•</span>
           <span><strong class="text-stone-700 font-semibold">148</strong> lotti aggiudicati su 183 (80,9%)</span>
           <span class="hidden sm:inline text-stone-300">•</span>
-          <span><strong class="text-stone-700 font-semibold">Ricavo totale:</strong> £4.607.104 (incl. buyer’s premium)</span>
+          <span><strong class="text-stone-700 font-semibold">Ricavo totale:</strong> £4.607.104</span>
         </div>
       </header>
 
       <!-- Box Sintesi della Decisione + KPI Cards -->
-      <section id="sintesi" class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-8 mb-14">
-        <div class="flex flex-col lg:flex-row lg:items-start gap-6 justify-between mb-6">
-          <div class="max-w-2xl">
-            <div class="flex flex-wrap items-center gap-2 mb-2">
-              <span class="px-2.5 py-0.5 rounded-md bg-emeraldbrand/10 text-emeraldbrand font-mono text-xs font-semibold uppercase tracking-wide">Sintesi della decisione</span>
-              <span class="text-xs text-stone-400 font-mono">Case Study • Lev Feliksovič Lagorio (XIX sec.)</span>
-            </div>
-            <p class="text-stone-700 text-sm sm:text-base leading-relaxed">
-              Rinunciare alla gara in sala per accettare una vendita privata pre-asta al <strong class="text-emeraldbrand font-semibold">333,3% della stima minima</strong> (£100.000) su un dipinto XIX secolo di <strong>Lev Feliksovič Lagorio</strong> (stima di catalogo <strong>£30.000–£50.000</strong>, collocato nello scaglione statistico di stima minima £30.000–£34.999) ha permesso di incassare un multiplo superiore al <strong>95,9% dell’intera asta</strong> e superiore al <strong>100% dei lotti omologhi</strong> per epoca e fascia di base d’asta, il cui massimo assoluto in sala si è fermato al <strong class="text-burntorange font-semibold">234,7%</strong>.
-            </p>
+      <section id="sintesi" class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-8 mb-12 sm:mb-14">
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-emeraldbrand/10 text-emeraldbrand font-mono text-xs font-semibold uppercase tracking-wide">Sintesi della decisione</span>
+            <span class="text-xs text-stone-400 font-mono">Case Study • Lev Feliksovič Lagorio (XIX sec.)</span>
           </div>
+          <p class="text-stone-700 text-sm sm:text-base leading-relaxed">
+            Rinunciare alla gara in sala per accettare una vendita privata pre-asta al <strong class="text-emeraldbrand font-semibold">333,3% della stima minima</strong> (£100.000) su un dipinto XIX secolo di <strong>Lev Feliksovič Lagorio</strong> (stima di catalogo <strong>£30.000–£50.000</strong>, collocato nello scaglione statistico di stima minima £30.000–£34.999) ha permesso di incassare un multiplo superiore al <strong>95,9% dell’intera asta</strong> e superiore al <strong>100% dei lotti omologhi</strong> per epoca e fascia di base d’asta, il cui massimo assoluto in sala si è fermato al <strong class="text-burntorange font-semibold">234,7%</strong>.
+          </p>
         </div>
 
         <!-- 4 KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-stone-100">
-          <div class="p-4 rounded-xl bg-emeraldbrand/[0.05] border border-emeraldbrand/20">
-            <div class="text-xs font-mono uppercase tracking-wider text-emeraldbrand font-semibold mb-1">Offerta Privata</div>
-            <div class="text-2xl sm:text-3xl font-bold text-emeraldbrand font-mono">333,3%</div>
-            <div class="text-xs text-stone-600 mt-1">Pari a £100.000 su stima min. £30.000</div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t border-stone-100">
+          <div class="p-3.5 sm:p-4 rounded-xl bg-emeraldbrand/[0.05] border border-emeraldbrand/20">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-emeraldbrand font-semibold mb-1">Offerta Privata</div>
+            <div class="text-xl sm:text-3xl font-bold text-emeraldbrand font-mono">333,3%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">£100.000 su base £30.000</div>
           </div>
 
-          <div class="p-4 rounded-xl bg-slatebrand/[0.04] border border-slatebrand/15">
-            <div class="text-xs font-mono uppercase tracking-wider text-slatebrand font-semibold mb-1">Percentile Asta</div>
-            <div class="text-2xl sm:text-3xl font-bold text-slatebrand font-mono">95,9%</div>
-            <div class="text-xs text-stone-600 mt-1">Superati 142 lotti su 148 aggiudicati in catalogo</div>
+          <div class="p-3.5 sm:p-4 rounded-xl bg-slatebrand/[0.04] border border-slatebrand/15">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slatebrand font-semibold mb-1">Percentile Asta</div>
+            <div class="text-xl sm:text-3xl font-bold text-slatebrand font-mono">95,9%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">Superati 142 lotti su 148</div>
           </div>
 
-          <div class="p-4 rounded-xl bg-burntorange/[0.05] border border-burntorange/20">
-            <div class="text-xs font-mono uppercase tracking-wider text-burntorange font-semibold mb-1">Max Lotti Omologhi</div>
-            <div class="text-2xl sm:text-3xl font-bold text-burntorange font-mono">234,7%</div>
-            <div class="text-xs text-stone-600 mt-1">Cella XIX sec. + £30k–£34.9k (3 lotti, battuti al 100%)</div>
+          <div class="p-3.5 sm:p-4 rounded-xl bg-burntorange/[0.05] border border-burntorange/20">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-burntorange font-semibold mb-1">Max Omologhi</div>
+            <div class="text-xl sm:text-3xl font-bold text-burntorange font-mono">234,7%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">XIX sec. + £30k–£34.9k (3 lotti)</div>
           </div>
 
-          <div class="p-4 rounded-xl bg-stone-100/80 border border-stone-200/80">
-            <div class="text-xs font-mono uppercase tracking-wider text-stone-600 font-semibold mb-1">Rischio Invenduto</div>
-            <div class="text-2xl sm:text-3xl font-bold text-ink font-mono">19,1%</div>
-            <div class="text-xs text-stone-600 mt-1">35 lotti su 183 invenduti (incluso l'unico lotto affine)</div>
+          <div class="p-3.5 sm:p-4 rounded-xl bg-stone-100/80 border border-stone-200/80">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-stone-600 font-semibold mb-1">Rischio Invenduto</div>
+            <div class="text-xl sm:text-3xl font-bold text-ink font-mono">19,1%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">35 lotti su 183 invenduti</div>
           </div>
         </div>
       </section>
 
       <!-- SEZIONE 1 -->
-      <section id="eterogeneita" class="mb-16">
+      <section id="eterogeneita" class="mb-14 sm:mb-16">
         <div class="max-w-3xl mx-auto mb-8">
           <span class="font-mono text-xs uppercase tracking-widest text-slatebrand font-semibold block mb-2">Sezione 01</span>
           <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
@@ -356,8 +315,7 @@
             Per confrontare correttamente opere di valore diverso, normalizziamo ciascun prezzo di aggiudicazione $P_i$ (comprensivo di <em>buyer’s premium</em>) rispetto alla stima minima di catalogo $E_{\min,i}$, definendo il <strong>multiplo percentuale</strong>:
           </p>
 
-          <!-- Formula 1 KaTeX -->
-          <div class="my-6 py-4 px-6 bg-white rounded-xl border border-stone-200 shadow-2xs text-center overflow-x-auto">
+          <div class="my-6 py-4 px-4 sm:px-6 bg-white rounded-xl border border-stone-200 shadow-2xs text-center overflow-x-auto">
             $$M_i = \frac{P_i}{E_{\min,i}} \times 100$$
             <p class="text-xs text-stone-500 mt-2 font-mono">Dove $M_i = 100\%$ indica un’aggiudicazione esattamente pari alla stima minima di catalogo.</p>
           </div>
@@ -366,17 +324,17 @@
             Osservare unicamente il ricarico medio della vendita — che nell’asta Christie’s 24570/31216 si attesta complessivamente attorno al <strong>152,0%</strong> della stima minima, oscillando tra il 115,2% e il 243,2% a seconda dello scaglione — conduce a conclusioni fuorvianti. Una media aggregata risente della composizione qualitativa del catalogo e nasconde tre fenomeni strutturali:
           </p>
 
-          <ul class="space-y-3 text-stone-700 my-6 bg-white p-6 rounded-xl border border-stone-200/80">
+          <ul class="space-y-3 text-stone-700 my-6 bg-white p-5 sm:p-6 rounded-xl border border-stone-200/80 text-sm sm:text-base">
             <li class="flex items-start gap-3">
-              <span class="mt-1.5 w-2 h-2 rounded-full bg-slatebrand shrink-0"></span>
+              <span class="mt-2 w-2 h-2 rounded-full bg-slatebrand shrink-0"></span>
               <span><strong>Concentrazione attorno alla stima minima:</strong> ben 57 lotti su 148 (il <strong>38,5%</strong>) si sono aggiudicati tra il 100% e il 150% della stima minima, mentre 33 lotti (il <strong>22,3%</strong>) hanno chiuso al di sotto o in linea con il 100%.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="mt-1.5 w-2 h-2 rounded-full bg-emeraldbrand shrink-0"></span>
+              <span class="mt-2 w-2 h-2 rounded-full bg-emeraldbrand shrink-0"></span>
               <span><strong>Rarità della coda destra (oltre il 333,3%):</strong> su 148 lotti con prezzo pubblicato, soltanto <strong>6 opere (il 4,1%)</strong> hanno superato la soglia del 333,3% realizzata per il Lagorio.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="mt-1.5 w-2 h-2 rounded-full bg-burntorange shrink-0"></span>
+              <span class="mt-2 w-2 h-2 rounded-full bg-burntorange shrink-0"></span>
               <span><strong>Effetto "taglia" dei multipli:</strong> cinque dei sei <em>exploit</em> superiori al 333,3% riguardano lotti di piccola taglia economica con stima minima inferiore a £20.000 (<em>The Flight into Egypt</em> al 480,0% nella fascia £40k è l’unica eccezione). Nelle fasce basse basta la competizione tra due offerenti per triplicare la base; al salire della stima iniziale, i multipli si comprimono fisiologicamente.</span>
             </li>
           </ul>
@@ -384,42 +342,38 @@
 
         <!-- GRAFICO INTERATTIVO 1 -->
         <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 pb-4 border-b border-stone-100">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-stone-100">
             <div>
               <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 1 • Dispersione per Scaglione</div>
-              <h3 class="editorial-serif text-xl sm:text-2xl font-bold text-ink">Prezzo finale rispetto alla stima minima per fascia di prezzo</h3>
-              <p class="text-xs text-stone-500 mt-0.5">Christie’s 24570 • 148 lotti con prezzo pubblicato • Scaglioni da £5.000 della stima minima</p>
+              <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Prezzo finale rispetto alla stima minima per fascia di prezzo</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Christie’s 24570 • 148 lotti • Scaglioni da £5.000</p>
             </div>
 
-            <!-- Controlli Filtro -->
-            <div class="flex flex-wrap items-center gap-2 shrink-0 no-print" id="chart1-filters">
-              <button data-filter="all" class="filter-btn-1 active whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-slatebrand text-white border border-slatebrand shadow-2xs transition-all cursor-pointer">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 no-print" id="chart1-filters">
+              <button data-filter="all" class="filter-btn-1 active whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-slatebrand text-white border border-slatebrand shadow-2xs transition-all cursor-pointer">
                 Tutti (148)
               </button>
-              <button data-filter="lagorio" class="filter-btn-1 whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-stone-50 text-stone-700 border border-stone-200 hover:border-slatebrand/50 hover:bg-slatebrand/[0.04] transition-all cursor-pointer">
-                Fascia Lagorio (£30k–£34.9k)
+              <button data-filter="lagorio" class="filter-btn-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-stone-50 text-stone-700 border border-stone-200 hover:border-slatebrand/50 transition-all cursor-pointer">
+                Fascia Lagorio (£30k)
               </button>
-              <button data-filter="exploit" class="filter-btn-1 whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-stone-50 text-stone-700 border border-stone-200 hover:border-slatebrand/50 hover:bg-slatebrand/[0.04] transition-all cursor-pointer">
+              <button data-filter="exploit" class="filter-btn-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-stone-50 text-stone-700 border border-stone-200 hover:border-slatebrand/50 transition-all cursor-pointer">
                 Exploit &gt; 333,3% (6)
               </button>
             </div>
           </div>
 
-          <!-- Area Plot 1 -->
-          <div id="plot-brackets" class="w-full h-[460px] sm:h-[520px] mt-2"></div>
+          <div id="plot-brackets" class="w-full h-[370px] sm:h-[520px] mt-2"></div>
 
-          <!-- Didascalia Esplicativa -->
           <div class="mt-3 pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone-500">
-            <p>
-              <strong>Lettura:</strong> Le barre ombreggiate indicano l’intervallo <em>Minimo–Massimo</em> di ogni scaglione; i punti pieni blu rappresentano la <em>Media</em>. Nella fascia del Lagorio (<strong>£30k–£34.9k</strong>, 11 lotti), la media è <strong>160,6%</strong> e il massimo assoluto si ferma al <strong>256,0%</strong>.
+            <p class="leading-relaxed">
+              <strong>Lettura:</strong> Tocca un punto o una barra per i dettagli. Nella fascia del Lagorio (<strong>£30k–£34.9k</strong>, 11 lotti), la media è <strong>160,6%</strong> e il massimo assoluto si ferma al <strong>256,0%</strong>.
             </p>
-            <span class="font-mono text-[11px] text-stone-400 shrink-0">Usa i pulsanti + / − per lo zoom e la casetta per il reset</span>
           </div>
         </div>
       </section>
 
       <!-- SEZIONE 2 -->
-      <section id="secoli" class="mb-16">
+      <section id="secoli" class="mb-14 sm:mb-16">
         <div class="max-w-3xl mx-auto mb-8">
           <span class="font-mono text-xs uppercase tracking-widest text-slatebrand font-semibold block mb-2">Sezione 02</span>
           <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
@@ -435,64 +389,59 @@
           </p>
         </div>
 
-        <!-- GRAFICO INTERATTIVO 2: Confronto per Secolo -->
-        <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8 mb-10">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 pb-4 border-b border-stone-100">
+        <!-- GRAFICO INTERATTIVO 2 -->
+        <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8 mb-8 sm:mb-10">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-stone-100">
             <div>
               <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 2 • Distribuzione Storica</div>
-              <h3 class="editorial-serif text-xl sm:text-2xl font-bold text-ink">Prezzo finale rispetto alla stima minima per secolo (XIII – XX)</h3>
-              <p class="text-xs text-stone-500 mt-0.5">148 lotti aggiudicati • Ricavo complessivo £4.607.104 (incl. buyer’s premium)</p>
+              <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Prezzo finale rispetto alla stima minima per secolo (XIII – XX)</h3>
+              <p class="text-xs text-stone-500 mt-0.5">148 lotti aggiudicati • Ricavo £4.607.104</p>
             </div>
 
-            <!-- Toggle confronto diretto XIX secolo -->
             <div class="flex items-center gap-2 shrink-0 no-print">
-              <button id="toggle-xix-compare" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-burntorange/[0.08] text-burntorange border border-burntorange/30 hover:bg-burntorange/[0.15] transition-all cursor-pointer inline-flex items-center gap-2">
+              <button id="toggle-xix-compare" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-burntorange/[0.08] text-burntorange border border-burntorange/30 hover:bg-burntorange/[0.15] transition-all cursor-pointer inline-flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-burntorange shrink-0"></span>
                 <span>Confronto XIX sec. (£30k–£34.9k)</span>
               </button>
             </div>
           </div>
 
-          <div id="plot-centuries" class="w-full h-[450px] sm:h-[500px] mt-2"></div>
+          <div id="plot-centuries" class="w-full h-[360px] sm:h-[500px] mt-2"></div>
 
-          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500">
-            <strong>Nota metodologica:</strong> Nel XIX secolo (43 lotti, £1.441.920) la media è 159,7%, ma nessuno dei lotti con stima minima $\ge £20.000$ ha superato il 333,3%. Attivando il pulsante in alto puoi isolare i 3 lotti omologhi del XIX secolo nella fascia £30k–£34.9k (max 234,7%).
+          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            <strong>Nota metodologica:</strong> Nel XIX secolo (43 lotti) la media è 159,7%, ma nessuno dei lotti con stima minima $\ge £20.000$ ha superato il 333,3%. Attiva il pulsante in alto per isolare i 3 lotti omologhi del XIX secolo nella fascia £30k–£34.9k (max 234,7%).
           </div>
         </div>
 
-        <!-- GRAFICO INTERATTIVO 3: Mappa Congiunta Heatmap + 3D commutabile -->
+        <!-- GRAFICO INTERATTIVO 3: Heatmap + 3D -->
         <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 pb-4 border-b border-stone-100">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-stone-100">
             <div>
-              <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 3 • Analisi Congiunta Secolo × Fascia di Stima</div>
-              <h3 class="editorial-serif text-xl sm:text-2xl font-bold text-ink">Matrice dei multipli massimi e distribuzione dei volumi</h3>
-              <p class="text-xs text-stone-500 mt-0.5">Cella target Lagorio evidenziata: XIX secolo, scaglione £30.000–£34.999 (3 lotti, max 234,7%)</p>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 3 • Analisi Congiunta Secolo × Fascia</div>
+              <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Matrice dei multipli massimi e distribuzione dei volumi</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Cella target Lagorio: XIX secolo, scaglione £30k–£34.9k (3 lotti, max 234,7%)</p>
             </div>
 
-            <!-- Tabs Commutazione Heatmap / 3D -->
-            <div class="inline-flex items-center rounded-full bg-stone-100 p-1 border border-stone-200/80 shrink-0 no-print">
-              <button id="tab-heatmap" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-slatebrand text-white shadow-2xs transition-all cursor-pointer">
+            <div class="inline-flex items-center rounded-full bg-stone-100 p-1 border border-stone-200/80 shrink-0 no-print self-start lg:self-auto">
+              <button id="tab-heatmap" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-slatebrand text-white shadow-2xs transition-all cursor-pointer">
                 Heatmap Multipli (%)
               </button>
-              <button id="tab-3d" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-[12.5px] font-medium text-stone-600 hover:text-ink transition-all cursor-pointer">
-                Vista 3D Volumi (Lotti)
+              <button id="tab-3d" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-ink transition-all cursor-pointer">
+                Vista 3D Volumi
               </button>
             </div>
           </div>
 
-          <div id="plot-joint" class="w-full h-[460px] sm:h-[520px] mt-2"></div>
+          <div id="plot-joint" class="w-full h-[380px] sm:h-[520px] mt-2"></div>
 
-          <div class="mt-3 pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone-500">
-            <p>
-              <strong>Esplorazione interattiva:</strong> La cella bordata in arancione individua l’esatto incrocio del Lagorio (<strong>XIX sec. × £30k</strong>: 3 lotti venduti, multiplo massimo <strong>234,7%</strong>). Nella vista 3D è possibile ruotare e zoomare la superficie con il mouse o il tocco.
-            </p>
-            <span class="font-mono text-[11px] text-stone-400 shrink-0">100% = stima minima</span>
+          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            <strong>Esplorazione interattiva:</strong> La cella bordata in arancione individua l’incrocio del Lagorio (<strong>XIX sec. × £30k</strong>: 3 lotti, max <strong>234,7%</strong>). Su smartphone tocca qualsiasi cella per leggere multiplo massimo e numero di lotti.
           </div>
         </div>
       </section>
 
       <!-- SEZIONE 3 -->
-      <section id="bayes" class="mb-16">
+      <section id="bayes" class="mb-14 sm:mb-16">
         <div class="max-w-3xl mx-auto mb-8">
           <span class="font-mono text-xs uppercase tracking-widest text-slatebrand font-semibold block mb-2">Sezione 03</span>
           <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
@@ -503,8 +452,7 @@
             Secondo l’impostazione bayesiana descritta da Mele, la valutazione razionale di un’opera d’arte sintetizza due fonti informative distinte: la <strong>stima <em>prior</em> degli esperti</strong> della casa d’aste (parametrizzata da media $\mu_0$ e precisione $\tau_0$, che riflette una valutazione prudenziale calibrata per attrarre offerenti in sala) e la <strong>distribuzione empirica delle transazioni comparabili</strong> (media campionaria $\bar{y}$ su $n$ lotti comparabili con precisione $\tau$), pesate in proporzione alla loro affidabilità statistica:
           </p>
 
-          <!-- Formula 2 KaTeX: Aggiornamento Bayesiano -->
-          <div class="my-6 py-5 px-6 bg-white rounded-xl border border-stone-200 shadow-2xs text-center overflow-x-auto">
+          <div class="my-6 py-4 px-4 sm:px-6 bg-white rounded-xl border border-stone-200 shadow-2xs text-center overflow-x-auto">
             $$\mathbb{E}[\theta \mid \text{dati}] = \frac{\tau_0 \mu_0 + n \tau \bar{y}}{\tau_0 + n \tau}$$
             <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-600 font-mono">
               Probabilità empirica di battere l'offerta privata ($\bar{M} = 333,3\%$): $\quad P(M > 333,3\% \mid X_{\text{XIX, £30k}}) \approx 0\%$
@@ -515,13 +463,12 @@
             Nel caso esaminato, la distribuzione dei rendimenti d’asta non è simmetrica bensì fortemente <strong>asimmetrica a destra</strong> (<em>right-skewed</em>), con la massa di probabilità concentrata attorno al 120%–180% e una coda estremamente sottile oltre il 300%. Poiché solo 6 lotti su 148 hanno superato il 333,3% (e nessuno nella fascia £30.000–£34.999), la probabilità empirica di ottenere un risultato migliore in sala era inferiore al <strong>2%–4%</strong> sull’intero catalogo e pari allo <strong>0%</strong> nel segmento specifico di riferimento.
           </p>
 
-          <!-- Callout Rischio di Liquidità & Lotto 177 -->
-          <div class="my-6 p-5 sm:p-6 rounded-xl bg-amber-50/70 border border-amber-200/80">
+          <div class="my-6 p-4 sm:p-6 rounded-xl bg-amber-50/70 border border-amber-200/80">
             <div class="flex items-center gap-2 text-burntorange font-mono text-xs font-semibold uppercase tracking-wider mb-2">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
-              <span>Il fattore decisivo: rischio di liquidità (Bought-In) e il caso del Lotto 177</span>
+              <span>Rischio di liquidità (Bought-In) e il caso del Lotto 177</span>
             </div>
             <p class="text-sm text-stone-700 leading-relaxed">
               A questo quadro probabilistico si aggiunge il <strong>rischio di liquidità (<em>bought-in</em>)</strong> legato alla scuola pittorica. Nell’intero catalogo Christie’s 24570 non figuravano altri pittori russi; l’unico lotto geograficamente e storicamente affine era un’opera di un’artista finlandese attiva durante l’Impero Russo (<strong>Lotto 177</strong>, stima minima <strong>£35.000</strong>), <strong>rimasta invenduta</strong>. In un’asta in cui <strong>35 lotti su 183 (il 19,1%)</strong> non hanno trovato acquirente e l’unico comparabile affine è andato invenduto, l’offerta privata al 333,3% ha azzerato il rischio di invenduto garantendo il massimo risultato storicamente osservabile.
@@ -529,64 +476,62 @@
           </div>
         </div>
 
-        <!-- GRAFICO INTERATTIVO 4: Istogramma + Simulatore di Soglia -->
+        <!-- GRAFICO INTERATTIVO 4 -->
         <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8">
           <div class="pb-4 border-b border-stone-100">
-            <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 4 • Distribuzione di Probabilità &amp; Simulatore</div>
-            <h3 class="editorial-serif text-xl sm:text-2xl font-bold text-ink">Distribuzione complessiva dei prezzi finali e simulazione dell’offerta pre-asta</h3>
-            <p class="text-xs text-stone-500 mt-0.5">Classi da 25 punti percentuali • 148 lotti aggiudicati • Sposta lo slider per testare diverse offerte pre-asta</p>
+            <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 4 • Distribuzione &amp; Simulatore</div>
+            <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Distribuzione complessiva dei prezzi finali e simulazione dell’offerta pre-asta</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Classi da 25 punti percentuali • 148 lotti aggiudicati</p>
           </div>
 
-          <!-- Pannello Simulatore Interattivo -->
-          <div class="mt-5 p-4 sm:p-5 rounded-xl bg-stone-50 border border-stone-200/90 no-print">
+          <div class="mt-4 p-4 sm:p-5 rounded-xl bg-stone-50 border border-stone-200/90 no-print">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div class="flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <label for="offer-slider" class="text-xs font-semibold text-stone-700">
-                    Simula la tua offerta pre-asta (% della stima minima):
+                    Simula offerta pre-asta (% stima minima):
                   </label>
                   <div class="flex items-center gap-2">
                     <span id="slider-value-badge" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded-md bg-emeraldbrand text-white">333,3%</span>
                     <button id="reset-lagorio-btn" class="text-[11px] font-mono text-slatebrand underline hover:text-ink cursor-pointer">
-                      Ripristina Lagorio (333,3%)
+                      Reset (333,3%)
                     </button>
                   </div>
                 </div>
                 <input id="offer-slider" type="range" min="75" max="475" step="0.1" value="333.3" class="w-full" />
                 <div class="flex justify-between text-[10px] font-mono text-stone-400 mt-1">
                   <span>75%</span>
-                  <span>100% (Stima min)</span>
+                  <span>100%</span>
                   <span>200%</span>
-                  <span>333,3% (Lagorio)</span>
+                  <span>333,3%</span>
                   <span>475%</span>
                 </div>
               </div>
 
-              <!-- Metriche dinamiche calcolate in tempo reale -->
-              <div class="grid grid-cols-3 gap-2.5 lg:w-[410px] shrink-0">
+              <div class="grid grid-cols-3 gap-2 lg:w-[410px] shrink-0">
                 <div class="bg-white p-2.5 rounded-lg border border-stone-200 text-center">
-                  <div class="text-[10px] font-mono uppercase text-stone-500">Lotti battuti</div>
-                  <div id="sim-beaten-pct" class="font-mono text-base sm:text-lg font-bold text-emeraldbrand">95,9%</div>
+                  <div class="text-[10px] font-mono uppercase text-stone-500">Battuti</div>
+                  <div id="sim-beaten-pct" class="font-mono text-sm sm:text-lg font-bold text-emeraldbrand">95,9%</div>
                   <div id="sim-beaten-count" class="text-[10px] text-stone-500">142 su 148</div>
                 </div>
                 <div class="bg-white p-2.5 rounded-lg border border-stone-200 text-center">
-                  <div class="text-[10px] font-mono uppercase text-stone-500">Lotti superiori</div>
-                  <div id="sim-above-count" class="font-mono text-base sm:text-lg font-bold text-burntorange">6 lotti</div>
-                  <div id="sim-above-pct" class="text-[10px] text-stone-500">4,1% del totale</div>
+                  <div class="text-[10px] font-mono uppercase text-stone-500">Superiori</div>
+                  <div id="sim-above-count" class="font-mono text-sm sm:text-lg font-bold text-burntorange">6 lotti</div>
+                  <div id="sim-above-pct" class="text-[10px] text-stone-500">4,1% totale</div>
                 </div>
                 <div class="bg-white p-2.5 rounded-lg border border-stone-200 text-center">
-                  <div class="text-[10px] font-mono uppercase text-stone-500">Valore (£30k base)</div>
-                  <div id="sim-gbp-val" class="font-mono text-base sm:text-lg font-bold text-slatebrand">£100.000</div>
-                  <div class="text-[10px] text-stone-500">incasso certo</div>
+                  <div class="text-[10px] font-mono uppercase text-stone-500">Incasso</div>
+                  <div id="sim-gbp-val" class="font-mono text-sm sm:text-lg font-bold text-slatebrand">£100.000</div>
+                  <div class="text-[10px] text-stone-500">base £30k</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div id="plot-histogram" class="w-full h-[410px] sm:h-[450px] mt-3"></div>
+          <div id="plot-histogram" class="w-full h-[330px] sm:h-[450px] mt-3"></div>
 
-          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500">
-            <strong>Lettura dell'istogramma:</strong> Le barre blu petrolio evidenziano i lotti con multiplo inferiore o uguale alla soglia simulata; in arancione i lotti nella coda destra che hanno superato tale soglia. Al <strong>333,3%</strong> (offerta Lagorio), il <strong>38,5%</strong> dei lotti (57 su 148) giace tra il 100% e il 150%, mentre solo il <strong>4,1%</strong> (6 lotti) supera l'offerta privata.
+          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            <strong>Lettura dell'istogramma:</strong> Le barre blu petrolio evidenziano i lotti con multiplo inferiore o uguale alla soglia simulata; in arancione i lotti nella coda destra che hanno superato tale soglia.
           </div>
         </div>
       </section>
@@ -617,23 +562,22 @@
         <h3 class="font-mono text-xs uppercase tracking-wider text-stone-500 font-semibold mb-3">Riferimenti e Metodologia</h3>
         <ol class="list-decimal list-inside space-y-2.5">
           <li>
-            <strong>Mele, A.</strong>, <em>Art Analytics: Valuing Art Between Expert Estimates and Auction Data</em>, disponibile su <a href="https://www.antoniomele.org/art-analytics/" target="_blank" rel="noopener noreferrer" class="text-slatebrand underline hover:text-accentblue font-mono text-xs">antoniomele.org/art-analytics/ ↗</a>
+            <strong>Mele, A.</strong>, <em>Art Analytics: Valuing Art Between Expert Estimates and Auction Data</em>, disponibile su <a href="https://www.antoniomele.org/art-analytics/" target="_blank" rel="noopener noreferrer" class="text-slatebrand underline hover:text-accentblue font-mono text-xs break-all">antoniomele.org/art-analytics/ ↗</a>
           </li>
           <li>
-            <strong>Sassi, R.</strong>, <em>Elaborazione dati, visualizzazione analitica e modellazione statistica (Asta Christie's 24570/31216)</em>, disponibile su <a href="https://sassi.di.unimi.it/" target="_blank" rel="noopener noreferrer" class="text-slatebrand underline hover:text-accentblue font-mono text-xs">sassi.di.unimi.it/ ↗</a>
+            <strong>Sassi, R.</strong>, <em>Elaborazione dati, visualizzazione analitica e modellazione statistica (Asta Christie's 24570/31216)</em>, disponibile su <a href="https://sassi.di.unimi.it/" target="_blank" rel="noopener noreferrer" class="text-slatebrand underline hover:text-accentblue font-mono text-xs break-all">sassi.di.unimi.it/ ↗</a>
           </li>
           <li>
-            <strong>Christie’s London</strong>, <em>Old Masters to Modern Day Sale: Paintings, Drawings, Sculpture</em>, Sale 24570 / Auction 31216 (148 lotti aggiudicati con prezzo pubblicato su 183 lotti totali; ricavo complessivo £4.607.104 incl. <em>buyer’s premium</em>), disponibile su <a href="https://www.christies.com/en/auction/auction-31216" target="_blank" rel="noopener noreferrer" class="text-slatebrand underline hover:text-accentblue font-mono text-xs">christies.com/en/auction/auction-31216 ↗</a>
+            <strong>Christie’s London</strong>, <em>Old Masters to Modern Day Sale: Paintings, Drawings, Sculpture</em>, Sale 24570 / Auction 31216 (148 lotti aggiudicati con prezzo pubblicato su 183 lotti totali; ricavo complessivo £4.607.104 incl. <em>buyer’s premium</em>), disponibile su <a href="https://www.christies.com/en/auction/auction-31216" target="_blank" rel="noopener noreferrer" class="text-slatebrand underline hover:text-accentblue font-mono text-xs break-all">christies.com/en/auction/auction-31216 ↗</a>
           </li>
         </ol>
       </footer>
     </article>
   </main>
 
-  <!-- SCRIPT LOGICA DATI E GRAFICI INTERATTIVI PLOTLY + KATEX -->
+  <!-- SCRIPT LOGICA DATI E GRAFICI INTERATTIVI RESPONSIVE (MOBILE + DESKTOP) -->
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      // 1. Rendering formule matematiche con KaTeX
       if (typeof renderMathInElement === "function") {
         renderMathInElement(document.body, {
           delimiters: [
@@ -644,25 +588,17 @@
         });
       }
 
-      // Configurazione comune Plotly: rimossi solo zoom2d e pan2d, mantenuti zoomIn2d, zoomOut2d, resetScale2d e toImage
+      const isMobile = () => window.innerWidth < 640;
+
       const plotlyConfig = {
         responsive: true,
         displayModeBar: true,
         displaylogo: false,
         scrollZoom: false,
         modeBarButtonsToRemove: [
-          'zoom2d',
-          'pan2d',
-          'lasso2d',
-          'select2d',
-          'autoScale2d',
-          'hoverClosestCartesian',
-          'hoverCompareCartesian',
-          'toggleSpikelines',
-          'hoverClosest3d',
-          'orbitRotation',
-          'tableRotation',
-          'resetCameraLastSave3d'
+          'zoom2d', 'pan2d', 'lasso2d', 'select2d', 'autoScale2d',
+          'hoverClosestCartesian', 'hoverCompareCartesian', 'toggleSpikelines',
+          'hoverClosest3d', 'orbitRotation', 'tableRotation', 'resetCameraLastSave3d'
         ]
       };
 
@@ -670,7 +606,7 @@
       const fontMono = { family: 'JetBrains Mono, monospace', color: '#475569' };
 
       // =========================================================================
-      // DATASET 1: Dispersione per Fascia di Stima Minima (148 lotti esatti)
+      // DATASET 1
       // =========================================================================
       const bracketData = [
         {
@@ -704,7 +640,7 @@
             { m: 281.6 }, { m: 307.2 },
             { m: 341.3, title: "Lotto XIX sec. (fascia £10k)", century: "XIX sec.", exploit: true },
             { m: 384.0, title: "Bedouins approaching a city (XIX sec.)", century: "XIX sec.", exploit: true },
-            { m: 460.8, title: "A rocky river landscape, with two figures in the foreground (XVII sec.)", century: "XVII sec.", exploit: true }
+            { m: 460.8, title: "A rocky river landscape...", century: "XVII sec.", exploit: true }
           ]
         },
         {
@@ -713,7 +649,7 @@
             { m: 12.8 }, { m: 76.8 }, { m: 96.0 }, { m: 108.8 }, { m: 115.2 }, { m: 121.6 },
             { m: 128.0 }, { m: 128.0 }, { m: 134.4 }, { m: 145.1 }, { m: 160.0 }, { m: 179.2 },
             { m: 204.8 }, { m: 230.4 }, { m: 256.0 }, { m: 324.3 },
-            { m: 341.3, title: "A Packet-Boat and other Shipping off Calais, c. 1827 (XIX sec.)", century: "XIX sec.", exploit: true }
+            { m: 341.3, title: "A Packet-Boat off Calais (XIX sec.)", century: "XIX sec.", exploit: true }
           ]
         },
         {
@@ -732,63 +668,61 @@
           ]
         },
         {
-          label: "30 ★", range: "£30.000–£34.999 (Fascia Lagorio)", count: 11, min: 110.9, mean: 160.6, max: 256.0, isLagorio: true,
+          label: "30★", range: "£30.000–£34.999 (Fascia Lagorio)", count: 11, min: 110.9, mean: 160.6, max: 256.0, isLagorio: true,
           lots: [
-            { m: 110.9, title: "Lotto fascia £30k", century: "XVII/XX sec." },
+            { m: 110.9, title: "Lotto fascia £30k" },
             { m: 115.2 }, { m: 121.6 }, { m: 128.0 }, { m: 134.4 }, { m: 140.8 },
-            { m: 153.6, title: "Lotto XIX sec. (£30k–£34.9k)", century: "XIX sec." },
-            { m: 179.2, title: "Lotto XX sec. (£30k–£34.9k)", century: "XX sec." },
-            { m: 192.0, title: "Lotto XIX sec. (£30k–£34.9k)", century: "XIX sec." },
-            { m: 234.7, title: "Max XIX sec. nella fascia £30k–£34.9k", century: "XIX sec." },
-            { m: 256.0, title: "Max assoluto fascia £30k–£34.9k (XVII sec.)", century: "XVII sec." }
+            { m: 153.6, title: "Lotto XIX sec. (£30k–£34.9k)" },
+            { m: 179.2, title: "Lotto XX sec. (£30k–£34.9k)" },
+            { m: 192.0, title: "Lotto XIX sec. (£30k–£34.9k)" },
+            { m: 234.7, title: "Max XIX sec. nella fascia £30k–£34.9k" },
+            { m: 256.0, title: "Max assoluto fascia £30k (XVII sec.)" }
           ]
         },
         {
           label: "40", range: "£40.000–£44.999", count: 3, min: 96.0, mean: 243.2, max: 480.0, isLagorio: false,
           lots: [
             { m: 96.0 },
-            { m: 153.6, title: "Lotto XIX sec. (fascia £40k)", century: "XIX sec." },
-            { m: 480.0, title: "The Flight into Egypt (XVII sec.)", century: "XVII sec.", exploit: true }
+            { m: 153.6, title: "Lotto XIX sec. (fascia £40k)" },
+            { m: 480.0, title: "The Flight into Egypt (XVII sec.)", exploit: true }
           ]
         },
         {
           label: "50", range: "£50.000–£54.999", count: 6, min: 107.5, mean: 152.3, max: 256.0, isLagorio: false,
-          lots: [
-            { m: 107.5 }, { m: 115.2 }, { m: 128.0 }, { m: 140.8 }, { m: 166.4 }, { m: 256.0 }
-          ]
+          lots: [{ m: 107.5 }, { m: 115.2 }, { m: 128.0 }, { m: 140.8 }, { m: 166.4 }, { m: 256.0 }]
         },
         {
           label: "60", range: "£60.000–£64.999", count: 4, min: 106.7, mean: 136.0, max: 181.3, isLagorio: false,
-          lots: [
-            { m: 106.7 }, { m: 128.0 }, { m: 128.0 }, { m: 181.3 }
-          ]
+          lots: [{ m: 106.7 }, { m: 128.0 }, { m: 128.0 }, { m: 181.3 }]
         },
         {
           label: "70", range: "£70.000–£74.999", count: 6, min: 100.6, mean: 160.3, max: 310.9, isLagorio: false,
-          lots: [
-            { m: 100.6 }, { m: 102.4 }, { m: 115.2 }, { m: 122.4 }, { m: 210.3 }, { m: 310.9 }
-          ]
+          lots: [{ m: 100.6 }, { m: 102.4 }, { m: 115.2 }, { m: 122.4 }, { m: 210.3 }, { m: 310.9 }]
         },
         {
           label: "80", range: "£80.000–£84.999", count: 1, min: 168.0, mean: 168.0, max: 168.0, isLagorio: false,
-          lots: [{ m: 168.0, title: "Lotto XIX sec. (£80k)", century: "XIX sec." }]
+          lots: [{ m: 168.0, title: "Lotto XIX sec. (£80k)" }]
         },
         {
           label: "100", range: "£100.000+", count: 1, min: 179.2, mean: 179.2, max: 179.2, isLagorio: false,
-          lots: [{ m: 179.2, title: "Lotto XIX sec. (£100k)", century: "XIX sec." }]
+          lots: [{ m: 179.2, title: "Lotto XIX sec. (£100k)" }]
         }
       ];
 
-      function renderChart1(filterMode = 'all') {
-        const xCategories = bracketData.map(b => `${b.label}<br><span style="font-size:10px;color:#64748b">(${b.count})</span>`);
+      let currentFilter1 = 'all';
+
+      function renderChart1(filterMode = currentFilter1) {
+        currentFilter1 = filterMode;
+        const mob = isMobile();
+        const xCategories = bracketData.map(b => mob ? b.label : `${b.label}<br><span style="font-size:10px;color:#64748b">(${b.count})</span>`);
 
         const rangeBars = {
           type: 'bar',
-          name: 'Intervallo Min–Max',
+          name: 'Min–Max',
           x: xCategories,
           y: bracketData.map(b => b.max - b.min),
           base: bracketData.map(b => b.min),
-          width: 0.48,
+          width: mob ? 0.56 : 0.48,
           marker: {
             color: bracketData.map(b => {
               if (filterMode === 'lagorio' && !b.isLagorio) return 'rgba(203, 213, 225, 0.25)';
@@ -802,25 +736,17 @@
           hoverinfo: 'text',
           hovertext: bracketData.map(b =>
             `<b>Fascia ${b.range}</b><br>` +
-            `Lotti venduti: <b>${b.count}</b><br>` +
-            `Massimo: <b>${b.max.toFixed(1).replace('.', ',')}%</b><br>` +
-            `Media: <b>${b.mean.toFixed(1).replace('.', ',')}%</b><br>` +
-            `Minimo: <b>${b.min.toFixed(1).replace('.', ',')}%</b>`
+            `Lotti: <b>${b.count}</b> | Max: <b>${b.max.toFixed(1).replace('.', ',')}%</b><br>` +
+            `Media: <b>${b.mean.toFixed(1).replace('.', ',')}%</b> | Min: <b>${b.min.toFixed(1).replace('.', ',')}%</b>`
           )
         };
 
-        const lotX = [];
-        const lotY = [];
-        const lotColors = [];
-        const lotSizes = [];
-        const lotHover = [];
-
+        const lotX = [], lotY = [], lotColors = [], lotSizes = [], lotHover = [];
         bracketData.forEach((b, bIdx) => {
           const catName = xCategories[bIdx];
           b.lots.forEach((lot) => {
             const isExploit = lot.m > 333.3;
             const isBelow100 = lot.m <= 100.0;
-
             let opacity = 0.88;
             if (filterMode === 'lagorio' && !b.isLagorio) opacity = 0.15;
             if (filterMode === 'exploit' && !isExploit) opacity = 0.15;
@@ -832,108 +758,85 @@
             lotX.push(catName);
             lotY.push(lot.m);
             lotColors.push(color);
-            lotSizes.push(isExploit ? 10 : (b.isLagorio ? 8 : 6.5));
-
+            lotSizes.push(mob ? (isExploit ? 7 : 5) : (isExploit ? 10 : (b.isLagorio ? 8 : 6.5)));
             const titleStr = lot.title ? `<br><i>${lot.title}</i>` : '';
-            lotHover.push(
-              `<b>Multiplo: ${lot.m.toFixed(1).replace('.', ',')}%</b>${titleStr}<br>` +
-              `Scaglione: ${b.range}`
-            );
+            lotHover.push(`<b>Multiplo: ${lot.m.toFixed(1).replace('.', ',')}%</b>${titleStr}<br>${b.range}`);
           });
         });
 
         const scatterLots = {
           type: 'scatter',
           mode: 'markers',
-          name: 'Singoli lotti aggiudicati',
+          name: 'Lotti',
           x: lotX,
           y: lotY,
-          marker: {
-            color: lotColors,
-            size: lotSizes,
-            line: { color: '#ffffff', width: 1 }
-          },
+          marker: { color: lotColors, size: lotSizes, line: { color: '#ffffff', width: 0.8 } },
           hoverinfo: 'text',
           hovertext: lotHover
         };
 
         const meanTrace = {
           type: 'scatter',
-          mode: 'markers+text',
-          name: 'Media scaglione',
+          mode: mob ? 'markers' : 'markers+text',
+          name: 'Media',
           x: xCategories,
           y: bracketData.map(b => b.mean),
           text: bracketData.map(b => `${b.mean.toFixed(1).replace('.', ',')}%`),
           textposition: 'middle right',
           textfont: { family: 'JetBrains Mono, monospace', size: 10, color: '#1e4e68' },
-          marker: {
-            color: '#1e4e68',
-            size: 9,
-            symbol: 'diamond',
-            line: { color: '#ffffff', width: 1.5 }
-          },
+          marker: { color: '#1e4e68', size: mob ? 7 : 9, symbol: 'diamond', line: { color: '#ffffff', width: 1.2 } },
           hoverinfo: 'text',
-          hovertext: bracketData.map(b => `<b>Media fascia ${b.range}:</b> ${b.mean.toFixed(1).replace('.', ',')}%`)
+          hovertext: bracketData.map(b => `<b>Media ${b.range}:</b> ${b.mean.toFixed(1).replace('.', ',')}%`)
         };
+
+        const annotations = [
+          {
+            xref: 'paper', x: 0.99, y: 100, xanchor: 'right', yanchor: 'bottom',
+            text: mob ? '100% Stima min.' : '100% = Stima minima', showarrow: false,
+            font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#c05621' }
+          },
+          {
+            xref: 'paper', x: 0.99, y: 333.3, xanchor: 'right', yanchor: 'bottom',
+            text: mob ? '333,3% Lagorio' : '333,3% = Offerta privata Lagorio', showarrow: false,
+            font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#276749' }
+          }
+        ];
+
+        if (!mob) {
+          annotations.push(
+            { x: xCategories[7], y: 480.0, text: '480,0% · The Flight into Egypt', showarrow: true, arrowhead: 0, ax: 45, ay: -12, font: { size: 10, color: '#276749' } },
+            { x: xCategories[2], y: 460.8, text: '460,8% · A rocky river landscape...', showarrow: true, arrowhead: 0, ax: 65, ay: -10, font: { size: 10, color: '#276749' } },
+            { x: xCategories[0], y: 352.0, text: '352,0% · The Bard', showarrow: true, arrowhead: 0, ax: 42, ay: -14, font: { size: 10, color: '#276749' } }
+          );
+        }
 
         const layout1 = {
           font: fontMain,
           paper_bgcolor: 'rgba(0,0,0,0)',
           plot_bgcolor: 'rgba(0,0,0,0)',
-          margin: { t: 54, r: 28, b: 65, l: 55 },
+          margin: mob ? { t: 38, r: 10, b: 68, l: 42 } : { t: 54, r: 28, b: 65, l: 55 },
           showlegend: true,
-          legend: { orientation: 'h', y: 1.13, x: 0, font: { size: 11 } },
+          legend: mob
+            ? { orientation: 'h', y: -0.22, x: 0, font: { size: 10 } }
+            : { orientation: 'h', y: 1.13, x: 0, font: { size: 11 } },
           xaxis: {
-            title: { text: 'Limite inferiore stima minima (migliaia di £) e n° lotti', font: { size: 12, color: '#475569' }, standoff: 12 },
-            tickfont: fontMono,
-            gridcolor: 'rgba(0,0,0,0)',
-            fixedrange: false
+            title: { text: mob ? 'Stima minima (£k)' : 'Limite inferiore stima minima (migliaia di £) e n° lotti', font: { size: mob ? 10 : 12, color: '#475569' }, standoff: 8 },
+            tickfont: { ...fontMono, size: mob ? 9 : 11 },
+            tickangle: mob ? -45 : 0,
+            gridcolor: 'rgba(0,0,0,0)'
           },
           yaxis: {
-            title: { text: 'Prezzo finale / Stima minima (%)', font: { size: 12, color: '#475569' } },
+            title: mob ? '' : { text: 'Prezzo finale / Stima minima (%)', font: { size: 12, color: '#475569' } },
             range: [0, 525],
             ticksuffix: '%',
-            tickfont: fontMono,
-            gridcolor: '#e2e8f0',
-            fixedrange: false
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: '#e2e8f0'
           },
           shapes: [
-            {
-              type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 100, y1: 100,
-              line: { color: '#c05621', width: 1.8, dash: 'solid' }
-            },
-            {
-              type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 333.3, y1: 333.3,
-              line: { color: '#276749', width: 2, dash: 'dash' }
-            }
+            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 100, y1: 100, line: { color: '#c05621', width: 1.5 } },
+            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 333.3, y1: 333.3, line: { color: '#276749', width: 2, dash: 'dash' } }
           ],
-          annotations: [
-            {
-              xref: 'paper', x: 0.99, y: 100, xanchor: 'right', yanchor: 'bottom',
-              text: '100% = Stima minima', showarrow: false,
-              font: { family: 'JetBrains Mono, monospace', size: 10, color: '#c05621' }
-            },
-            {
-              xref: 'paper', x: 0.99, y: 333.3, xanchor: 'right', yanchor: 'bottom',
-              text: '333,3% = Offerta privata Lagorio', showarrow: false,
-              font: { family: 'JetBrains Mono, monospace', size: 10, color: '#276749' }
-            },
-            {
-              x: xCategories[7], y: 480.0, text: '480,0% · The Flight into Egypt',
-              showarrow: true, arrowhead: 0, ax: 45, ay: -12,
-              font: { size: 10, color: '#276749', family: 'Inter, sans-serif' }
-            },
-            {
-              x: xCategories[2], y: 460.8, text: '460,8% · A rocky river landscape...',
-              showarrow: true, arrowhead: 0, ax: 65, ay: -10,
-              font: { size: 10, color: '#276749', family: 'Inter, sans-serif' }
-            },
-            {
-              x: xCategories[0], y: 352.0, text: '352,0% · The Bard',
-              showarrow: true, arrowhead: 0, ax: 42, ay: -14,
-              font: { size: 10, color: '#276749', family: 'Inter, sans-serif' }
-            }
-          ]
+          annotations
         };
 
         Plotly.newPlot('plot-brackets', [rangeBars, scatterLots, meanTrace], layout1, plotlyConfig);
@@ -954,44 +857,40 @@
       });
 
       // =========================================================================
-      // DATASET 2: Confronto per Secolo (XIII - XX)
+      // DATASET 2: Confronto per Secolo
       // =========================================================================
       const centuryData = [
-        { century: "XIII sec.", count: 2, totalGbp: "£62.720", min: 89.6, mean: 156.8, max: 224.0, isXIX: false, points: [89.6, 224.0] },
-        { century: "XV sec.", count: 11, totalGbp: "£249.984", min: 12.8, mean: 121.4, max: 192.0, isXIX: false, points: [12.8, 44.8, 108.8, 115.2, 128.0, 128.0, 128.0, 128.0, 176.0, 184.3, 192.0] },
-        { century: "XVI sec.", count: 10, totalGbp: "£254.464", min: 44.8, mean: 123.3, max: 224.0, isXIX: false, points: [44.8, 64.0, 64.0, 96.0, 121.6, 128.0, 128.0, 166.4, 204.8, 224.0] },
-        { century: "XVII sec.", count: 44, totalGbp: "£1.415.936", min: 22.4, mean: 148.6, max: 480.0, isXIX: false, points: [22.4, 34.1, 44.8, 48.0, 80.0, 83.2, 88.0, 96.0, 102.4, 102.4, 108.8, 115.2, 115.2, 121.6, 128.0, 128.0, 128.0, 128.0, 128.0, 134.4, 134.4, 140.8, 145.1, 147.2, 153.6, 160.0, 166.4, 179.2, 181.3, 192.0, 204.8, 213.3, 217.6, 230.4, 256.0, 281.6, 307.2, 460.8, 480.0] },
-        { century: "XVIII sec.", count: 24, totalGbp: "£694.400", min: 17.1, mean: 145.2, max: 384.0, isXIX: false, points: [17.1, 28.8, 41.6, 64.0, 64.0, 96.0, 102.4, 102.4, 108.8, 115.2, 121.6, 128.0, 134.4, 140.8, 153.6, 160.0, 179.2, 204.8, 234.7, 256.0, 256.0, 277.3, 310.9, 384.0] },
-        { century: "XIX sec. ★", count: 43, totalGbp: "£1.441.920", min: 8.5, mean: 159.7, max: 384.0, isXIX: true, points: [8.5, 16.0, 24.5, 32.0, 38.4, 72.0, 89.6, 96.0, 102.4, 106.7, 108.8, 115.2, 115.2, 121.6, 128.0, 128.0, 134.4, 140.8, 147.2, 153.6, 153.6, 160.0, 166.4, 168.0, 179.2, 179.2, 192.0, 204.8, 210.3, 217.6, 230.4, 234.7, 256.0, 307.2, 341.3, 341.3, 352.0, 384.0] },
-        { century: "XX sec.", count: 14, totalGbp: "£487.680", min: 85.3, mean: 182.9, max: 324.3, isXIX: false, points: [85.3, 115.2, 118.9, 121.6, 128.0, 134.4, 143.4, 153.6, 179.2, 179.2, 234.7, 256.0, 307.2, 324.3] }
+        { century: "XIII sec.", short: "XIII", count: 2, totalGbp: "£62.720", min: 89.6, mean: 156.8, max: 224.0, isXIX: false, points: [89.6, 224.0] },
+        { century: "XV sec.", short: "XV", count: 11, totalGbp: "£249.984", min: 12.8, mean: 121.4, max: 192.0, isXIX: false, points: [12.8, 44.8, 108.8, 115.2, 128.0, 128.0, 128.0, 128.0, 176.0, 184.3, 192.0] },
+        { century: "XVI sec.", short: "XVI", count: 10, totalGbp: "£254.464", min: 44.8, mean: 123.3, max: 224.0, isXIX: false, points: [44.8, 64.0, 64.0, 96.0, 121.6, 128.0, 128.0, 166.4, 204.8, 224.0] },
+        { century: "XVII sec.", short: "XVII", count: 44, totalGbp: "£1.415.936", min: 22.4, mean: 148.6, max: 480.0, isXIX: false, points: [22.4, 34.1, 44.8, 48.0, 80.0, 83.2, 88.0, 96.0, 102.4, 102.4, 108.8, 115.2, 115.2, 121.6, 128.0, 128.0, 128.0, 128.0, 128.0, 134.4, 134.4, 140.8, 145.1, 147.2, 153.6, 160.0, 166.4, 179.2, 181.3, 192.0, 204.8, 213.3, 217.6, 230.4, 256.0, 281.6, 307.2, 460.8, 480.0] },
+        { century: "XVIII sec.", short: "XVIII", count: 24, totalGbp: "£694.400", min: 17.1, mean: 145.2, max: 384.0, isXIX: false, points: [17.1, 28.8, 41.6, 64.0, 64.0, 96.0, 102.4, 102.4, 108.8, 115.2, 121.6, 128.0, 134.4, 140.8, 153.6, 160.0, 179.2, 204.8, 234.7, 256.0, 256.0, 277.3, 310.9, 384.0] },
+        { century: "XIX sec. ★", short: "XIX ★", count: 43, totalGbp: "£1.441.920", min: 8.5, mean: 159.7, max: 384.0, isXIX: true, points: [8.5, 16.0, 24.5, 32.0, 38.4, 72.0, 89.6, 96.0, 102.4, 106.7, 108.8, 115.2, 115.2, 121.6, 128.0, 128.0, 134.4, 140.8, 147.2, 153.6, 153.6, 160.0, 166.4, 168.0, 179.2, 179.2, 192.0, 204.8, 210.3, 217.6, 230.4, 234.7, 256.0, 307.2, 341.3, 341.3, 352.0, 384.0] },
+        { century: "XX sec.", short: "XX", count: 14, totalGbp: "£487.680", min: 85.3, mean: 182.9, max: 324.3, isXIX: false, points: [85.3, 115.2, 118.9, 121.6, 128.0, 134.4, 143.4, 153.6, 179.2, 179.2, 234.7, 256.0, 307.2, 324.3] }
       ];
 
       let highlightXIXSubset = false;
 
       function renderChart2() {
-        const xCats = centuryData.map(c => `${c.century}<br><span style="font-size:10px;color:#64748b">${c.count} lotti · ${c.totalGbp}</span>`);
+        const mob = isMobile();
+        const xCats = centuryData.map(c => mob ? `${c.short}<br>(${c.count})` : `${c.century}<br><span style="font-size:10px;color:#64748b">${c.count} lotti · ${c.totalGbp}</span>`);
 
         const bars = {
           type: 'bar',
-          name: 'Intervallo Min–Max per secolo',
+          name: 'Min–Max',
           x: xCats,
           y: centuryData.map(c => c.max - c.min),
           base: centuryData.map(c => c.min),
-          width: 0.45,
+          width: mob ? 0.52 : 0.45,
           marker: {
             color: centuryData.map(c => c.isXIX ? 'rgba(192, 86, 33, 0.20)' : 'rgba(30, 78, 104, 0.13)'),
-            line: {
-              color: centuryData.map(c => c.isXIX ? '#c05621' : 'rgba(30, 78, 104, 0.45)'),
-              width: centuryData.map(c => c.isXIX ? 2 : 1)
-            }
+            line: { color: centuryData.map(c => c.isXIX ? '#c05621' : 'rgba(30, 78, 104, 0.45)'), width: centuryData.map(c => c.isXIX ? 2 : 1) }
           },
           hoverinfo: 'text',
           hovertext: centuryData.map(c =>
             `<b>${c.century.replace(' ★', '')}</b><br>` +
-            `Lotti venduti: <b>${c.count}</b> (Ricavo: ${c.totalGbp})<br>` +
-            `Massimo: <b>${c.max.toFixed(1).replace('.', ',')}%</b><br>` +
-            `Media: <b>${c.mean.toFixed(1).replace('.', ',')}%</b><br>` +
-            `Minimo: <b>${c.min.toFixed(1).replace('.', ',')}%</b>`
+            `Lotti: <b>${c.count}</b> (${c.totalGbp})<br>` +
+            `Max: <b>${c.max.toFixed(1).replace('.', ',')}%</b> | Media: <b>${c.mean.toFixed(1).replace('.', ',')}%</b>`
           )
         };
 
@@ -1009,24 +908,24 @@
         const scatterPts = {
           type: 'scatter',
           mode: 'markers',
-          name: 'Lotti aggiudicati',
+          name: 'Lotti',
           x: ptsX,
           y: ptsY,
-          marker: { color: ptsColor, size: 6.5, opacity: 0.85, line: { color: '#fff', width: 1 } },
+          marker: { color: ptsColor, size: mob ? 5 : 6.5, opacity: 0.85, line: { color: '#fff', width: 0.8 } },
           hovertemplate: 'Multiplo: <b>%{y:.1f}%</b><extra></extra>'
         };
 
         const means = {
           type: 'scatter',
-          mode: 'markers+text',
-          name: 'Media per secolo',
+          mode: mob ? 'markers' : 'markers+text',
+          name: 'Media',
           x: xCats,
           y: centuryData.map(c => c.mean),
           text: centuryData.map(c => `${c.mean.toFixed(1).replace('.', ',')}%`),
           textposition: 'middle right',
           textfont: { family: 'JetBrains Mono, monospace', size: 10.5, color: '#1e4e68' },
-          marker: { color: '#1e4e68', size: 10, symbol: 'diamond', line: { color: '#fff', width: 1.5 } },
-          hovertemplate: 'Media secolo: <b>%{y:.1f}%</b><extra></extra>'
+          marker: { color: '#1e4e68', size: mob ? 8 : 10, symbol: 'diamond', line: { color: '#fff', width: 1.2 } },
+          hovertemplate: 'Media: <b>%{y:.1f}%</b><extra></extra>'
         };
 
         const traces = [bars, scatterPts, means];
@@ -1035,19 +934,14 @@
           traces.push({
             type: 'scatter',
             mode: 'markers+text',
-            name: 'XIX sec. fascia £30k–£34.9k (3 lotti, max 234,7%)',
+            name: 'XIX sec. £30k–£34.9k',
             x: [xCats[5], xCats[5], xCats[5]],
             y: [153.6, 192.0, 234.7],
-            text: ['', '', 'Max cella: 234,7%'],
+            text: ['', '', 'Max: 234,7%'],
             textposition: 'top left',
-            textfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#c05621' },
-            marker: {
-              color: '#c05621',
-              size: 13,
-              symbol: 'star',
-              line: { color: '#1a202c', width: 1.2 }
-            },
-            hovertemplate: '<b>Lotto omologo XIX sec. (£30k–£34.9k)</b><br>Multiplo: <b>%{y:.1f}%</b><extra></extra>'
+            textfont: { family: 'JetBrains Mono, monospace', size: mob ? 9.5 : 11, color: '#c05621' },
+            marker: { color: '#c05621', size: mob ? 10 : 13, symbol: 'star', line: { color: '#1a202c', width: 1 } },
+            hovertemplate: '<b>Lotto omologo XIX sec. (£30k)</b><br>Multiplo: <b>%{y:.1f}%</b><extra></extra>'
           });
         }
 
@@ -1055,25 +949,26 @@
           font: fontMain,
           paper_bgcolor: 'rgba(0,0,0,0)',
           plot_bgcolor: 'rgba(0,0,0,0)',
-          margin: { t: 54, r: 30, b: 65, l: 55 },
+          margin: mob ? { t: 36, r: 10, b: 64, l: 42 } : { t: 54, r: 30, b: 65, l: 55 },
           showlegend: true,
-          legend: { orientation: 'h', y: 1.13, x: 0, font: { size: 11 } },
-          xaxis: { tickfont: { size: 11, color: '#1a202c' }, gridcolor: 'rgba(0,0,0,0)', fixedrange: false },
+          legend: mob
+            ? { orientation: 'h', y: -0.22, x: 0, font: { size: 10 } }
+            : { orientation: 'h', y: 1.13, x: 0, font: { size: 11 } },
+          xaxis: { tickfont: { size: mob ? 9.5 : 11, color: '#1a202c' }, gridcolor: 'rgba(0,0,0,0)' },
           yaxis: {
-            title: { text: 'Prezzo finale / Stima minima (%)', font: { size: 12, color: '#475569' } },
+            title: mob ? '' : { text: 'Prezzo finale / Stima minima (%)', font: { size: 12, color: '#475569' } },
             range: [0, 520],
             ticksuffix: '%',
-            tickfont: fontMono,
-            gridcolor: '#e2e8f0',
-            fixedrange: false
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: '#e2e8f0'
           },
           shapes: [
-            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 100, y1: 100, line: { color: '#c05621', width: 1.8 } },
+            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 100, y1: 100, line: { color: '#c05621', width: 1.5 } },
             { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 333.3, y1: 333.3, line: { color: '#276749', width: 2, dash: 'dash' } }
           ],
           annotations: [
-            { xref: 'paper', x: 0.01, y: 100, xanchor: 'left', yanchor: 'bottom', text: '100% Stima minima', showarrow: false, font: { family: 'JetBrains Mono, monospace', size: 10, color: '#c05621' } },
-            { xref: 'paper', x: 0.01, y: 333.3, xanchor: 'left', yanchor: 'bottom', text: '333,3% Offerta Lagorio', showarrow: false, font: { family: 'JetBrains Mono, monospace', size: 10, color: '#276749' } }
+            { xref: 'paper', x: 0.01, y: 100, xanchor: 'left', yanchor: 'bottom', text: '100% Stima min.', showarrow: false, font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#c05621' } },
+            { xref: 'paper', x: 0.01, y: 333.3, xanchor: 'left', yanchor: 'bottom', text: '333,3% Lagorio', showarrow: false, font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#276749' } }
           ]
         };
 
@@ -1099,10 +994,12 @@
       });
 
       // =========================================================================
-      // DATASET 3: Mappa Congiunta Secolo x Fascia di Stima (Heatmap + 3D)
+      // DATASET 3: Heatmap + 3D ottimizzata per Mobile
       // =========================================================================
       const colsLabels = ["£0k", "£5k", "£10k", "£15k", "£20k", "£25k", "£30k", "£40k", "£50k", "£60k", "£70k", "£80k", "£100k"];
+      const colsShort = ["0k", "5k", "10k", "15k", "20k", "25k", "30k", "40k", "50k", "60k", "70k", "80k", "100k"];
       const rowsCenturies = ["XX sec.", "XIX sec.", "XVIII sec.", "XVII sec.", "XVI sec.", "XV sec.", "XIII sec."];
+      const rowsShort = ["XX", "XIX", "XVIII", "XVII", "XVI", "XV", "XIII"];
 
       const zMaxMatrix = [
         [85.3, 118.9, 307.2, 324.3, 256.0, 143.4, 179.2, null, 115.2, 128.0, null, null, null],
@@ -1124,8 +1021,16 @@
         [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0]
       ];
 
-      function renderChart3(mode = 'heatmap') {
+      let currentJointMode = 'heatmap';
+
+      function renderChart3(mode = currentJointMode) {
+        currentJointMode = mode;
+        const mob = isMobile();
+
         if (mode === 'heatmap') {
+          const xLabels = mob ? colsShort : colsLabels;
+          const yLabels = mob ? rowsShort : rowsCenturies;
+
           const textMatrix = zMaxMatrix.map((row, rIdx) =>
             row.map((val, cIdx) => {
               if (val === null) return "—";
@@ -1141,21 +1046,22 @@
               if (val === null) return `<b>${sec} × ${col}</b><br>Nessun lotto venduto`;
               const cnt = zCountMatrix[rIdx][cIdx];
               const diff = (333.3 - val).toFixed(1).replace('.', ',');
-              const cmp = val < 333.3 ? `-${diff}% sotto l'offerta Lagorio` : `+${(val - 333.3).toFixed(1).replace('.', ',')}% sopra l'offerta Lagorio`;
-              return `<b>${sec} × Scaglione ${col}</b><br>` +
+              const cmp = val < 333.3 ? `-${diff}% sotto Lagorio` : `+${(val - 333.3).toFixed(1).replace('.', ',')}% sopra Lagorio`;
+              return `<b>${sec} × ${col}</b><br>` +
                      `Lotti venduti: <b>${cnt}</b><br>` +
-                     `Multiplo massimo: <b>${val.toFixed(1).replace('.', ',')}%</b><br>` +
-                     `Confronto Lagorio: <b>${cmp}</b>`;
+                     `Multiplo max: <b>${val.toFixed(1).replace('.', ',')}%</b><br>` +
+                     `Confronto: <b>${cmp}</b>`;
             })
           );
 
           const heatmapTrace = {
             type: 'heatmap',
-            x: colsLabels,
-            y: rowsCenturies,
+            x: xLabels,
+            y: yLabels,
             z: zMaxMatrix,
-            text: textMatrix,
-            texttemplate: '%{text}',
+            // Su mobile nasconde il testo dentro le celle (evita sovrapposizioni) e mostra i dati al tap
+            text: mob ? undefined : textMatrix,
+            texttemplate: mob ? undefined : '%{text}',
             textfont: { family: 'JetBrains Mono, monospace', size: 10.5 },
             hoverinfo: 'text',
             hovertext: hoverMatrix,
@@ -1166,51 +1072,62 @@
               [0.75, '#2b6cb0'],
               [1.0, '#1e4e68']
             ],
-            colorbar: {
-              title: { text: 'Max (%)', font: { size: 11 } },
-              ticksuffix: '%',
-              tickfont: fontMono,
-              thickness: 14,
-              x: 1.02,
-              xanchor: 'left',
-              len: 0.88,
-              y: 0.45
-            },
-            xgap: 3,
-            ygap: 3
+            colorbar: mob
+              ? {
+                  orientation: 'h',
+                  y: -0.28,
+                  x: 0.5,
+                  xanchor: 'center',
+                  len: 0.9,
+                  thickness: 10,
+                  ticksuffix: '%',
+                  tickfont: { ...fontMono, size: 9 }
+                }
+              : {
+                  title: { text: 'Max (%)', font: { size: 11 } },
+                  ticksuffix: '%',
+                  tickfont: fontMono,
+                  thickness: 14,
+                  x: 1.02,
+                  xanchor: 'left',
+                  len: 0.88,
+                  y: 0.45
+                },
+            xgap: mob ? 2 : 3,
+            ygap: mob ? 2 : 3
           };
 
           const layoutHeat = {
             font: fontMain,
             paper_bgcolor: 'rgba(0,0,0,0)',
             plot_bgcolor: '#f8fafc',
-            margin: { t: 52, r: 115, b: 56, l: 75 },
+            margin: mob ? { t: 44, r: 10, b: 85, l: 42 } : { t: 52, r: 115, b: 56, l: 75 },
             xaxis: {
-              title: { text: 'Scaglione stima minima (limite inferiore in migliaia di £)', font: { size: 12, color: '#475569' } },
-              tickfont: fontMono,
-              fixedrange: false
+              title: { text: mob ? 'Stima minima (£k)' : 'Scaglione stima minima (limite inferiore in migliaia di £)', font: { size: mob ? 10 : 12, color: '#475569' }, standoff: 8 },
+              tickfont: { ...fontMono, size: mob ? 9 : 11 },
+              tickangle: mob ? -45 : 0
             },
             yaxis: {
-              tickfont: { size: 12, color: '#1a202c' },
-              fixedrange: false
+              tickfont: { size: mob ? 10 : 12, color: '#1a202c' }
             },
             shapes: [
               {
                 type: 'rect',
                 x0: 5.5, x1: 6.5,
                 y0: 0.5, y1: 1.5,
-                line: { color: '#c05621', width: 3.5 },
-                fillcolor: 'rgba(192, 86, 33, 0.14)'
+                line: { color: '#c05621', width: mob ? 2.5 : 3.5 },
+                fillcolor: 'rgba(192, 86, 33, 0.22)'
               }
             ],
             annotations: [
               {
-                x: '£30k', y: 'XIX sec.',
-                yshift: 24,
-                text: '★ Cella Lagorio',
-                showarrow: true, arrowhead: 2, ax: 0, ay: -32,
-                bgcolor: '#c05621', borderpad: 4,
-                font: { color: '#ffffff', size: 10, family: 'JetBrains Mono, monospace' }
+                x: mob ? '30k' : '£30k',
+                y: mob ? 'XIX' : 'XIX sec.',
+                yshift: mob ? 14 : 24,
+                text: mob ? '★ Lagorio' : '★ Cella Lagorio',
+                showarrow: true, arrowhead: 2, ax: 0, ay: mob ? -24 : -32,
+                bgcolor: '#c05621', borderpad: mob ? 3 : 4,
+                font: { color: '#ffffff', size: mob ? 9 : 10, family: 'JetBrains Mono, monospace' }
               }
             ]
           };
@@ -1230,8 +1147,8 @@
                 const x0 = xIdx - dx, x1 = xIdx + dx;
                 const y0 = yIdx - dy, y1 = yIdx + dy;
                 const z0 = 0, z1 = cnt;
-
                 const maxVal = maxReversed[yIdx][xIdx];
+
                 traces3D.push({
                   type: 'mesh3d',
                   x: [x0, x1, x1, x0, x0, x1, x1, x0],
@@ -1244,7 +1161,7 @@
                   opacity: isLagorioCell ? 0.98 : 0.85,
                   flatshading: true,
                   hoverinfo: 'text',
-                  text: `<b>${secReversed[yIdx]} × ${colsLabels[xIdx]}</b><br>Lotti venduti: <b>${cnt}</b><br>Multiplo max: <b>${maxVal ? maxVal.toFixed(1).replace('.', ',') + '%' : '—'}</b>`,
+                  text: `<b>${secReversed[yIdx]} × ${colsLabels[xIdx]}</b><br>Lotti: <b>${cnt}</b><br>Max: <b>${maxVal ? maxVal.toFixed(1).replace('.', ',') + '%' : '—'}</b>`,
                   showscale: false
                 });
               }
@@ -1254,27 +1171,12 @@
           const layout3D = {
             font: fontMain,
             paper_bgcolor: 'rgba(0,0,0,0)',
-            margin: { t: 48, r: 15, b: 15, l: 15 },
+            margin: { t: 40, r: 5, b: 10, l: 5 },
             scene: {
-              xaxis: {
-                title: 'Stima minima (£)',
-                tickvals: colsLabels.map((_, i) => i),
-                ticktext: colsLabels,
-                tickfont: { size: 10, family: 'JetBrains Mono, monospace' }
-              },
-              yaxis: {
-                title: 'Secolo',
-                tickvals: secReversed.map((_, i) => i),
-                ticktext: secReversed,
-                tickfont: { size: 10 }
-              },
-              zaxis: {
-                title: 'Numero di lotti',
-                tickfont: { size: 10, family: 'JetBrains Mono, monospace' }
-              },
-              camera: {
-                eye: { x: 1.55, y: -1.65, z: 1.15 }
-              }
+              xaxis: { title: 'Stima (£)', tickvals: colsLabels.map((_, i) => i), ticktext: mob ? colsShort : colsLabels, tickfont: { size: 9 } },
+              yaxis: { title: 'Secolo', tickvals: secReversed.map((_, i) => i), ticktext: mob ? [...rowsShort].reverse() : secReversed, tickfont: { size: 9 } },
+              zaxis: { title: 'Lotti', tickfont: { size: 9 } },
+              camera: { eye: { x: 1.6, y: -1.7, z: 1.2 } }
             }
           };
 
@@ -1303,29 +1205,19 @@
       });
 
       // =========================================================================
-      // DATASET 4: Istogramma Distribuzione Complessiva + Simulatore Soglia
+      // DATASET 4: Istogramma + Simulatore
       // =========================================================================
       const histBins = [
-        { start: 0, end: 25, count: 6 },
-        { start: 25, end: 50, count: 12 },
-        { start: 50, end: 75, count: 5 },
-        { start: 75, end: 100, count: 10 },
-        { start: 100, end: 125, count: 30 },
-        { start: 125, end: 150, count: 27 },
-        { start: 150, end: 175, count: 11 },
-        { start: 175, end: 200, count: 10 },
-        { start: 200, end: 225, count: 12 },
-        { start: 225, end: 250, count: 5 },
-        { start: 250, end: 275, count: 6 },
-        { start: 275, end: 300, count: 2 },
-        { start: 300, end: 325, count: 6 },
-        { start: 325, end: 350, count: 1 },
-        { start: 350, end: 375, count: 1 },
-        { start: 375, end: 400, count: 2 },
-        { start: 400, end: 425, count: 0 },
-        { start: 425, end: 450, count: 0 },
-        { start: 450, end: 475, count: 1 },
-        { start: 475, end: 500, count: 1 }
+        { start: 0, end: 25, count: 6 }, { start: 25, end: 50, count: 12 },
+        { start: 50, end: 75, count: 5 }, { start: 75, end: 100, count: 10 },
+        { start: 100, end: 125, count: 30 }, { start: 125, end: 150, count: 27 },
+        { start: 150, end: 175, count: 11 }, { start: 175, end: 200, count: 10 },
+        { start: 200, end: 225, count: 12 }, { start: 225, end: 250, count: 5 },
+        { start: 250, end: 275, count: 6 }, { start: 275, end: 300, count: 2 },
+        { start: 300, end: 325, count: 6 }, { start: 325, end: 350, count: 1 },
+        { start: 350, end: 375, count: 1 }, { start: 375, end: 400, count: 2 },
+        { start: 400, end: 425, count: 0 }, { start: 425, end: 450, count: 0 },
+        { start: 450, end: 475, count: 1 }, { start: 475, end: 500, count: 1 }
       ];
 
       const exactTop6 = [341.3, 352.0, 384.0, 384.0, 460.8, 480.0];
@@ -1334,16 +1226,13 @@
         let aboveCount = 0;
         histBins.forEach(bin => {
           if (bin.end <= threshold) {
-            // tutti sotto o uguali
           } else if (bin.start > threshold) {
             aboveCount += bin.count;
+          } else if (bin.start === 325) {
+            aboveCount += exactTop6.filter(v => v > threshold).length;
           } else {
-            if (bin.start === 325) {
-              aboveCount += exactTop6.filter(v => v > threshold).length;
-            } else {
-              const fracAbove = (bin.end - threshold) / (bin.end - bin.start);
-              aboveCount += Math.round(bin.count * fracAbove);
-            }
+            const fracAbove = (bin.end - threshold) / (bin.end - bin.start);
+            aboveCount += Math.round(bin.count * fracAbove);
           }
         });
 
@@ -1357,11 +1246,12 @@
         document.getElementById('sim-beaten-pct').textContent = `${beatenPct}%`;
         document.getElementById('sim-beaten-count').textContent = `${beatenCount} su 148`;
         document.getElementById('sim-above-count').textContent = `${aboveCount} lotti`;
-        document.getElementById('sim-above-pct').textContent = `${abovePct}% del totale`;
+        document.getElementById('sim-above-pct').textContent = `${abovePct}% totale`;
         document.getElementById('sim-gbp-val').textContent = `£${gbpVal}`;
       }
 
       function initChart4(threshold = 333.3) {
+        const mob = isMobile();
         computeSimulationStats(threshold);
 
         const xMid = histBins.map(b => b.start + 12.5);
@@ -1375,16 +1265,12 @@
           width: 23.5,
           text: yCounts.map(c => c > 0 ? c : ''),
           textposition: 'outside',
-          textfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#1a202c' },
-          marker: {
-            color: barColors,
-            opacity: 0.9,
-            line: { color: '#ffffff', width: 1 }
-          },
+          textfont: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 11, color: '#1a202c' },
+          marker: { color: barColors, opacity: 0.9, line: { color: '#ffffff', width: 1 } },
           hoverinfo: 'text',
           hovertext: histBins.map(b =>
             `<b>Classe: ${b.start}% – ${b.end}%</b><br>` +
-            `Lotti aggiudicati: <b>${b.count}</b> (${((b.count / 148) * 100).toFixed(1).replace('.', ',')}%)`
+            `Lotti: <b>${b.count}</b> (${((b.count / 148) * 100).toFixed(1).replace('.', ',')}%)`
           )
         };
 
@@ -1392,52 +1278,44 @@
           font: fontMain,
           paper_bgcolor: 'rgba(0,0,0,0)',
           plot_bgcolor: 'rgba(0,0,0,0)',
-          margin: { t: 54, r: 25, b: 55, l: 50 },
+          margin: mob ? { t: 42, r: 12, b: 48, l: 36 } : { t: 54, r: 25, b: 55, l: 50 },
           showlegend: false,
           xaxis: {
-            title: { text: 'Prezzo finale / Stima minima (%) — Classi da 25 punti percentuali', font: { size: 12, color: '#475569' } },
+            title: { text: mob ? 'Multiplo (%)' : 'Prezzo finale / Stima minima (%) — Classi da 25 punti percentuali', font: { size: mob ? 10 : 12, color: '#475569' } },
             range: [0, 505],
-            dtick: 50,
+            dtick: mob ? 100 : 50,
             ticksuffix: '%',
-            tickfont: fontMono,
-            gridcolor: 'rgba(0,0,0,0)',
-            fixedrange: false
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: 'rgba(0,0,0,0)'
           },
           yaxis: {
-            title: { text: 'Numero di lotti', font: { size: 12, color: '#475569' } },
-            range: [0, 39],
-            tickfont: fontMono,
-            gridcolor: '#e2e8f0',
-            fixedrange: false
+            title: mob ? '' : { text: 'Numero di lotti', font: { size: 12, color: '#475569' } },
+            range: [0, 40],
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: '#e2e8f0'
           },
           shapes: [
-            {
-              type: 'line', x0: 100, x1: 100, y0: 0, y1: 32.5,
-              line: { color: '#c05621', width: 1.8, dash: 'dot' }
-            },
-            {
-              type: 'line', x0: threshold, x1: threshold, y0: 0, y1: 37.5,
-              line: { color: '#276749', width: 2.5, dash: 'dash' }
-            }
+            { type: 'line', x0: 100, x1: 100, y0: 0, y1: 32.5, line: { color: '#c05621', width: 1.5, dash: 'dot' } },
+            { type: 'line', x0: threshold, x1: threshold, y0: 0, y1: 37.5, line: { color: '#276749', width: 2.2, dash: 'dash' } }
           ],
           annotations: [
             {
-              x: 100, y: 31.2, xanchor: 'right', yanchor: 'middle', xshift: -6,
-              text: '100% = stima minima', showarrow: false,
-              font: { family: 'JetBrains Mono, monospace', size: 10.5, color: '#c05621' }
+              x: 100, y: 31.2, xanchor: 'right', yanchor: 'middle', xshift: -4,
+              text: mob ? '100%' : '100% = stima minima', showarrow: false,
+              font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10.5, color: '#c05621' }
             },
             {
-              x: threshold, y: 36.8,
-              xanchor: threshold > 410 ? 'right' : 'left',
+              x: threshold, y: 37.2,
+              xanchor: threshold > 360 ? 'right' : 'left',
               yanchor: 'top',
-              xshift: threshold > 410 ? -6 : 6,
-              text: 'Offerta: ' + threshold.toFixed(1).replace('.', ',') + '%',
+              xshift: threshold > 360 ? -5 : 5,
+              text: (mob ? '' : 'Offerta: ') + threshold.toFixed(1).replace('.', ',') + '%',
               showarrow: false,
               bgcolor: 'rgba(39, 103, 73, 0.12)',
               bordercolor: '#276749',
               borderwidth: 1,
-              borderpad: 3,
-              font: { family: 'JetBrains Mono, monospace', size: 11, color: '#276749' }
+              borderpad: 2,
+              font: { family: 'JetBrains Mono, monospace', size: mob ? 9.5 : 11, color: '#276749' }
             }
           ]
         };
@@ -1446,6 +1324,7 @@
       }
 
       function updateChart4Threshold(threshold) {
+        const mob = isMobile();
         computeSimulationStats(threshold);
         const newColors = histBins.map(b => (b.start + 12.5) > threshold ? '#c05621' : '#1e4e68');
 
@@ -1454,25 +1333,34 @@
           'shapes[1].x0': threshold,
           'shapes[1].x1': threshold,
           'annotations[1].x': threshold,
-          'annotations[1].xanchor': threshold > 410 ? 'right' : 'left',
-          'annotations[1].xshift': threshold > 410 ? -6 : 6,
-          'annotations[1].text': 'Offerta: ' + threshold.toFixed(1).replace('.', ',') + '%'
+          'annotations[1].xanchor': threshold > 360 ? 'right' : 'left',
+          'annotations[1].xshift': threshold > 360 ? -5 : 5,
+          'annotations[1].text': (mob ? '' : 'Offerta: ') + threshold.toFixed(1).replace('.', ',') + '%'
         });
       }
 
       initChart4(333.3);
 
       const slider = document.getElementById('offer-slider');
-      slider.addEventListener('input', function () {
-        updateChart4Threshold(parseFloat(this.value));
-      });
-      slider.addEventListener('change', function () {
-        updateChart4Threshold(parseFloat(this.value));
-      });
+      slider.addEventListener('input', function () { updateChart4Threshold(parseFloat(this.value)); });
+      slider.addEventListener('change', function () { updateChart4Threshold(parseFloat(this.value)); });
 
       document.getElementById('reset-lagorio-btn').addEventListener('click', function () {
         slider.value = 333.3;
         updateChart4Threshold(333.3);
+      });
+
+      // Ridisegna in caso di rotazione schermo (verticale <-> orizzontale)
+      let lastMobileState = isMobile();
+      window.addEventListener('resize', function () {
+        const nowMobile = isMobile();
+        if (nowMobile !== lastMobileState) {
+          lastMobileState = nowMobile;
+          renderChart1(currentFilter1);
+          renderChart2();
+          renderChart3(currentJointMode);
+          initChart4(parseFloat(slider.value));
+        }
       });
     });
   </script>
