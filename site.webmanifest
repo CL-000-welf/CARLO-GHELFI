@@ -1,5 +1,5 @@
 {
-  "name": "Carlo Ghelfi — AI, E-commerce & Art Analytics",
+  "name": "Carlo Ghelfi — Senior Digital Advisor & Art Analytics",
   "short_name": "Carlo Ghelfi",
   "icons": [
     {
@@ -13,7 +13,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#1e4e68",
-  "background_color": "#fafaf8",
+  "theme_color": "#163a52",
+  "background_color": "#f8f9fa",
   "display": "standalone"
 }
