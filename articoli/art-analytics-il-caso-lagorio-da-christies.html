@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Art Analytics — Alla luce dei risultati d'asta, conviene andare in asta? Analisi ex-post Christie's 24570/31216</title>
+
+  <!-- SEO Primario & Canonical -->
+  <meta name="description" content="Analisi empirica ex-post dei risultati dell'asta Christie's 24570/31216 (148 lotti aggiudicati su 183): distribuzione dei multipli rispetto alle stime minime, rischio di invenduto e convenienza della vendita all'incanto." />
+  <meta name="author" content="Carlo Ghelfi" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://carloghelfi.it/articoli/art-analytics-il-caso-lagorio-da-christies.html" />
+
+  <!-- Favicon & Mobile Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#1e4e68" />
+
+  <!-- Open Graph & Twitter Card -->
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="it_IT" />
+  <meta property="og:site_name" content="Carlo Ghelfi" />
+  <meta property="og:title" content="Alla luce dei risultati d'asta, conviene andare in asta? Analisi ex-post Christie's 24570/31216" />
+  <meta property="og:description" content="Analisi quantitativa ex-post della vendita Christie's 24570/31216 su 183 lotti: distribuzione dei prezzi di aggiudicazione, probabilità di exploit e rischio di invenduto." />
+  <meta property="og:url" content="https://carloghelfi.it/articoli/art-analytics-il-caso-lagorio-da-christies.html" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alla luce dei risultati d'asta, conviene andare in asta?" />
+  <meta name="twitter:description" content="Analisi empirica ex-post della vendita Christie's 24570/31216 su 183 lotti." />
+
+  <!-- Dati Strutturati JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Alla luce dei risultati d'asta, conviene andare in asta? Analisi ex-post della vendita Christie's 24570/31216",
+    "description": "Analisi empirica ex-post dei risultati dell'asta Christie's 24570/31216: rapporto tra prezzo di aggiudicazione e stima minima, segmentazione per fascia e secolo, rischio di invenduto.",
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "inLanguage": "it-IT",
+    "author": {
+      "@type": "Person",
+      "name": "Carlo Ghelfi",
+      "url": "https://carloghelfi.it/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://carloghelfi.it/articoli/art-analytics-il-caso-lagorio-da-christies.html"
+    }
+  }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#fafaf8',
+            ink: '#1a202c',
+            slatebrand: '#1e4e68',
+            accentblue: '#2b6cb0',
+            burntorange: '#c05621',
+            emeraldbrand: '#276749',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Plotly.js -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #fafaf8;
+      color: #1a202c;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .editorial-serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .drop-cap::first-letter {
+      float: left;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 3.2rem;
+      line-height: 0.85;
+      padding-top: 4px;
+      padding-right: 10px;
+      padding-left: 2px;
+      color: #0f3d5e;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #276749;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .js-plotly-plot .plotly .modebar {
+      top: 4px !important;
+      right: 4px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 2px !important;
+      background: rgba(255, 255, 255, 0.95) !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 8px !important;
+      padding: 2px 4px !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+      width: auto !important;
+      z-index: 20 !important;
+    }
+
+    .js-plotly-plot .plotly .modebar-group {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    .js-plotly-plot .plotly .modebar-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 24px !important;
+      height: 24px !important;
+      padding: 3px !important;
+      border-radius: 5px !important;
+    }
+
+    .js-plotly-plot .plotly .modebar-btn svg {
+      width: 13px !important;
+      height: 13px !important;
+    }
+
+    .js-plotly-plot .plotly .modebar-btn path {
+      fill: #334155 !important;
+    }
+
+    @media print {
+      body { background-color: #ffffff !important; }
+      .no-print { display: none !important; }
+      .chart-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="selection:bg-slatebrand/15 selection:text-slatebrand">
+
+  <!-- Barra superiore sticky -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stone-200/80 no-print">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 h-13 sm:h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="../index.html" class="inline-flex items-center gap-1 text-xs font-medium text-stone-700 hover:text-slatebrand transition-colors shrink-0 py-1 px-2 rounded-md hover:bg-stone-100" title="Torna alla Home">
+          <span>← Home</span>
+        </a>
+        <span class="text-stone-300 shrink-0">|</span>
+        <span class="inline-block w-2 h-2 rounded-full bg-slatebrand shrink-0"></span>
+        <span class="font-mono text-[11px] sm:text-xs tracking-wider uppercase text-slatebrand font-semibold truncate">Art Analytics</span>
+        <span class="hidden lg:inline text-stone-300">|</span>
+        <span class="hidden lg:inline text-xs text-stone-500 whitespace-nowrap">Christie’s Sale 24570/31216</span>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-5 text-xs font-medium text-stone-600">
+        <a href="#sintesi" class="hover:text-slatebrand transition-colors whitespace-nowrap">Sintesi</a>
+        <a href="#eterogeneita" class="hover:text-slatebrand transition-colors whitespace-nowrap">1. Fasce</a>
+        <a href="#secoli" class="hover:text-slatebrand transition-colors whitespace-nowrap">2. Secoli</a>
+        <a href="#probabilita" class="hover:text-slatebrand transition-colors whitespace-nowrap">3. Distribuzione</a>
+        <a href="#implicazioni" class="hover:text-slatebrand transition-colors whitespace-nowrap">4. Conclusioni</a>
+      </nav>
+
+      <button onclick="window.print()" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-700 bg-white border border-stone-300 hover:border-slatebrand hover:text-slatebrand shadow-2xs transition-all cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-slatebrand shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span class="hidden sm:inline">Stampa / PDF</span>
+        <span class="sm:hidden">PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenitore Principale dell'Articolo -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-20">
+    <article>
+      <!-- Testata Editoriale -->
+      <header class="max-w-3xl mx-auto text-left mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slatebrand/10 text-slatebrand font-mono text-[11px] sm:text-xs font-semibold tracking-wider uppercase mb-4">
+          <span>Analisi Empirica Ex-Post • Mercato dell'Arte</span>
+        </div>
+
+        <h1 class="editorial-serif text-[1.85rem] sm:text-4xl lg:text-[2.75rem] font-bold text-ink leading-[1.18] tracking-tight mb-4">
+          Alla luce dei risultati d’asta, conviene andare in asta?
+        </h1>
+
+        <p class="text-base sm:text-xl text-stone-600 font-light leading-relaxed mb-6">
+          Analisi quantitativa ex-post della vendita <em>Christie’s 24570/31216</em> (183 lotti in catalogo, 148 aggiudicati): distribuzione dei multipli rispetto alle stime minime, probabilità di rialzo e rischio di invenduto.
+        </p>
+
+        <!-- Metadati del Catalogo -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 border-t border-stone-200 text-xs text-stone-500 font-mono">
+          <span><strong class="text-stone-700 font-semibold">Catalogo:</strong> Christie’s Sale 24570/31216</span>
+          <span class="hidden sm:inline text-stone-300">•</span>
+          <span><strong class="text-stone-700 font-semibold">148</strong> lotti aggiudicati su 183 (80,9%)</span>
+          <span class="hidden sm:inline text-stone-300">•</span>
+          <span><strong class="text-stone-700 font-semibold">Ricavo totale:</strong> £4.607.104</span>
+        </div>
+      </header>
+
+      <!-- Box Sintesi Ex-Post + KPI Cards -->
+      <section id="sintesi" class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-8 mb-12 sm:mb-14">
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-slatebrand/10 text-slatebrand font-mono text-xs font-semibold uppercase tracking-wide">Evidenza Ex-Post</span>
+            <span class="text-xs text-stone-400 font-mono">Analisi del catalogo Christie’s 24570/31216</span>
+          </div>
+          <p class="text-stone-700 text-sm sm:text-base leading-relaxed">
+            Chi valuta di portare un’opera in sala si chiede con quale probabilità la gara tra offerenti possa spingere il prezzo ben oltre le stime di catalogo. L’analisi ex-post dei <strong>183 lotti</strong> della vendita <em>Christie’s 24570/31216</em> mostra una forte asimmetria: il <strong>19,1% dei lotti</strong> è rimasto invenduto, il <strong>60,8% dei lotti aggiudicati</strong> ha chiuso entro il 150% della stima minima, mentre solo il <strong>4,1%</strong> (6 opere su 148) ha superato la soglia del <strong class="text-emeraldbrand font-semibold">333,3%</strong>, concentrandosi quasi esclusivamente nelle fasce di valore inferiore a £20.000.
+          </p>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t border-stone-100">
+          <div class="p-3.5 sm:p-4 rounded-xl bg-slatebrand/[0.04] border border-slatebrand/15">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slatebrand font-semibold mb-1">Media Multiplo</div>
+            <div class="text-xl sm:text-3xl font-bold text-slatebrand font-mono">152,0%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">Su 148 lotti aggiudicati</div>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-xl bg-stone-100/80 border border-stone-200/80">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-stone-600 font-semibold mb-1">Entro 150% Base</div>
+            <div class="text-xl sm:text-3xl font-bold text-ink font-mono">60,8%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">90 lotti su 148 venduti</div>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-xl bg-emeraldbrand/[0.05] border border-emeraldbrand/20">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-emeraldbrand font-semibold mb-1">Exploit &gt; 333,3%</div>
+            <div class="text-xl sm:text-3xl font-bold text-emeraldbrand font-mono">4,1%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">Solo 6 lotti su 148</div>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-xl bg-burntorange/[0.05] border border-burntorange/20">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-burntorange font-semibold mb-1">Tasso Invenduto</div>
+            <div class="text-xl sm:text-3xl font-bold text-burntorange font-mono">19,1%</div>
+            <div class="text-[11px] sm:text-xs text-stone-600 mt-1">35 lotti su 183 in catalogo</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 1 -->
+      <section id="eterogeneita" class="mb-14 sm:mb-16">
+        <div class="max-w-3xl mx-auto mb-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-slatebrand font-semibold block mb-2">Sezione 01</span>
+          <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
+            Perché le medie aggregati ingannano: l’effetto della fascia di valore
+          </h2>
+
+          <p class="drop-cap text-stone-700 leading-relaxed mb-4">
+            Quando si valuta la convenienza di affidare un’opera a una casa d’aste rispetto a una trattativa privata certa, il dato aggregato di un’intera sessione di vendita rischia di offrire una percezione distorta. Ogni lotto costituisce un bene unico per epoca, scuola pittorica, stato di conservazione e fascia economica, generando dinamiche di competizione profondamente diverse tra loro.
+          </p>
+
+          <p class="text-stone-700 leading-relaxed mb-6">
+            Per confrontare in modo omogeneo opere con valutazioni di partenza molto distanti, normalizziamo ciascun prezzo di aggiudicazione $P_i$ (comprensivo di <em>buyer’s premium</em>) rispetto alla stima minima di catalogo $E_{\min,i}$, calcolando il <strong>multiplo percentuale</strong>:
+          </p>
+
+          <div class="my-6 py-4 px-4 sm:px-6 bg-white rounded-xl border border-stone-200 shadow-2xs text-center overflow-x-auto">
+            $$M_i = \frac{P_i}{E_{\min,i}} \times 100$$
+            <p class="text-xs text-stone-500 mt-2 font-mono">Dove $M_i = 100\%$ corrisponde a un prezzo finale esattamente uguale alla stima minima di catalogo.</p>
+          </div>
+
+          <p class="text-stone-700 leading-relaxed mb-4">
+            Nell’asta Christie’s 24570/31216 il multiplo medio complessivo si attesta al <strong>152,0%</strong>, oscillando tra il 115,2% e il 243,2% a seconda dello scaglione di stima. Tuttavia, disaggregando i 148 lotti venduti emergono tre regolarità empiriche fondamentali:
+          </p>
+
+          <ul class="space-y-3 text-stone-700 my-6 bg-white p-5 sm:p-6 rounded-xl border border-stone-200/80 text-sm sm:text-base">
+            <li class="flex items-start gap-3">
+              <span class="mt-2 w-2 h-2 rounded-full bg-slatebrand shrink-0"></span>
+              <span><strong>Forte addensamento attorno alla base:</strong> 57 lotti su 148 (il <strong>38,5%</strong>) hanno chiuso tra il 100% e il 150% della stima minima, mentre altri 33 lotti (il <strong>22,3%</strong>) sono stati aggiudicati al di sotto o in linea con il 100%.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-2 w-2 h-2 rounded-full bg-emeraldbrand shrink-0"></span>
+              <span><strong>Estrema rarità dei rialzi superiori a 3 volte la base:</strong> soltanto <strong>6 lotti su 148 (il 4,1%)</strong> hanno superato il 333,3% della stima minima.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-2 w-2 h-2 rounded-full bg-burntorange shrink-0"></span>
+              <span><strong>Compressione dei multipli al crescere della stima:</strong> cinque dei sei <em>exploit</em> superiori al 333,3% appartengono a fasce con stima minima inferiore a £20.000 (<em>The Flight into Egypt</em> al 480,0% nello scaglione £40k rappresenta l’unica eccezione). Nelle fasce basse è sufficiente la contesa tra due offerenti per triplicare la stima iniziale; nelle fasce medio-alte i multipli si comprimono fisiologicamente.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- GRAFICO INTERATTIVO 1 -->
+        <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-stone-100">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 1 • Dispersione per Scaglione</div>
+              <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Prezzo finale rispetto alla stima minima per fascia di prezzo</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Christie’s 24570 • 148 lotti aggiudicati • Scaglioni da £5.000</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 no-print" id="chart1-filters">
+              <button data-filter="all" class="filter-btn-1 active whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-slatebrand text-white border border-slatebrand shadow-2xs transition-all cursor-pointer">
+                Tutti (148)
+              </button>
+              <button data-filter="mid" class="filter-btn-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-stone-50 text-stone-700 border border-stone-200 hover:border-slatebrand/50 transition-all cursor-pointer">
+                Fascia £30k–£34.9k (11)
+              </button>
+              <button data-filter="exploit" class="filter-btn-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-stone-50 text-stone-700 border border-stone-200 hover:border-slatebrand/50 transition-all cursor-pointer">
+                Exploit &gt; 333,3% (6)
+              </button>
+            </div>
+          </div>
+
+          <div id="plot-brackets" class="w-full h-[370px] sm:h-[520px] mt-2"></div>
+
+          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            <strong>Lettura:</strong> Tocca un punto o una barra per i dettagli del lotto. Nello scaglione intermedio <strong>£30k–£34.9k</strong> (11 lotti), la media è <strong>160,6%</strong> e il massimo assoluto non supera il <strong>256,0%</strong>.
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 2 -->
+      <section id="secoli" class="mb-14 sm:mb-16">
+        <div class="max-w-3xl mx-auto mb-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-slatebrand font-semibold block mb-2">Sezione 02</span>
+          <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
+            Analisi per epoca storica e matrice secolo × fascia di stima
+          </h2>
+
+          <p class="text-stone-700 leading-relaxed mb-4">
+            Segmentando il catalogo per <strong>epoca storica</strong> di esecuzione, emerge una netta prevalenza del <strong>XVII secolo</strong> (44 lotti, ricavo £1.415.936, media 148,6%, massimo 480,0%) e del <strong>XIX secolo</strong> (43 lotti, ricavo £1.441.920, media 159,7%, massimo 384,0%), seguiti dal XVIII secolo (24 lotti, £694.400, media 145,2%) e dal XX secolo (14 lotti, £487.680, media 182,9%). Le epoche più antiche presentano volumi ridotti: XIII secolo (2 lotti, £62.720), XV secolo (11 lotti, £249.984) e XVI secolo (10 lotti, £254.464).
+          </p>
+
+          <p class="text-stone-700 leading-relaxed">
+            Incrociando contemporaneamente <strong>epoca</strong> e <strong>scaglione di stima minima</strong> nella matrice bidimensionale (Figura 3), appare evidente come i picchi superiori al 300% siano confinati a poche celle specifiche e quasi sempre nelle colonne iniziali (£0k–£20k). Nella fascia intermedia <strong>£30.000–£34.999</strong>, ad esempio, i lotti del XIX secolo (3 lotti) hanno registrato un massimo del <strong>234,7%</strong>, mentre quelli del XVII secolo (3 lotti) hanno raggiunto il <strong>256,0%</strong>.
+          </p>
+        </div>
+
+        <!-- GRAFICO INTERATTIVO 2 -->
+        <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8 mb-8 sm:mb-10">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-stone-100">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 2 • Distribuzione Storica</div>
+              <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Prezzo finale rispetto alla stima minima per secolo (XIII – XX)</h3>
+              <p class="text-xs text-stone-500 mt-0.5">148 lotti aggiudicati • Ricavo £4.607.104</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 no-print">
+              <button id="toggle-xix-compare" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-burntorange/[0.08] text-burntorange border border-burntorange/30 hover:bg-burntorange/[0.15] transition-all cursor-pointer inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-burntorange shrink-0"></span>
+                <span>Evidenzia XIX sec. (£30k–£34.9k)</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="plot-centuries" class="w-full h-[360px] sm:h-[500px] mt-2"></div>
+
+          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            <strong>Nota analitica:</strong> Anche nei secoli più liquidi (XVII e XIX secolo), la dispersione è fortemente asimmetrica: la maggior parte delle aggiudicazioni si colloca tra il 100% e il 200%, mentre i multipli superiori al 300% restano eventi isolati.
+          </div>
+        </div>
+
+        <!-- GRAFICO INTERATTIVO 3: Heatmap + 3D -->
+        <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-stone-100">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 3 • Analisi Congiunta Secolo × Fascia</div>
+              <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Matrice dei multipli massimi e distribuzione dei volumi</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Incrocio tra epoca di esecuzione e scaglione di stima minima</p>
+            </div>
+
+            <div class="inline-flex items-center rounded-full bg-stone-100 p-1 border border-stone-200/80 shrink-0 no-print self-start lg:self-auto">
+              <button id="tab-heatmap" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-slatebrand text-white shadow-2xs transition-all cursor-pointer">
+                Heatmap Multipli (%)
+              </button>
+              <button id="tab-3d" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-ink transition-all cursor-pointer">
+                Vista 3D Volumi
+              </button>
+            </div>
+          </div>
+
+          <div id="plot-joint" class="w-full h-[380px] sm:h-[520px] mt-2"></div>
+
+          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            <strong>Esplorazione interattiva:</strong> La cella evidenziata (<strong>XIX sec. × £30k</strong>: 3 lotti, max <strong>234,7%</strong>) mostra come nelle fasce intermedie i rendimenti massimi restino ben lontani dai picchi delle fasce iniziali. Su smartphone tocca qualsiasi cella per leggere i dettagli.
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 3 -->
+      <section id="probabilita" class="mb-14 sm:mb-16">
+        <div class="max-w-3xl mx-auto mb-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-slatebrand font-semibold block mb-2">Sezione 03</span>
+          <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
+            Asimmetria dei rendimenti e rischio di invenduto (Bought-In)
+          </h2>
+
+          <p class="text-stone-700 leading-relaxed mb-4">
+            Per rispondere razionalmente alla domanda <em>«conviene andare in asta?»</em>, occorre confrontare l’eventuale prezzo ottenibile in trattativa privata con l’intera distribuzione empirica dei risultati d’asta, includendo anche l’eventualità che il lotto non trovi acquirente.
+          </p>
+
+          <p class="text-stone-700 leading-relaxed mb-4">
+            La distribuzione complessiva dei multipli (Figura 4) presenta una marcata <strong>asimmetria positiva</strong> (<em>right-skewed</em>): la moda si colloca nella classe <strong>100%–125%</strong> (30 lotti) seguita dalla classe <strong>125%–150%</strong> (27 lotti), mentre oltre il 250% la frequenza crolla rapidamente. Se un venditore dispone di un’offerta pre-asta certa pari, ad esempio, al <strong>300%–333% della stima minima</strong>, la probabilità empirica di ottenere un risultato migliore in sala è inferiore al <strong>4%–8%</strong> sull’intero catalogo e scende pressoché a zero negli scaglioni superiori a £20.000.
+          </p>
+
+          <div class="my-6 p-4 sm:p-6 rounded-xl bg-amber-50/70 border border-amber-200/80">
+            <div class="flex items-center gap-2 text-burntorange font-mono text-xs font-semibold uppercase tracking-wider mb-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>Il peso dell'invenduto (35 lotti su 183)</span>
+            </div>
+            <p class="text-sm text-stone-700 leading-relaxed">
+              Le statistiche calcolate sui soli lotti aggiudicati tendono a sovrastimare il rendimento atteso perché escludono i <em>bought-in</em> (<em>survivorship bias</em>). Nella vendita Christie’s 24570/31216, <strong>35 lotti su 183 (il 19,1%)</strong> sono rimasti invenduti — in particolare tra gli autori meno ricorrenti o con mercato geograficamente concentrato, come dimostra il caso del Lotto 177 (stima minima £35.000, unico riferimento d'area russo-baltica in catalogo, rimasto invenduto). Un’opera invenduta in asta subisce inoltre una perdita di appeal commerciale nei mesi successivi.
+            </p>
+          </div>
+        </div>
+
+        <!-- GRAFICO INTERATTIVO 4 -->
+        <div class="chart-card bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-6 lg:p-8">
+          <div class="pb-4 border-b border-stone-100">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-slatebrand font-semibold">Figura Interattiva 4 • Distribuzione &amp; Simulatore</div>
+            <h3 class="editorial-serif text-lg sm:text-2xl font-bold text-ink">Distribuzione dei multipli e confronto con una soglia pre-asta</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Classi da 25 punti percentuali • 148 lotti aggiudicati</p>
+          </div>
+
+          <div class="mt-4 p-4 sm:p-5 rounded-xl bg-stone-50 border border-stone-200/90 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label for="offer-slider" class="text-xs font-semibold text-stone-700">
+                    Simula un'offerta privata (% della stima minima):
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <span id="slider-value-badge" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded-md bg-emeraldbrand text-white">333,3%</span>
+                    <button id="reset-threshold-btn" class="text-[11px] font-mono text-slatebrand underline hover:text-ink cursor-pointer">
+                      Reset (333,3%)
+                    </button>
+                  </div>
+                </div>
+                <input id="offer-slider" type="range" min="75" max="475" step="0.1" value="333.3" class="w-full" />
+                <div class="flex justify-between text-[10px] font-mono text-stone-400 mt-1">
+                  <span>75%</span>
+                  <span>100%</span>
+                  <span>200%</span>
+                  <span>333,3%</span>
+                  <span>475%</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 lg:w-[410px] shrink-0">
+                <div class="bg-white p-2.5 rounded-lg border border-stone-200 text-center">
+                  <div class="text-[10px] font-mono uppercase text-stone-500">Superati</div>
+                  <div id="sim-beaten-pct" class="font-mono text-sm sm:text-lg font-bold text-emeraldbrand">95,9%</div>
+                  <div id="sim-beaten-count" class="text-[10px] text-stone-500">142 su 148</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-stone-200 text-center">
+                  <div class="text-[10px] font-mono uppercase text-stone-500">Sopra soglia</div>
+                  <div id="sim-above-count" class="font-mono text-sm sm:text-lg font-bold text-burntorange">6 lotti</div>
+                  <div id="sim-above-pct" class="text-[10px] text-stone-500">4,1% totale</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-stone-200 text-center">
+                  <div class="text-[10px] font-mono uppercase text-stone-500">Es. base £30k</div>
+                  <div id="sim-gbp-val" class="font-mono text-sm sm:text-lg font-bold text-slatebrand">£100.000</div>
+                  <div class="text-[10px] text-stone-500">valore certo</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="plot-histogram" class="w-full h-[330px] sm:h-[450px] mt-3"></div>
+
+          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            <strong>Lettura dell'istogramma:</strong> Sposta il cursore per verificare quale quota dei 148 lotti aggiudicati si colloca al di sotto (barre blu petrolio) o al di sopra (barre arancioni) di una determinata offerta pre-asta.
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 4: CONCLUSIONI -->
+      <section id="implicazioni" class="mb-14">
+        <div class="max-w-3xl mx-auto">
+          <span class="font-mono text-xs uppercase tracking-widest text-slatebrand font-semibold block mb-2">Sezione 04</span>
+          <h2 class="editorial-serif text-2xl sm:text-3xl font-bold text-ink mb-4">
+            Conclusioni: quando conviene andare in asta e come prepararla
+          </h2>
+
+          <p class="text-stone-700 leading-relaxed mb-4">
+            Alla luce dei dati empirici ex-post, andare in asta conviene soprattutto quando l’opera appartiene a un autore ampiamente scambiato, presenta una stima prudenziale capace di innescare una competizione immediata in sala oppure quando non esistono offerte private significative prima dell’incanto. Al contrario, di fronte a una proposta privata che supera di 2,5–3 volte la stima minima in una fascia di valore medio-alta, i dati mostrano che la gara in sala offre una probabilità molto contenuta di fare meglio a fronte di un rischio concreto di invenduto (quasi un lotto su cinque).
+          </p>
+
+          <div class="bg-slatebrand/[0.04] border-l-4 border-slatebrand rounded-r-xl p-5 sm:p-6 mt-6">
+            <h3 class="font-semibold text-slatebrand text-base mb-2">Il ruolo determinante del pre-marketing</h3>
+            <p class="text-sm sm:text-base text-stone-700 leading-relaxed">
+              Quando si sceglie la via dell’incanto, la sola pubblicazione sul catalogo d’asta non basta ad attivare la competizione necessaria per collocarsi nella coda destra della distribuzione. Per ridurre il rischio di <em>bought-in</em> e ampliare la platea dei potenziali offerenti, risulta decisivo un lavoro preparatorio di <strong>pre-marketing mirato</strong> nei mesi precedenti alla vendita, volto a valorizzare storicamente l’opera presso collezionisti, studiosi e operatori del segmento specifico.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fonte Dati -->
+      <footer class="max-w-3xl mx-auto pt-8 border-t border-stone-200 text-xs sm:text-sm text-stone-600">
+        <h3 class="font-mono text-xs uppercase tracking-wider text-stone-500 font-semibold mb-3">Fonte dei dati</h3>
+        <p class="leading-relaxed">
+          <strong>Christie’s London</strong>, <em>Old Masters to Modern Day Sale: Paintings, Drawings, Sculpture</em>, Sale 24570 / Auction 31216 (148 lotti aggiudicati con prezzo pubblicato su 183 lotti totali; ricavo complessivo £4.607.104 incl. <em>buyer’s premium</em>), consultabile su <a href="https://www.christies.com/en/auction/auction-31216" target="_blank" rel="noopener noreferrer" class="text-slatebrand underline hover:text-accentblue font-mono text-xs break-all">christies.com/en/auction/auction-31216 ↗</a>
+        </p>
+      </footer>
+    </article>
+  </main>
+
+  <!-- SCRIPT LOGICA DATI E GRAFICI INTERATTIVI RESPONSIVE -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      const isMobile = () => window.innerWidth < 640;
+
+      const plotlyConfig = {
+        responsive: true,
+        displayModeBar: true,
+        displaylogo: false,
+        scrollZoom: false,
+        modeBarButtonsToRemove: [
+          'zoom2d', 'pan2d', 'lasso2d', 'select2d', 'autoScale2d',
+          'hoverClosestCartesian', 'hoverCompareCartesian', 'toggleSpikelines',
+          'hoverClosest3d', 'orbitRotation', 'tableRotation', 'resetCameraLastSave3d'
+        ]
+      };
+
+      const fontMain = { family: 'Inter, system-ui, sans-serif', color: '#1a202c' };
+      const fontMono = { family: 'JetBrains Mono, monospace', color: '#475569' };
+
+      // =========================================================================
+      // DATASET 1
+      // =========================================================================
+      const bracketData = [
+        {
+          label: "0", range: "£0–£4.999", count: 21, min: 8.5, mean: 115.2, max: 352.0, isMid: false,
+          lots: [
+            { m: 8.5, title: "Lotto XIX sec. (base £0-4.9k)" },
+            { m: 18.0 }, { m: 24.5 }, { m: 32.0 }, { m: 38.4 }, { m: 42.0 }, { m: 51.2 },
+            { m: 64.0 }, { m: 76.8 }, { m: 85.3 }, { m: 89.6 }, { m: 96.0 }, { m: 102.4 },
+            { m: 112.0 }, { m: 115.2 }, { m: 128.0 }, { m: 140.8 }, { m: 166.4 }, { m: 213.3 },
+            { m: 234.7 },
+            { m: 352.0, title: "The Bard (XIX sec.)", exploit: true }
+          ]
+        },
+        {
+          label: "5", range: "£5.000–£9.999", count: 26, min: 16.0, mean: 120.1, max: 307.2, isMid: false,
+          lots: [
+            { m: 16.0 }, { m: 22.4 }, { m: 28.8 }, { m: 34.0 }, { m: 41.6 }, { m: 48.0 },
+            { m: 55.0 }, { m: 64.0 }, { m: 72.0 }, { m: 80.0 }, { m: 88.0 }, { m: 96.0 },
+            { m: 102.4 }, { m: 108.8 }, { m: 115.2 }, { m: 118.9 }, { m: 128.0 }, { m: 134.4 },
+            { m: 147.2 }, { m: 160.0 }, { m: 176.0 }, { m: 192.0 }, { m: 211.2 }, { m: 230.4 },
+            { m: 277.3 }, { m: 307.2 }
+          ]
+        },
+        {
+          label: "10", range: "£10.000–£14.999", count: 29, min: 34.1, mean: 167.6, max: 460.8, isMid: false,
+          lots: [
+            { m: 34.1 }, { m: 44.8 }, { m: 64.0 }, { m: 83.2 }, { m: 96.0 }, { m: 102.4 },
+            { m: 108.8 }, { m: 115.2 }, { m: 118.0 }, { m: 121.6 }, { m: 128.0 }, { m: 128.0 },
+            { m: 134.4 }, { m: 140.8 }, { m: 147.2 }, { m: 153.6 }, { m: 160.0 }, { m: 166.4 },
+            { m: 179.2 }, { m: 192.0 }, { m: 204.8 }, { m: 217.6 }, { m: 230.4 }, { m: 256.0 },
+            { m: 281.6 }, { m: 307.2 },
+            { m: 341.3, title: "Lotto XIX sec. (fascia £10k)", exploit: true },
+            { m: 384.0, title: "Bedouins approaching a city (XIX sec.)", exploit: true },
+            { m: 460.8, title: "A rocky river landscape...", exploit: true }
+          ]
+        },
+        {
+          label: "15", range: "£15.000–£19.999", count: 17, min: 12.8, mean: 161.9, max: 341.3, isMid: false,
+          lots: [
+            { m: 12.8 }, { m: 76.8 }, { m: 96.0 }, { m: 108.8 }, { m: 115.2 }, { m: 121.6 },
+            { m: 128.0 }, { m: 128.0 }, { m: 134.4 }, { m: 145.1 }, { m: 160.0 }, { m: 179.2 },
+            { m: 204.8 }, { m: 230.4 }, { m: 256.0 }, { m: 324.3 },
+            { m: 341.3, title: "A Packet-Boat off Calais (XIX sec.)", exploit: true }
+          ]
+        },
+        {
+          label: "20", range: "£20.000–£24.999", count: 17, min: 32.0, mean: 175.4, max: 384.0, isMid: false,
+          lots: [
+            { m: 32.0 }, { m: 89.6 }, { m: 96.0 }, { m: 102.4 }, { m: 115.2 }, { m: 128.0 },
+            { m: 128.0 }, { m: 134.4 }, { m: 147.2 }, { m: 160.0 }, { m: 179.2 }, { m: 192.0 },
+            { m: 217.6 }, { m: 224.0 }, { m: 256.0 }, { m: 307.2 },
+            { m: 384.0, title: "Portrait of Nathaniel Middleton (XVIII sec.)", exploit: true }
+          ]
+        },
+        {
+          label: "25", range: "£25.000–£29.999", count: 6, min: 128.0, mean: 156.2, max: 204.8, isMid: false,
+          lots: [
+            { m: 128.0 }, { m: 134.4 }, { m: 143.4 }, { m: 147.2 }, { m: 179.2 }, { m: 204.8 }
+          ]
+        },
+        {
+          label: "30", range: "£30.000–£34.999", count: 11, min: 110.9, mean: 160.6, max: 256.0, isMid: true,
+          lots: [
+            { m: 110.9, title: "Lotto fascia £30k" },
+            { m: 115.2 }, { m: 121.6 }, { m: 128.0 }, { m: 134.4 }, { m: 140.8 },
+            { m: 153.6, title: "Lotto XIX sec. (£30k–£34.9k)" },
+            { m: 179.2, title: "Lotto XX sec. (£30k–£34.9k)" },
+            { m: 192.0, title: "Lotto XIX sec. (£30k–£34.9k)" },
+            { m: 234.7, title: "Max XIX sec. nella fascia £30k–£34.9k" },
+            { m: 256.0, title: "Max assoluto fascia £30k (XVII sec.)" }
+          ]
+        },
+        {
+          label: "40", range: "£40.000–£44.999", count: 3, min: 96.0, mean: 243.2, max: 480.0, isMid: false,
+          lots: [
+            { m: 96.0 },
+            { m: 153.6, title: "Lotto XIX sec. (fascia £40k)" },
+            { m: 480.0, title: "The Flight into Egypt (XVII sec.)", exploit: true }
+          ]
+        },
+        {
+          label: "50", range: "£50.000–£54.999", count: 6, min: 107.5, mean: 152.3, max: 256.0, isMid: false,
+          lots: [{ m: 107.5 }, { m: 115.2 }, { m: 128.0 }, { m: 140.8 }, { m: 166.4 }, { m: 256.0 }]
+        },
+        {
+          label: "60", range: "£60.000–£64.999", count: 4, min: 106.7, mean: 136.0, max: 181.3, isMid: false,
+          lots: [{ m: 106.7 }, { m: 128.0 }, { m: 128.0 }, { m: 181.3 }]
+        },
+        {
+          label: "70", range: "£70.000–£74.999", count: 6, min: 100.6, mean: 160.3, max: 310.9, isMid: false,
+          lots: [{ m: 100.6 }, { m: 102.4 }, { m: 115.2 }, { m: 122.4 }, { m: 210.3 }, { m: 310.9 }]
+        },
+        {
+          label: "80", range: "£80.000–£84.999", count: 1, min: 168.0, mean: 168.0, max: 168.0, isMid: false,
+          lots: [{ m: 168.0, title: "Lotto XIX sec. (£80k)" }]
+        },
+        {
+          label: "100", range: "£100.000+", count: 1, min: 179.2, mean: 179.2, max: 179.2, isMid: false,
+          lots: [{ m: 179.2, title: "Lotto XIX sec. (£100k)" }]
+        }
+      ];
+
+      let currentFilter1 = 'all';
+
+      function renderChart1(filterMode = currentFilter1) {
+        currentFilter1 = filterMode;
+        const mob = isMobile();
+        const xCategories = bracketData.map(b => mob ? b.label : `${b.label}<br><span style="font-size:10px;color:#64748b">(${b.count})</span>`);
+
+        const rangeBars = {
+          type: 'bar',
+          name: 'Min–Max',
+          x: xCategories,
+          y: bracketData.map(b => b.max - b.min),
+          base: bracketData.map(b => b.min),
+          width: mob ? 0.56 : 0.48,
+          marker: {
+            color: bracketData.map(b => {
+              if (filterMode === 'mid' && !b.isMid) return 'rgba(203, 213, 225, 0.25)';
+              return b.isMid ? 'rgba(192, 86, 33, 0.22)' : 'rgba(30, 78, 104, 0.14)';
+            }),
+            line: {
+              color: bracketData.map(b => b.isMid ? '#c05621' : 'rgba(30, 78, 104, 0.45)'),
+              width: bracketData.map(b => b.isMid ? 2 : 1)
+            }
+          },
+          hoverinfo: 'text',
+          hovertext: bracketData.map(b =>
+            `<b>Fascia ${b.range}</b><br>` +
+            `Lotti: <b>${b.count}</b> | Max: <b>${b.max.toFixed(1).replace('.', ',')}%</b><br>` +
+            `Media: <b>${b.mean.toFixed(1).replace('.', ',')}%</b> | Min: <b>${b.min.toFixed(1).replace('.', ',')}%</b>`
+          )
+        };
+
+        const lotX = [], lotY = [], lotColors = [], lotSizes = [], lotHover = [];
+        bracketData.forEach((b, bIdx) => {
+          const catName = xCategories[bIdx];
+          b.lots.forEach((lot) => {
+            const isExploit = lot.m > 333.3;
+            const isBelow100 = lot.m <= 100.0;
+            let opacity = 0.88;
+            if (filterMode === 'mid' && !b.isMid) opacity = 0.15;
+            if (filterMode === 'exploit' && !isExploit) opacity = 0.15;
+
+            let color = `rgba(192, 86, 33, ${opacity})`;
+            if (isExploit) color = `rgba(39, 103, 73, ${opacity})`;
+            else if (isBelow100) color = `rgba(100, 116, 139, ${opacity})`;
+
+            lotX.push(catName);
+            lotY.push(lot.m);
+            lotColors.push(color);
+            lotSizes.push(mob ? (isExploit ? 7 : 5) : (isExploit ? 10 : (b.isMid ? 8 : 6.5)));
+            const titleStr = lot.title ? `<br><i>${lot.title}</i>` : '';
+            lotHover.push(`<b>Multiplo: ${lot.m.toFixed(1).replace('.', ',')}%</b>${titleStr}<br>${b.range}`);
+          });
+        });
+
+        const scatterLots = {
+          type: 'scatter',
+          mode: 'markers',
+          name: 'Lotti',
+          x: lotX,
+          y: lotY,
+          marker: { color: lotColors, size: lotSizes, line: { color: '#ffffff', width: 0.8 } },
+          hoverinfo: 'text',
+          hovertext: lotHover
+        };
+
+        const meanTrace = {
+          type: 'scatter',
+          mode: mob ? 'markers' : 'markers+text',
+          name: 'Media',
+          x: xCategories,
+          y: bracketData.map(b => b.mean),
+          text: bracketData.map(b => `${b.mean.toFixed(1).replace('.', ',')}%`),
+          textposition: 'middle right',
+          textfont: { family: 'JetBrains Mono, monospace', size: 10, color: '#1e4e68' },
+          marker: { color: '#1e4e68', size: mob ? 7 : 9, symbol: 'diamond', line: { color: '#ffffff', width: 1.2 } },
+          hoverinfo: 'text',
+          hovertext: bracketData.map(b => `<b>Media ${b.range}:</b> ${b.mean.toFixed(1).replace('.', ',')}%`)
+        };
+
+        const annotations = [
+          {
+            xref: 'paper', x: 0.99, y: 100, xanchor: 'right', yanchor: 'bottom',
+            text: mob ? '100% Stima min.' : '100% = Stima minima', showarrow: false,
+            font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#c05621' }
+          },
+          {
+            xref: 'paper', x: 0.99, y: 333.3, xanchor: 'right', yanchor: 'bottom',
+            text: mob ? 'Soglia 333,3%' : 'Soglia 333,3% (top 4,1%)', showarrow: false,
+            font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#276749' }
+          }
+        ];
+
+        if (!mob) {
+          annotations.push(
+            { x: xCategories[7], y: 480.0, text: '480,0% · The Flight into Egypt', showarrow: true, arrowhead: 0, ax: 45, ay: -12, font: { size: 10, color: '#276749' } },
+            { x: xCategories[2], y: 460.8, text: '460,8% · A rocky river landscape...', showarrow: true, arrowhead: 0, ax: 65, ay: -10, font: { size: 10, color: '#276749' } },
+            { x: xCategories[0], y: 352.0, text: '352,0% · The Bard', showarrow: true, arrowhead: 0, ax: 42, ay: -14, font: { size: 10, color: '#276749' } }
+          );
+        }
+
+        const layout1 = {
+          font: fontMain,
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)',
+          margin: mob ? { t: 38, r: 10, b: 68, l: 42 } : { t: 54, r: 28, b: 65, l: 55 },
+          showlegend: true,
+          legend: mob
+            ? { orientation: 'h', y: -0.22, x: 0, font: { size: 10 } }
+            : { orientation: 'h', y: 1.13, x: 0, font: { size: 11 } },
+          xaxis: {
+            title: { text: mob ? 'Stima minima (£k)' : 'Limite inferiore stima minima (migliaia di £) e n° lotti', font: { size: mob ? 10 : 12, color: '#475569' }, standoff: 8 },
+            tickfont: { ...fontMono, size: mob ? 9 : 11 },
+            tickangle: mob ? -45 : 0,
+            gridcolor: 'rgba(0,0,0,0)'
+          },
+          yaxis: {
+            title: mob ? '' : { text: 'Prezzo finale / Stima minima (%)', font: { size: 12, color: '#475569' } },
+            range: [0, 525],
+            ticksuffix: '%',
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: '#e2e8f0'
+          },
+          shapes: [
+            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 100, y1: 100, line: { color: '#c05621', width: 1.5 } },
+            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 333.3, y1: 333.3, line: { color: '#276749', width: 2, dash: 'dash' } }
+          ],
+          annotations
+        };
+
+        Plotly.newPlot('plot-brackets', [rangeBars, scatterLots, meanTrace], layout1, plotlyConfig);
+      }
+
+      renderChart1('all');
+
+      document.querySelectorAll('.filter-btn-1').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn-1').forEach(b => {
+            b.classList.remove('bg-slatebrand', 'text-white', 'border-slatebrand', 'active');
+            b.classList.add('bg-stone-50', 'text-stone-700', 'border-stone-200');
+          });
+          btn.classList.remove('bg-stone-50', 'text-stone-700', 'border-stone-200');
+          btn.classList.add('bg-slatebrand', 'text-white', 'border-slatebrand', 'active');
+          renderChart1(btn.dataset.filter);
+        });
+      });
+
+      // =========================================================================
+      // DATASET 2: Confronto per Secolo
+      // =========================================================================
+      const centuryData = [
+        { century: "XIII sec.", short: "XIII", count: 2, totalGbp: "£62.720", min: 89.6, mean: 156.8, max: 224.0, isXIX: false, points: [89.6, 224.0] },
+        { century: "XV sec.", short: "XV", count: 11, totalGbp: "£249.984", min: 12.8, mean: 121.4, max: 192.0, isXIX: false, points: [12.8, 44.8, 108.8, 115.2, 128.0, 128.0, 128.0, 128.0, 176.0, 184.3, 192.0] },
+        { century: "XVI sec.", short: "XVI", count: 10, totalGbp: "£254.464", min: 44.8, mean: 123.3, max: 224.0, isXIX: false, points: [44.8, 64.0, 64.0, 96.0, 121.6, 128.0, 128.0, 166.4, 204.8, 224.0] },
+        { century: "XVII sec.", short: "XVII", count: 44, totalGbp: "£1.415.936", min: 22.4, mean: 148.6, max: 480.0, isXIX: false, points: [22.4, 34.1, 44.8, 48.0, 80.0, 83.2, 88.0, 96.0, 102.4, 102.4, 108.8, 115.2, 115.2, 121.6, 128.0, 128.0, 128.0, 128.0, 128.0, 134.4, 134.4, 140.8, 145.1, 147.2, 153.6, 160.0, 166.4, 179.2, 181.3, 192.0, 204.8, 213.3, 217.6, 230.4, 256.0, 281.6, 307.2, 460.8, 480.0] },
+        { century: "XVIII sec.", short: "XVIII", count: 24, totalGbp: "£694.400", min: 17.1, mean: 145.2, max: 384.0, isXIX: false, points: [17.1, 28.8, 41.6, 64.0, 64.0, 96.0, 102.4, 102.4, 108.8, 115.2, 121.6, 128.0, 134.4, 140.8, 153.6, 160.0, 179.2, 204.8, 234.7, 256.0, 256.0, 277.3, 310.9, 384.0] },
+        { century: "XIX sec.", short: "XIX", count: 43, totalGbp: "£1.441.920", min: 8.5, mean: 159.7, max: 384.0, isXIX: true, points: [8.5, 16.0, 24.5, 32.0, 38.4, 72.0, 89.6, 96.0, 102.4, 106.7, 108.8, 115.2, 115.2, 121.6, 128.0, 128.0, 134.4, 140.8, 147.2, 153.6, 153.6, 160.0, 166.4, 168.0, 179.2, 179.2, 192.0, 204.8, 210.3, 217.6, 230.4, 234.7, 256.0, 307.2, 341.3, 341.3, 352.0, 384.0] },
+        { century: "XX sec.", short: "XX", count: 14, totalGbp: "£487.680", min: 85.3, mean: 182.9, max: 324.3, isXIX: false, points: [85.3, 115.2, 118.9, 121.6, 128.0, 134.4, 143.4, 153.6, 179.2, 179.2, 234.7, 256.0, 307.2, 324.3] }
+      ];
+
+      let highlightXIXSubset = false;
+
+      function renderChart2() {
+        const mob = isMobile();
+        const xCats = centuryData.map(c => mob ? `${c.short}<br>(${c.count})` : `${c.century}<br><span style="font-size:10px;color:#64748b">${c.count} lotti · ${c.totalGbp}</span>`);
+
+        const bars = {
+          type: 'bar',
+          name: 'Min–Max',
+          x: xCats,
+          y: centuryData.map(c => c.max - c.min),
+          base: centuryData.map(c => c.min),
+          width: mob ? 0.52 : 0.45,
+          marker: {
+            color: centuryData.map(c => c.isXIX ? 'rgba(192, 86, 33, 0.20)' : 'rgba(30, 78, 104, 0.13)'),
+            line: { color: centuryData.map(c => c.isXIX ? '#c05621' : 'rgba(30, 78, 104, 0.45)'), width: centuryData.map(c => c.isXIX ? 2 : 1) }
+          },
+          hoverinfo: 'text',
+          hovertext: centuryData.map(c =>
+            `<b>${c.century}</b><br>` +
+            `Lotti: <b>${c.count}</b> (${c.totalGbp})<br>` +
+            `Max: <b>${c.max.toFixed(1).replace('.', ',')}%</b> | Media: <b>${c.mean.toFixed(1).replace('.', ',')}%</b>`
+          )
+        };
+
+        const ptsX = [], ptsY = [], ptsColor = [];
+        centuryData.forEach((c, idx) => {
+          c.points.forEach(p => {
+            ptsX.push(xCats[idx]);
+            ptsY.push(p);
+            if (p > 333.3) ptsColor.push('#276749');
+            else if (p <= 100) ptsColor.push('#64748b');
+            else ptsColor.push('#c05621');
+          });
+        });
+
+        const scatterPts = {
+          type: 'scatter',
+          mode: 'markers',
+          name: 'Lotti',
+          x: ptsX,
+          y: ptsY,
+          marker: { color: ptsColor, size: mob ? 5 : 6.5, opacity: 0.85, line: { color: '#fff', width: 0.8 } },
+          hovertemplate: 'Multiplo: <b>%{y:.1f}%</b><extra></extra>'
+        };
+
+        const means = {
+          type: 'scatter',
+          mode: mob ? 'markers' : 'markers+text',
+          name: 'Media',
+          x: xCats,
+          y: centuryData.map(c => c.mean),
+          text: centuryData.map(c => `${c.mean.toFixed(1).replace('.', ',')}%`),
+          textposition: 'middle right',
+          textfont: { family: 'JetBrains Mono, monospace', size: 10.5, color: '#1e4e68' },
+          marker: { color: '#1e4e68', size: mob ? 8 : 10, symbol: 'diamond', line: { color: '#fff', width: 1.2 } },
+          hovertemplate: 'Media: <b>%{y:.1f}%</b><extra></extra>'
+        };
+
+        const traces = [bars, scatterPts, means];
+
+        if (highlightXIXSubset) {
+          traces.push({
+            type: 'scatter',
+            mode: 'markers+text',
+            name: 'XIX sec. £30k–£34.9k',
+            x: [xCats[5], xCats[5], xCats[5]],
+            y: [153.6, 192.0, 234.7],
+            text: ['', '', 'Max: 234,7%'],
+            textposition: 'top left',
+            textfont: { family: 'JetBrains Mono, monospace', size: mob ? 9.5 : 11, color: '#c05621' },
+            marker: { color: '#c05621', size: mob ? 10 : 13, symbol: 'star', line: { color: '#1a202c', width: 1 } },
+            hovertemplate: '<b>Lotto XIX sec. (£30k)</b><br>Multiplo: <b>%{y:.1f}%</b><extra></extra>'
+          });
+        }
+
+        const layout2 = {
+          font: fontMain,
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)',
+          margin: mob ? { t: 36, r: 10, b: 64, l: 42 } : { t: 54, r: 30, b: 65, l: 55 },
+          showlegend: true,
+          legend: mob
+            ? { orientation: 'h', y: -0.22, x: 0, font: { size: 10 } }
+            : { orientation: 'h', y: 1.13, x: 0, font: { size: 11 } },
+          xaxis: { tickfont: { size: mob ? 9.5 : 11, color: '#1a202c' }, gridcolor: 'rgba(0,0,0,0)' },
+          yaxis: {
+            title: mob ? '' : { text: 'Prezzo finale / Stima minima (%)', font: { size: 12, color: '#475569' } },
+            range: [0, 520],
+            ticksuffix: '%',
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: '#e2e8f0'
+          },
+          shapes: [
+            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 100, y1: 100, line: { color: '#c05621', width: 1.5 } },
+            { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 333.3, y1: 333.3, line: { color: '#276749', width: 2, dash: 'dash' } }
+          ],
+          annotations: [
+            { xref: 'paper', x: 0.01, y: 100, xanchor: 'left', yanchor: 'bottom', text: '100% Stima min.', showarrow: false, font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#c05621' } },
+            { xref: 'paper', x: 0.01, y: 333.3, xanchor: 'left', yanchor: 'bottom', text: 'Soglia 333,3%', showarrow: false, font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10, color: '#276749' } }
+          ]
+        };
+
+        Plotly.newPlot('plot-centuries', traces, layout2, plotlyConfig);
+      }
+
+      renderChart2();
+
+      document.getElementById('toggle-xix-compare').addEventListener('click', function () {
+        highlightXIXSubset = !highlightXIXSubset;
+        this.classList.toggle('bg-burntorange', highlightXIXSubset);
+        this.classList.toggle('text-white', highlightXIXSubset);
+        this.classList.toggle('border-burntorange', highlightXIXSubset);
+        this.classList.toggle('bg-burntorange/[0.08]', !highlightXIXSubset);
+        this.classList.toggle('text-burntorange', !highlightXIXSubset);
+        this.classList.toggle('border-burntorange/30', !highlightXIXSubset);
+        const dot = this.querySelector('span:first-child');
+        if (dot) {
+          dot.classList.toggle('bg-white', highlightXIXSubset);
+          dot.classList.toggle('bg-burntorange', !highlightXIXSubset);
+        }
+        renderChart2();
+      });
+
+      // =========================================================================
+      // DATASET 3: Heatmap + 3D
+      // =========================================================================
+      const colsLabels = ["£0k", "£5k", "£10k", "£15k", "£20k", "£25k", "£30k", "£40k", "£50k", "£60k", "£70k", "£80k", "£100k"];
+      const colsShort = ["0k", "5k", "10k", "15k", "20k", "25k", "30k", "40k", "50k", "60k", "70k", "80k", "100k"];
+      const rowsCenturies = ["XX sec.", "XIX sec.", "XVIII sec.", "XVII sec.", "XVI sec.", "XV sec.", "XIII sec."];
+      const rowsShort = ["XX", "XIX", "XVIII", "XVII", "XVI", "XV", "XIII"];
+
+      const zMaxMatrix = [
+        [85.3, 118.9, 307.2, 324.3, 256.0, 143.4, 179.2, null, 115.2, 128.0, null, null, null],
+        [352.0, 307.2, 384.0, 341.3, 217.6, null, 234.7, 153.6, 128.0, 106.7, 210.3, 168.0, 179.2],
+        [234.7, 277.3, 153.6, 256.0, 384.0, null, null, null, 256.0, null, 310.9, null, null],
+        [213.3, 88.0, 460.8, 145.1, 307.2, 204.8, 256.0, 480.0, null, 181.3, 102.4, null, null],
+        [null, 224.0, 96.0, null, 128.0, null, null, null, 166.4, null, null, null, null],
+        [null, 176.0, 192.0, 128.0, 128.0, 184.3, 128.0, null, null, null, null, null, null],
+        [null, null, null, null, 224.0, null, null, null, null, null, null, null, null]
+      ];
+
+      const zCountMatrix = [
+        [1, 2, 2, 2, 2, 1, 2, 0, 1, 1, 0, 0, 0],
+        [8, 9, 8, 5, 3, 0, 3, 1, 2, 1, 1, 1, 1],
+        [4, 4, 4, 3, 4, 0, 0, 0, 2, 0, 3, 0, 0],
+        [8, 7, 10, 5, 3, 4, 3, 2, 0, 1, 1, 0, 0],
+        [0, 3, 3, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0],
+        [0, 2, 3, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0]
+      ];
+
+      let currentJointMode = 'heatmap';
+
+      function renderChart3(mode = currentJointMode) {
+        currentJointMode = mode;
+        const mob = isMobile();
+
+        if (mode === 'heatmap') {
+          const xLabels = mob ? colsShort : colsLabels;
+          const yLabels = mob ? rowsShort : rowsCenturies;
+
+          const textMatrix = zMaxMatrix.map((row, rIdx) =>
+            row.map((val, cIdx) => {
+              if (val === null) return "—";
+              const cnt = zCountMatrix[rIdx][cIdx];
+              return `${val.toFixed(1).replace('.', ',')}%<br><span style="font-size:9px">(${cnt} lot.)</span>`;
+            })
+          );
+
+          const hoverMatrix = zMaxMatrix.map((row, rIdx) =>
+            row.map((val, cIdx) => {
+              const sec = rowsCenturies[rIdx];
+              const col = colsLabels[cIdx];
+              if (val === null) return `<b>${sec} × ${col}</b><br>Nessun lotto venduto`;
+              const cnt = zCountMatrix[rIdx][cIdx];
+              return `<b>${sec} × ${col}</b><br>` +
+                     `Lotti venduti: <b>${cnt}</b><br>` +
+                     `Multiplo max: <b>${val.toFixed(1).replace('.', ',')}%</b>`;
+            })
+          );
+
+          const heatmapTrace = {
+            type: 'heatmap',
+            x: xLabels,
+            y: yLabels,
+            z: zMaxMatrix,
+            text: mob ? undefined : textMatrix,
+            texttemplate: mob ? undefined : '%{text}',
+            textfont: { family: 'JetBrains Mono, monospace', size: 10.5 },
+            hoverinfo: 'text',
+            hovertext: hoverMatrix,
+            colorscale: [
+              [0.0, '#f1f5f9'],
+              [0.25, '#cbd5e1'],
+              [0.5, '#93c5fd'],
+              [0.75, '#2b6cb0'],
+              [1.0, '#1e4e68']
+            ],
+            colorbar: mob
+              ? {
+                  orientation: 'h',
+                  y: -0.28,
+                  x: 0.5,
+                  xanchor: 'center',
+                  len: 0.9,
+                  thickness: 10,
+                  ticksuffix: '%',
+                  tickfont: { ...fontMono, size: 9 }
+                }
+              : {
+                  title: { text: 'Max (%)', font: { size: 11 } },
+                  ticksuffix: '%',
+                  tickfont: fontMono,
+                  thickness: 14,
+                  x: 1.02,
+                  xanchor: 'left',
+                  len: 0.88,
+                  y: 0.45
+                },
+            xgap: mob ? 2 : 3,
+            ygap: mob ? 2 : 3
+          };
+
+          const layoutHeat = {
+            font: fontMain,
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: '#f8fafc',
+            margin: mob ? { t: 44, r: 10, b: 85, l: 42 } : { t: 52, r: 115, b: 56, l: 75 },
+            xaxis: {
+              title: { text: mob ? 'Stima minima (£k)' : 'Scaglione stima minima (limite inferiore in migliaia di £)', font: { size: mob ? 10 : 12, color: '#475569' }, standoff: 8 },
+              tickfont: { ...fontMono, size: mob ? 9 : 11 },
+              tickangle: mob ? -45 : 0
+            },
+            yaxis: {
+              tickfont: { size: mob ? 10 : 12, color: '#1a202c' }
+            },
+            shapes: [
+              {
+                type: 'rect',
+                x0: 5.5, x1: 6.5,
+                y0: 0.5, y1: 1.5,
+                line: { color: '#c05621', width: mob ? 2.5 : 3.5 },
+                fillcolor: 'rgba(192, 86, 33, 0.18)'
+              }
+            ],
+            annotations: [
+              {
+                x: mob ? '30k' : '£30k',
+                y: mob ? 'XIX' : 'XIX sec.',
+                yshift: mob ? 14 : 24,
+                text: mob ? 'XIX × £30k' : 'XIX sec. × £30k (max 234,7%)',
+                showarrow: true, arrowhead: 2, ax: 0, ay: mob ? -24 : -32,
+                bgcolor: '#c05621', borderpad: mob ? 3 : 4,
+                font: { color: '#ffffff', size: mob ? 9 : 10, family: 'JetBrains Mono, monospace' }
+              }
+            ]
+          };
+
+          Plotly.newPlot('plot-joint', [heatmapTrace], layoutHeat, plotlyConfig);
+        } else {
+          const traces3D = [];
+          const secReversed = [...rowsCenturies].reverse();
+          const countReversed = [...zCountMatrix].reverse();
+          const maxReversed = [...zMaxMatrix].reverse();
+
+          countReversed.forEach((row, yIdx) => {
+            row.forEach((cnt, xIdx) => {
+              if (cnt > 0) {
+                const isHighlightCell = (yIdx === 5 && xIdx === 6);
+                const dx = 0.34, dy = 0.34;
+                const x0 = xIdx - dx, x1 = xIdx + dx;
+                const y0 = yIdx - dy, y1 = yIdx + dy;
+                const z0 = 0, z1 = cnt;
+                const maxVal = maxReversed[yIdx][xIdx];
+
+                traces3D.push({
+                  type: 'mesh3d',
+                  x: [x0, x1, x1, x0, x0, x1, x1, x0],
+                  y: [y0, y0, y1, y1, y0, y0, y1, y1],
+                  z: [z0, z0, z0, z0, z1, z1, z1, z1],
+                  i: [7, 0, 0, 0, 4, 4, 6, 6, 4, 0, 3, 2],
+                  j: [3, 4, 1, 2, 5, 6, 5, 2, 0, 1, 6, 3],
+                  k: [0, 7, 2, 3, 6, 7, 1, 1, 5, 5, 7, 6],
+                  color: isHighlightCell ? '#c05621' : '#1e4e68',
+                  opacity: isHighlightCell ? 0.98 : 0.85,
+                  flatshading: true,
+                  hoverinfo: 'text',
+                  text: `<b>${secReversed[yIdx]} × ${colsLabels[xIdx]}</b><br>Lotti: <b>${cnt}</b><br>Max: <b>${maxVal ? maxVal.toFixed(1).replace('.', ',') + '%' : '—'}</b>`,
+                  showscale: false
+                });
+              }
+            });
+          });
+
+          const layout3D = {
+            font: fontMain,
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            margin: { t: 40, r: 5, b: 10, l: 5 },
+            scene: {
+              xaxis: { title: 'Stima (£)', tickvals: colsLabels.map((_, i) => i), ticktext: mob ? colsShort : colsLabels, tickfont: { size: 9 } },
+              yaxis: { title: 'Secolo', tickvals: secReversed.map((_, i) => i), ticktext: mob ? [...rowsShort].reverse() : secReversed, tickfont: { size: 9 } },
+              zaxis: { title: 'Lotti', tickfont: { size: 9 } },
+              camera: { eye: { x: 1.6, y: -1.7, z: 1.2 } }
+            }
+          };
+
+          Plotly.newPlot('plot-joint', traces3D, layout3D, plotlyConfig);
+        }
+      }
+
+      renderChart3('heatmap');
+
+      document.getElementById('tab-heatmap').addEventListener('click', function () {
+        this.classList.add('bg-slatebrand', 'text-white', 'shadow-2xs');
+        this.classList.remove('text-stone-600');
+        const other = document.getElementById('tab-3d');
+        other.classList.remove('bg-slatebrand', 'text-white', 'shadow-2xs');
+        other.classList.add('text-stone-600');
+        renderChart3('heatmap');
+      });
+
+      document.getElementById('tab-3d').addEventListener('click', function () {
+        this.classList.add('bg-slatebrand', 'text-white', 'shadow-2xs');
+        this.classList.remove('text-stone-600');
+        const other = document.getElementById('tab-heatmap');
+        other.classList.remove('bg-slatebrand', 'text-white', 'shadow-2xs');
+        other.classList.add('text-stone-600');
+        renderChart3('3d');
+      });
+
+      // =========================================================================
+      // DATASET 4: Istogramma + Simulatore
+      // =========================================================================
+      const histBins = [
+        { start: 0, end: 25, count: 6 }, { start: 25, end: 50, count: 12 },
+        { start: 50, end: 75, count: 5 }, { start: 75, end: 100, count: 10 },
+        { start: 100, end: 125, count: 30 }, { start: 125, end: 150, count: 27 },
+        { start: 150, end: 175, count: 11 }, { start: 175, end: 200, count: 10 },
+        { start: 200, end: 225, count: 12 }, { start: 225, end: 250, count: 5 },
+        { start: 250, end: 275, count: 6 }, { start: 275, end: 300, count: 2 },
+        { start: 300, end: 325, count: 6 }, { start: 325, end: 350, count: 1 },
+        { start: 350, end: 375, count: 1 }, { start: 375, end: 400, count: 2 },
+        { start: 400, end: 425, count: 0 }, { start: 425, end: 450, count: 0 },
+        { start: 450, end: 475, count: 1 }, { start: 475, end: 500, count: 1 }
+      ];
+
+      const exactTop6 = [341.3, 352.0, 384.0, 384.0, 460.8, 480.0];
+
+      function computeSimulationStats(threshold) {
+        let aboveCount = 0;
+        histBins.forEach(bin => {
+          if (bin.end <= threshold) {
+          } else if (bin.start > threshold) {
+            aboveCount += bin.count;
+          } else if (bin.start === 325) {
+            aboveCount += exactTop6.filter(v => v > threshold).length;
+          } else {
+            const fracAbove = (bin.end - threshold) / (bin.end - bin.start);
+            aboveCount += Math.round(bin.count * fracAbove);
+          }
+        });
+
+        aboveCount = Math.max(0, Math.min(148, aboveCount));
+        const beatenCount = 148 - aboveCount;
+        const beatenPct = ((beatenCount / 148) * 100).toFixed(1).replace('.', ',');
+        const abovePct = ((aboveCount / 148) * 100).toFixed(1).replace('.', ',');
+        const gbpVal = Math.round(30000 * (threshold / 100)).toLocaleString('it-IT');
+
+        document.getElementById('slider-value-badge').textContent = `${threshold.toFixed(1).replace('.', ',')}%`;
+        document.getElementById('sim-beaten-pct').textContent = `${beatenPct}%`;
+        document.getElementById('sim-beaten-count').textContent = `${beatenCount} su 148`;
+        document.getElementById('sim-above-count').textContent = `${aboveCount} lotti`;
+        document.getElementById('sim-above-pct').textContent = `${abovePct}% totale`;
+        document.getElementById('sim-gbp-val').textContent = `£${gbpVal}`;
+      }
+
+      function initChart4(threshold = 333.3) {
+        const mob = isMobile();
+        computeSimulationStats(threshold);
+
+        const xMid = histBins.map(b => b.start + 12.5);
+        const yCounts = histBins.map(b => b.count);
+        const barColors = histBins.map(b => (b.start + 12.5) > threshold ? '#c05621' : '#1e4e68');
+
+        const histTrace = {
+          type: 'bar',
+          x: xMid,
+          y: yCounts,
+          width: 23.5,
+          text: yCounts.map(c => c > 0 ? c : ''),
+          textposition: 'outside',
+          textfont: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 11, color: '#1a202c' },
+          marker: { color: barColors, opacity: 0.9, line: { color: '#ffffff', width: 1 } },
+          hoverinfo: 'text',
+          hovertext: histBins.map(b =>
+            `<b>Classe: ${b.start}% – ${b.end}%</b><br>` +
+            `Lotti: <b>${b.count}</b> (${((b.count / 148) * 100).toFixed(1).replace('.', ',')}%)`
+          )
+        };
+
+        const layout4 = {
+          font: fontMain,
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)',
+          margin: mob ? { t: 42, r: 12, b: 48, l: 36 } : { t: 54, r: 25, b: 55, l: 50 },
+          showlegend: false,
+          xaxis: {
+            title: { text: mob ? 'Multiplo (%)' : 'Prezzo finale / Stima minima (%) — Classi da 25 punti percentuali', font: { size: mob ? 10 : 12, color: '#475569' } },
+            range: [0, 505],
+            dtick: mob ? 100 : 50,
+            ticksuffix: '%',
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: 'rgba(0,0,0,0)'
+          },
+          yaxis: {
+            title: mob ? '' : { text: 'Numero di lotti', font: { size: 12, color: '#475569' } },
+            range: [0, 40],
+            tickfont: { ...fontMono, size: mob ? 9.5 : 11 },
+            gridcolor: '#e2e8f0'
+          },
+          shapes: [
+            { type: 'line', x0: 100, x1: 100, y0: 0, y1: 32.5, line: { color: '#c05621', width: 1.5, dash: 'dot' } },
+            { type: 'line', x0: threshold, x1: threshold, y0: 0, y1: 37.5, line: { color: '#276749', width: 2.2, dash: 'dash' } }
+          ],
+          annotations: [
+            {
+              x: 100, y: 31.2, xanchor: 'right', yanchor: 'middle', xshift: -4,
+              text: mob ? '100%' : '100% = stima minima', showarrow: false,
+              font: { family: 'JetBrains Mono, monospace', size: mob ? 9 : 10.5, color: '#c05621' }
+            },
+            {
+              x: threshold, y: 37.2,
+              xanchor: threshold > 360 ? 'right' : 'left',
+              yanchor: 'top',
+              xshift: threshold > 360 ? -5 : 5,
+              text: (mob ? '' : 'Soglia: ') + threshold.toFixed(1).replace('.', ',') + '%',
+              showarrow: false,
+              bgcolor: 'rgba(39, 103, 73, 0.12)',
+              bordercolor: '#276749',
+              borderwidth: 1,
+              borderpad: 2,
+              font: { family: 'JetBrains Mono, monospace', size: mob ? 9.5 : 11, color: '#276749' }
+            }
+          ]
+        };
+
+        Plotly.newPlot('plot-histogram', [histTrace], layout4, plotlyConfig);
+      }
+
+      function updateChart4Threshold(threshold) {
+        const mob = isMobile();
+        computeSimulationStats(threshold);
+        const newColors = histBins.map(b => (b.start + 12.5) > threshold ? '#c05621' : '#1e4e68');
+
+        Plotly.restyle('plot-histogram', { 'marker.color': [newColors] });
+        Plotly.relayout('plot-histogram', {
+          'shapes[1].x0': threshold,
+          'shapes[1].x1': threshold,
+          'annotations[1].x': threshold,
+          'annotations[1].xanchor': threshold > 360 ? 'right' : 'left',
+          'annotations[1].xshift': threshold > 360 ? -5 : 5,
+          'annotations[1].text': (mob ? '' : 'Soglia: ') + threshold.toFixed(1).replace('.', ',') + '%'
+        });
+      }
+
+      initChart4(333.3);
+
+      const slider = document.getElementById('offer-slider');
+      slider.addEventListener('input', function () { updateChart4Threshold(parseFloat(this.value)); });
+      slider.addEventListener('change', function () { updateChart4Threshold(parseFloat(this.value)); });
+
+      document.getElementById('reset-threshold-btn').addEventListener('click', function () {
+        slider.value = 333.3;
+        updateChart4Threshold(333.3);
+      });
+
+      let lastMobileState = isMobile();
+      window.addEventListener('resize', function () {
+        const nowMobile = isMobile();
+        if (nowMobile !== lastMobileState) {
+          lastMobileState = nowMobile;
+          renderChart1(currentFilter1);
+          renderChart2();
+          renderChart3(currentJointMode);
+          initChart4(parseFloat(slider.value));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
