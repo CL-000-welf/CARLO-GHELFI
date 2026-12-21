@@ -183,6 +183,7 @@ function initLavagna() {
         btnOcr.addEventListener("click", leggiLavagnaEVerifica);
     }
 }
+
 function resizeLavagna() {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -225,6 +226,8 @@ async function leggiLavagnaEVerifica() {
             const errBody = await response.text();
             throw new Error(`HTTP ${response.status} — ${errBody}`);
         }
+
+        const data = await response.json();
 
         if (!data.testo) {
             throw new Error("Nessuna scrittura riconosciuta");
@@ -295,3 +298,4 @@ function resetTest() {
     document.getElementById("test-risultato").classList.add("d-none");
     document.getElementById("test-intro").classList.remove("d-none");
 }
+```[cite: 11]
