@@ -122,14 +122,21 @@
                             <div class="collapse mt-3" id="collapse-lavagna">
                                 <div class="card card-body bg-white border p-2">
                                     <div class="d-flex justify-content-between align-items-center mb-2 px-1">
-                                        <span class="small text-muted"><i class="fa-solid fa-hand-pointer me-1"></i>Scrivi i passaggi o la risposta qui sotto</span>
-                                        <div class="d-flex gap-2">
-                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" id="btn-pulisci-lavagna">
-                                                <i class="fa-solid fa-eraser me-1"></i>Pulisci
-                                            </button>
-                                        </div>
+                                        <span class="small text-muted">
+                                            <i class="fa-solid fa-hand-pointer me-1"></i>Foglio per i passaggi (la verifica legge il campo di testo)
+                                        </span>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" id="btn-pulisci-lavagna">
+                                            <i class="fa-solid fa-eraser me-1"></i>Pulisci
+                                        </button>
                                     </div>
                                     <canvas id="lavagna-canvas" class="lavagna-canvas"></canvas>
+                                    
+                                    <!-- Bottone Verifica anche sotto la lavagnetta -->
+                                    <div class="d-flex justify-content-center gap-2 mt-2">
+                                        <button class="btn btn-navy btn-sm rounded-pill px-4" type="button" id="btn-verifica-lavagna">
+                                            <i class="fa-solid fa-check me-1"></i>Verifica risposta
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
