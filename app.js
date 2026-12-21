@@ -63,7 +63,7 @@ function renderTeoria() {
         </div>
     `).join("");
 
-    if (window.MathJax) MathJax.typesetPromise();
+    if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
 function caricaEsercizioLocale() {
@@ -111,7 +111,7 @@ function mostraEsercizio(ex) {
     document.getElementById("polinomio-testo").innerHTML = `$$${ex.polinomio}$$`;
     document.getElementById("risposta-utente").value = "";
     document.getElementById("feedback-box").classList.add("d-none");
-    if (window.MathJax) MathJax.typesetPromise();
+    if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
 function normalizza(str) {
@@ -230,7 +230,8 @@ async function leggiLavagnaEVerifica() {
         const data = await response.json();
 
         if (!data.testo) {
-            throw new Error("Nessuna scrittura riconosciuta");
+            console.log("RISPOSTA COMPLETA WORKER:", data);
+            throw new Error("Nessuna scrittura riconosciuta — vedi Console");
         }
 
         // Inserisce il testo letto nel campo di risposta e verifica subito
@@ -275,7 +276,7 @@ function mostraDomandaTest() {
     document.getElementById("test-progress-bar").style.width = `${((testIndice + 1) / testDomande.length) * 100}%`;
     document.getElementById("test-polinomio").innerHTML = `$$${d.polinomio}$$`;
     document.getElementById("test-risposta").value = "";
-    if (window.MathJax) MathJax.typesetPromise();
+    if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
 function avantiTest() {
