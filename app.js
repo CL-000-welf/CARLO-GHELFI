@@ -298,4 +298,3 @@ function resetTest() {
     document.getElementById("test-risultato").classList.add("d-none");
     document.getElementById("test-intro").classList.remove("d-none");
 }
-```[cite: 11]
