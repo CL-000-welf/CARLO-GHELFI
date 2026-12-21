@@ -5,13 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laboratorio di Scomposizione Polinomi | carloghelfi.it</title>
     <meta name="theme-color" content="#163a52" />
-    <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="scomposizione.css">
-    <!-- MathJax per formule matematiche -->
     <script>
         MathJax = {
             tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -22,43 +18,45 @@
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
 
-    <!-- Navbar -->
     <nav class="navbar navbar-dark bg-navy shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fs-6 fs-sm-5" href="#">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fs-6" href="#">
                 <i class="fa-solid fa-superscript"></i>
                 <span>Scomposizione Polinomi</span>
             </a>
-            <a href="index.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
-                <i class="fa-solid fa-arrow-left me-1"></i><span class="d-none d-sm-inline">carloghelfi.it</span><span class="d-sm-none">Home</span>
+            <a href="studenti.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-arrow-left me-1"></i>Argomenti
             </a>
         </div>
     </nav>
 
     <main class="container my-4 flex-grow-1">
-        <!-- Schede Navigazione -->
+        <!-- 3 Schede Navigazione -->
         <ul class="nav nav-pills mb-4 justify-content-center gap-2" id="mainTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active px-3 px-sm-4 rounded-pill" id="teoria-tab" data-bs-toggle="pill" data-bs-target="#teoria" type="button">
-                    <i class="fa-solid fa-book-open me-2"></i>Teoria &amp; Formule
+                    <i class="fa-solid fa-book-open me-2"></i>Teoria
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link px-3 px-sm-4 rounded-pill" id="esercizi-tab" data-bs-toggle="pill" data-bs-target="#esercizi" type="button">
-                    <i class="fa-solid fa-pen-to-square me-2"></i>Esercizi Interattivi
+                    <i class="fa-solid fa-pen-to-square me-2"></i>Esercizi
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-3 px-sm-4 rounded-pill" id="test-tab" data-bs-toggle="pill" data-bs-target="#test" type="button">
+                    <i class="fa-solid fa-clipboard-check me-2"></i>Test
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="mainTabContent">
-            <!-- SEZIONE TEORIA -->
+            <!-- 1. SEZIONE TEORIA -->
             <div class="tab-pane fade show active" id="teoria" role="tabpanel">
-                <div class="row g-3 g-md-4" id="teoria-container">
-                    <!-- Caricato dinamicamente da data.json -->
-                </div>
+                <div class="row g-3 g-md-4" id="teoria-container"></div>
             </div>
 
-            <!-- SEZIONE ESERCIZI -->
+            <!-- 2. SEZIONE ESERCIZI -->
             <div class="tab-pane fade" id="esercizi" role="tabpanel">
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-white py-3">
@@ -75,6 +73,7 @@
                                     <option value="somma_diff_cubi">Somma e differenza di cubi</option>
                                     <option value="trinomio_caratteristico">Trinomio caratteristico</option>
                                     <option value="trinomio_generalizzato">Trinomio generalizzato</option>
+                                    <option value="ruffini">Regola di Ruffini</option>
                                 </select>
                             </div>
                             <div class="d-grid d-sm-flex gap-2">
@@ -99,7 +98,7 @@
                         <div id="area-esercizio">
                             <div class="my-3 my-md-4 math-box" id="polinomio-testo">Premi "Esercizio Locale" o "Genera con AI"</div>
                             
-                            <div class="row justify-content-center mt-3 mt-md-4">
+                            <div class="row justify-content-center mt-3">
                                 <div class="col-12 col-md-8 col-lg-6">
                                     <div class="input-group input-group-lg">
                                         <input type="text" id="risposta-utente" class="form-control text-center" placeholder="Es: (x-2)(x+2)" autocomplete="off" autocapitalize="none">
@@ -110,6 +109,27 @@
                                     <small class="text-muted d-block mt-2">
                                         Suggerimento: usa <code>^</code> per gli esponenti, es. <code>(x+1)^2</code>. Gli spazi vengono ignorati.
                                     </small>
+                                </div>
+                            </div>
+
+                            <!-- PULSANTE LAVAGNETTA TOUCH / PENNA -->
+                            <div class="mt-3">
+                                <button class="btn btn-outline-secondary btn-sm rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-lavagna">
+                                    <i class="fa-solid fa-pen-nib me-1"></i>Lavagnetta per scrivere col dito / penna
+                                </button>
+                            </div>
+
+                            <div class="collapse mt-3" id="collapse-lavagna">
+                                <div class="card card-body bg-white border p-2">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                                        <span class="small text-muted"><i class="fa-solid fa-hand-pointer me-1"></i>Scrivi i passaggi o la risposta qui sotto</span>
+                                        <div class="d-flex gap-2">
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" id="btn-pulisci-lavagna">
+                                                <i class="fa-solid fa-eraser me-1"></i>Pulisci
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <canvas id="lavagna-canvas" class="lavagna-canvas"></canvas>
                                 </div>
                             </div>
 
@@ -132,24 +152,107 @@
                     </div>
                 </div>
             </div>
+
+            <!-- 3. SEZIONE TEST & VERIFICA -->
+            <div class="tab-pane fade" id="test" role="tabpanel">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-3 p-md-4">
+                        <!-- Schermata iniziale dati studente -->
+                        <div id="test-intro">
+                            <h4 class="fw-bold text-navy mb-2"><i class="fa-solid fa-clipboard-check me-2"></i>Verifica di Scomposizione</h4>
+                            <p class="text-muted small mb-4">Inserisci i tuoi dati per iniziare un test di 5 esercizi. Per la privacy (GDPR), è preferibile usare <strong>Classe, Sezione e Numero di registro</strong>.</p>
+
+                            <form id="form-dati-studente" class="row g-3">
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small fw-semibold">Classe</label>
+                                    <select id="stud-classe" class="form-select" required>
+                                        <option value="">Scegli...</option>
+                                        <option value="1">1ª</option>
+                                        <option value="2">2ª</option>
+                                        <option value="3">3ª</option>
+                                        <option value="4">4ª</option>
+                                        <option value="5">5ª</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small fw-semibold">Sezione</label>
+                                    <input type="text" id="stud-sezione" class="form-control" placeholder="Es: A" maxlength="3" required>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small fw-semibold">N° Registro oppure Nome e Cognome</label>
+                                    <input type="text" id="stud-id" class="form-control" placeholder="Es: 14 oppure Mario Rossi" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="check-gdpr" required>
+                                        <label class="form-check-label small text-muted" for="check-gdpr">
+                                            Ho letto l'<a href="privacy.html" target="_blank" class="text-navy">informativa privacy (GDPR)</a>: i dati sono trattati localmente solo per mostrare il risultato della verifica e non vengono ceduti a terzi.
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 d-grid d-sm-flex justify-content-sm-end mt-3">
+                                    <button type="submit" class="btn btn-navy rounded-pill px-4">
+                                        <i class="fa-solid fa-play me-2"></i>Inizia il Test
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Schermata domande test -->
+                        <div id="test-run" class="d-none text-center">
+                            <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                                <span id="test-studente-label" class="fw-semibold text-navy"></span>
+                                <span id="test-progresso">Domanda 1 di 5</span>
+                            </div>
+                            <div class="progress mb-4" style="height: 8px;">
+                                <div id="test-progress-bar" class="progress-bar bg-navy" style="width: 20%;"></div>
+                            </div>
+
+                            <div class="my-3 math-box" id="test-polinomio"></div>
+
+                            <div class="row justify-content-center mt-3">
+                                <div class="col-12 col-md-8 col-lg-6">
+                                    <div class="input-group input-group-lg">
+                                        <input type="text" id="test-risposta" class="form-control text-center" placeholder="Es: (x-1)(x+1)" autocomplete="off" autocapitalize="none">
+                                        <button class="btn btn-navy" type="button" id="btn-test-avanti">
+                                            Avanti <i class="fa-solid fa-arrow-right ms-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schermata risultato finale -->
+                        <div id="test-risultato" class="d-none text-center py-3">
+                            <i class="fa-solid fa-award text-navy display-4 mb-3"></i>
+                            <h4 class="fw-bold text-navy">Test completato!</h4>
+                            <p id="test-riepilogo-studente" class="text-muted mb-3"></p>
+                            <h2 class="display-5 fw-bold text-navy mb-3" id="test-punteggio-finale">0 / 5</h2>
+                            <button class="btn btn-outline-navy rounded-pill px-4" id="btn-test-ripeti">
+                                <i class="fa-solid fa-rotate-right me-2"></i>Nuovo Test
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
 
-    <!-- Footer coerente con carloghelfi.it -->
     <footer class="site-footer py-4 mt-auto bg-white border-top">
         <div class="container">
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
                 <div>© 2026 Carlo Ghelfi — Tutti i diritti riservati.</div>
                 <div>
+                    <a href="privacy.html" class="text-navy text-decoration-none me-3">Privacy &amp; GDPR</a>
                     <a href="https://www.grafichello.it" target="_blank" rel="noopener noreferrer" class="text-navy text-decoration-none fw-medium">grafichello.it</a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- App JS -->
     <script src="app.js"></script>
 </body>
 </html>
