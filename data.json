@@ -1,0 +1,110 @@
+{
+  "teoria": [
+    {
+      "id": "totale",
+      "titolo": "Raccoglimento totale",
+      "descrizione": "Si cerca il Massimo Comun Divisore (MCD) tra tutti i termini del polinomio e lo si mette in evidenza.",
+      "formula": "$$ab + ac = a(b + c)$$",
+      "esempio": "$6x^2 + 9x = 3x(2x + 3)$"
+    },
+    {
+      "id": "parziale",
+      "titolo": "Raccoglimento parziale",
+      "descrizione": "Si raggruppano i termini a coppie o a gruppi per mettere in evidenza un fattore comune prima parziale, poi totale.",
+      "formula": "$$ax + ay + bx + by = a(x+y) + b(x+y) = (x+y)(a+b)$$",
+      "esempio": "$2x^2 + 2xy + 3x + 3y = (x+y)(2x+3)$"
+    },
+    {
+      "id": "differenza_quadrati",
+      "titolo": "Differenza di quadrati",
+      "descrizione": "La differenza tra due quadrati si scompone nel prodotto tra la somma e la differenza delle rispettive basi.",
+      "formula": "$$a^2 - b^2 = (a - b)(a + b)$$",
+      "esempio": "$4x^2 - 9 = (2x - 3)(2x + 3)$"
+    },
+    {
+      "id": "quadrato_binomio",
+      "titolo": "Quadrato di binomio",
+      "descrizione": "Un trinomio composto da due quadrati e dal doppio prodotto delle basi (positivo o negativo).",
+      "formula": "$$a^2 \\pm 2ab + b^2 = (a \\pm b)^2$$",
+      "esempio": "$x^2 - 6x + 9 = (x - 3)^2$"
+    },
+    {
+      "id": "cubo_binomio",
+      "titolo": "Cubo di binomio",
+      "descrizione": "Un quadrinomio composto da due cubi e dai due tripli prodotti.",
+      "formula": "$$a^3 \\pm 3a^2b + 3ab^2 \\pm b^3 = (a \\pm b)^3$$",
+      "esempio": "$x^3 + 3x^2 + 3x + 1 = (x + 1)^3$"
+    },
+    {
+      "id": "somma_diff_cubi",
+      "titolo": "Somma e differenza di cubi",
+      "descrizione": "Si scompone moltiplicando la somma (o differenza) delle basi per il falso quadrato (con segno opposto nel termine misto).",
+      "formula": "$$a^3 \\pm b^3 = (a \\pm b)(a^2 \\mp ab + b^2)$$",
+      "esempio": "$x^3 - 8 = (x - 2)(x^2 + 2x + 4)$"
+    },
+    {
+      "id": "trinomio_caratteristico",
+      "titolo": "Trinomio caratteristico",
+      "descrizione": "Per $x^2 + sx + p$ si cercano due numeri $a$ e $b$ tali che $a+b=s$ e $a \\cdot b = p$.",
+      "formula": "$$x^2 + (a+b)x + ab = (x + a)(x + b)$$",
+      "esempio": "$x^2 + 5x + 6 = (x + 2)(x + 3)$"
+    },
+    {
+      "id": "trinomio_generalizzato",
+      "titolo": "Trinomio generalizzato",
+      "descrizione": "Per $ax^2 + bx + c$ (con $a \\neq 1$) si cercano due numeri con somma $b$ e prodotto $a \\cdot c$, poi si fa il raccoglimento parziale.",
+      "formula": "$$ax^2 + bx + c$$",
+      "esempio": "$2x^2 + 5x + 2 = (x + 2)(2x + 1)$"
+    }
+  ],
+  "esercizi": [
+    {
+      "metodo": "totale",
+      "polinomio": "6x^2 + 9x",
+      "soluzione": "3x(2x+3)",
+      "indizio": "Calcola l'MCD tra 6x² e 9x."
+    },
+    {
+      "metodo": "parziale",
+      "polinomio": "ax + ay + bx + by",
+      "soluzione": "(x+y)(a+b)",
+      "indizio": "Raccogli 'a' nei primi due termini e 'b' negli ultimi due."
+    },
+    {
+      "metodo": "differenza_quadrati",
+      "polinomio": "9x^2 - 16",
+      "soluzione": "(3x-4)(3x+4)",
+      "indizio": "Entrambi i termini sono quadrati perfetti: 3x e 4."
+    },
+    {
+      "metodo": "quadrato_binomio",
+      "polinomio": "x^2 + 8x + 16",
+      "soluzione": "(x+4)^2",
+      "indizio": "Riconosci il quadrato di x, il quadrato di 4 e il doppio prodotto."
+    },
+    {
+      "metodo": "cubo_binomio",
+      "polinomio": "x^3 - 3x^2 + 3x - 1",
+      "soluzione": "(x-1)^3",
+      "indizio": "I segni sono alternati: cubo della differenza tra x e 1."
+    },
+    {
+      "metodo": "somma_diff_cubi",
+      "polinomio": "x^3 + 8",
+      "soluzione": "(x+2)(x^2-2x+4)",
+      "indizio": "Somma di cubi: usa il falso quadrato con il segno meno."
+    },
+    {
+      "metodo": "trinomio_caratteristico",
+      "polinomio": "x^2 - 5x + 6",
+      "soluzione": "(x-2)(x-3)",
+      "indizio": "Cerca due numeri la cui somma è -5 e il prodotto è +6."
+    },
+    {
+      "metodo": "trinomio_generalizzato",
+      "polinomio": "2x^2 + 5x + 2",
+      "soluzione": "(x+2)(2x+1)",
+      "indizio": "Cerca due numeri con somma 5 e prodotto 2·2 = 4 (sono 4 e 1)."
+    }
+  ]
+}
