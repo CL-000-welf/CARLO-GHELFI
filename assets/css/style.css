@@ -173,3 +173,11 @@ body {
     padding-bottom: 0.35rem;
     border-bottom: 1px solid #e2e6ea;
 }
+
+/* Mega Menu */
+.mega-menu-dropdown {
+    left: 0 !important;
+    right: 0 !important;
+    margin-top: 0 !important;
+    border-top: 2px solid #163a52 !important;
+}
