@@ -137,3 +137,39 @@ body {
   background-color: #ffffff;
   border-top: 1px solid var(--border-color);
 }
+
+/* Footer stile accademico / Wikipedia */
+.wiki-footer {
+    background-color: #f4f5f6;
+    border-top: 1px solid #d9dde2;
+    color: #333a42;
+}
+
+.wiki-footer-links li {
+    margin-bottom: 0.35rem;
+}
+
+.wiki-footer-links a {
+    color: #163a52;
+    text-decoration: none;
+}
+
+.wiki-footer-links a:hover {
+    text-decoration: underline;
+}
+
+/* Contenuto pagine legali in stile editoriale/accademico */
+.legal-article {
+    max-width: 820px;
+    line-height: 1.7;
+    color: #2c333a;
+}
+
+.legal-article h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #163a52;
+    margin-top: 1.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid #e2e6ea;
+}
