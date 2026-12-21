@@ -1,0 +1,36 @@
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.math-box {
+    font-size: 2rem;
+    padding: 1.5rem;
+    background-color: #f8f9fa;
+    border-radius: 0.75rem;
+    border: 2px dashed #dee2e6;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.teoria-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-left: 4px solid #0d6efd;
+}
+
+.teoria-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.08)!important;
+}
+
+.formula-badge {
+    background-color: #e7f1ff;
+    color: #084298;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    display: block;
+    text-align: center;
+    margin: 0.75rem 0;
+    font-size: 1.15rem;
+}
