@@ -1,4 +1,3 @@
-// INSERISCI QUI L'URL DEL TUO CLOUDFLARE WORKER
 const CLOUDFLARE_WORKER_URL = "https://scomposizione-ai.viacavallotti3.workers.dev";
 
 let db = { teoria: [], esercizi: [] };
@@ -16,21 +15,33 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Errore nel caricamento di data.json:", err);
     }
 
+    // Aggiorna subito l'esercizio quando cambi voce nella tendina
+    document.getElementById("filtro-metodo").addEventListener("change", caricaEsercizioLocale);
+
     document.getElementById("btn-nuovo-locale").addEventListener("click", caricaEsercizioLocale);
     document.getElementById("btn-nuovo-ai").addEventListener("click", generaEsercizioAI);
     document.getElementById("btn-verifica").addEventListener("click", verificaRisposta);
-    document.getElementById("btn-indizio").addEventListener("click", () => mostraFeedback(esercizioCorrente?.indizio || "Nessun indizio.", "alert-warning"));
-    document.getElementById("btn-soluzione").addEventListener("click", () => mostraFeedback(`Soluzione corretta: <strong>${esercizioCorrente?.soluzione}</strong>`, "alert-info"));
+    document.getElementById("btn-indizio").addEventListener("click", () => {
+        mostraFeedback(esercizioCorrente?.indizio || "Nessun indizio.", "alert-warning");
+    });
+    document.getElementById("btn-soluzione").addEventListener("click", () => {
+        mostraFeedback(`Soluzione corretta: <strong>${esercizioCorrente?.soluzione}</strong>`, "alert-info");
+    });
+
+    // Permette di premere Invio nel campo risposta
+    document.getElementById("risposta-utente").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verificaRisposta();
+    });
 });
 
 function renderTeoria() {
     const container = document.getElementById("teoria-container");
     container.innerHTML = db.teoria.map(item => `
-        <div class="col-md-6">
+        <div class="col-12 col-md-6">
             <div class="card h-100 shadow-sm border-0 teoria-card">
                 <div class="card-body">
-                    <h5 class="card-title text-primary fw-bold">${item.titolo}</h5>
-                    <p class="card-text text-muted">${item.descrizione}</p>
+                    <h5 class="card-title text-navy fw-bold">${item.titolo}</h5>
+                    <p class="card-text text-muted small">${item.descrizione}</p>
                     <div class="formula-badge">${item.formula}</div>
                     <p class="mb-0 small"><strong>Esempio:</strong> ${item.esempio}</p>
                 </div>
@@ -43,8 +54,8 @@ function renderTeoria() {
 
 function caricaEsercizioLocale() {
     const filtro = document.getElementById("filtro-metodo").value;
-    const pool = filtro === "tutti" 
-        ? db.esercizi 
+    const pool = filtro === "tutti"
+        ? db.esercizi
         : db.esercizi.filter(e => e.metodo === filtro);
 
     if (pool.length === 0) return;
@@ -66,11 +77,24 @@ async function generaEsercizioAI() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ metodo: filtro })
         });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
         const data = await response.json();
+        if (!data || !data.polinomio || !data.soluzione) {
+            throw new Error("Formato JSON AI non valido");
+        }
+
         esercizioCorrente = data;
         mostraEsercizio(data);
     } catch (error) {
-        alert("Cloudflare Worker non ancora configurato o irraggiungibile. Carico un esercizio locale.");
+        console.error("Errore chiamata Worker AI:", error);
+        mostraFeedback(
+            `<i class="fa-solid fa-triangle-exclamation me-2"></i>AI non raggiungibile (${error.message}). Carico un esercizio locale.`,
+            "alert-warning"
+        );
         caricaEsercizioLocale();
     } finally {
         loading.classList.add("d-none");
@@ -79,7 +103,7 @@ async function generaEsercizioAI() {
 }
 
 function mostraEsercizio(ex) {
-    document.getElementById("badge-metodo").textContent = ex.metodo.replace(/_/g, " ").toUpperCase();
+    document.getElementById("badge-metodo").textContent = (ex.metodo || "").replace(/_/g, " ").toUpperCase();
     document.getElementById("polinomio-testo").innerHTML = `$$${ex.polinomio}$$`;
     document.getElementById("risposta-utente").value = "";
     document.getElementById("feedback-box").classList.add("d-none");
@@ -87,7 +111,7 @@ function mostraEsercizio(ex) {
 }
 
 function normalizza(str) {
-    return str.toLowerCase().replace(/\s+/g, "").replace(/\*/g, "");
+    return (str || "").toLowerCase().replace(/\s+/g, "").replace(/\*/g, "");
 }
 
 function verificaRisposta() {
