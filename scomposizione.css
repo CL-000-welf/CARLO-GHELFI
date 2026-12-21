@@ -1,36 +1,105 @@
-body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+:root {
+    --cg-navy: #163a52;
+    --cg-navy-hover: #0f2a3c;
+    --cg-navy-soft: #e8eef3;
 }
 
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Palette blu LinkedIn / carloghelfi.it */
+.bg-navy {
+    background-color: var(--cg-navy) !important;
+}
+
+.text-navy {
+    color: var(--cg-navy) !important;
+}
+
+.bg-navy-soft {
+    background-color: var(--cg-navy-soft) !important;
+}
+
+.btn-navy {
+    background-color: var(--cg-navy);
+    border-color: var(--cg-navy);
+    color: #fff;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+    background-color: var(--cg-navy-hover);
+    border-color: var(--cg-navy-hover);
+    color: #fff;
+}
+
+.btn-outline-navy {
+    color: var(--cg-navy);
+    border-color: var(--cg-navy);
+    background-color: transparent;
+}
+
+.btn-outline-navy:hover,
+.btn-outline-navy:focus {
+    background-color: var(--cg-navy);
+    border-color: var(--cg-navy);
+    color: #fff;
+}
+
+/* Navigazione tab */
+.nav-pills .nav-link {
+    color: var(--cg-navy);
+    font-weight: 500;
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--cg-navy);
+    color: #fff;
+}
+
+/* Box esercizio mobile-first */
 .math-box {
-    font-size: 2rem;
-    padding: 1.5rem;
+    font-size: clamp(1.25rem, 5vw, 2rem);
+    padding: 1.25rem 0.75rem;
     background-color: #f8f9fa;
     border-radius: 0.75rem;
     border: 2px dashed #dee2e6;
-    min-height: 100px;
+    min-height: 90px;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
+/* Card teoria mobile-first */
 .teoria-card {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    border-left: 4px solid #0d6efd;
+    border-left: 4px solid var(--cg-navy) !important;
 }
 
 .teoria-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 .5rem 1rem rgba(0,0,0,.08)!important;
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
 }
 
 .formula-badge {
-    background-color: #e7f1ff;
-    color: #084298;
-    padding: 0.5rem 1rem;
+    background-color: var(--cg-navy-soft);
+    color: var(--cg-navy);
+    padding: 0.65rem 0.75rem;
     border-radius: 0.5rem;
     display: block;
     text-align: center;
     margin: 0.75rem 0;
-    font-size: 1.15rem;
+    font-size: clamp(0.9rem, 3.2vw, 1.15rem);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Evita che MathJax spinga fuori i bordi su schermi stretti */
+mjx-container {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
 }
