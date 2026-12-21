@@ -148,11 +148,7 @@ function initLavagna() {
     ctx = canvas.getContext("2d");
 
     const start = (e) => {
-        e.preventDefault();
         disegnando = true;
-        if (canvas.setPointerCapture) {
-            try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-        }
         const p = getPos(e);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
@@ -160,7 +156,6 @@ function initLavagna() {
 
     const move = (e) => {
         if (!disegnando) return;
-        e.preventDefault();
         const p = getPos(e);
         ctx.lineTo(p.x, p.y);
         ctx.strokeStyle = "#163a52";
@@ -170,30 +165,24 @@ function initLavagna() {
         ctx.stroke();
     };
 
-    const stop = (e) => {
-        if (!disegnando) return;
+    const stop = () => {
         disegnando = false;
-        if (canvas.releasePointerCapture && e.pointerId !== undefined) {
-            try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-        }
     };
 
-    canvas.addEventListener("pointerdown", start, { passive: false });
-    canvas.addEventListener("pointermove", move, { passive: false });
-    canvas.addEventListener("pointerup", stop);
-    canvas.addEventListener("pointercancel", stop);
+    canvas.addEventListener("pointerdown", start);
+    canvas.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
 
     document.getElementById("btn-pulisci-lavagna").addEventListener("click", () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
-    // Collega il nuovo bottone OCR sotto la lavagnetta
     const btnOcr = document.getElementById("btn-ocr-verifica");
     if (btnOcr) {
         btnOcr.addEventListener("click", leggiLavagnaEVerifica);
     }
 }
-
 function resizeLavagna() {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
