@@ -5,6 +5,12 @@ let esercizioCorrente = null;
 let scoreOk = 0;
 let scoreKo = 0;
 
+// Stato Test
+let testDomande = [];
+let testIndice = 0;
+let testCorretti = 0;
+let testStudente = "";
+
 document.addEventListener("DOMContentLoaded", async () => {
     try {
         const res = await fetch("data.json");
@@ -15,9 +21,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Errore nel caricamento di data.json:", err);
     }
 
-    // Aggiorna subito l'esercizio quando cambi voce nella tendina
     document.getElementById("filtro-metodo").addEventListener("change", caricaEsercizioLocale);
-
     document.getElementById("btn-nuovo-locale").addEventListener("click", caricaEsercizioLocale);
     document.getElementById("btn-nuovo-ai").addEventListener("click", generaEsercizioAI);
     document.getElementById("btn-verifica").addEventListener("click", verificaRisposta);
@@ -27,11 +31,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("btn-soluzione").addEventListener("click", () => {
         mostraFeedback(`Soluzione corretta: <strong>${esercizioCorrente?.soluzione}</strong>`, "alert-info");
     });
-
-    // Permette di premere Invio nel campo risposta
     document.getElementById("risposta-utente").addEventListener("keydown", (e) => {
         if (e.key === "Enter") verificaRisposta();
     });
+
+    // Inizializza lavagnetta touch/penna quando si apre
+    const collapseLavagna = document.getElementById("collapse-lavagna");
+    if (collapseLavagna) {
+        collapseLavagna.addEventListener("shown.bs.collapse", resizeLavagna);
+        initLavagna();
+    }
+
+    // Eventi Test
+    document.getElementById("form-dati-studente").addEventListener("submit", avviaTest);
+    document.getElementById("btn-test-avanti").addEventListener("click", avantiTest);
+    document.getElementById("btn-test-ripeti").addEventListener("click", resetTest);
 });
 
 function renderTeoria() {
@@ -77,24 +91,14 @@ async function generaEsercizioAI() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ metodo: filtro })
         });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-        if (!data || !data.polinomio || !data.soluzione) {
-            throw new Error("Formato JSON AI non valido");
-        }
-
+        if (!data || !data.polinomio || !data.soluzione) throw new Error("JSON AI non valido");
         esercizioCorrente = data;
         mostraEsercizio(data);
     } catch (error) {
         console.error("Errore chiamata Worker AI:", error);
-        mostraFeedback(
-            `<i class="fa-solid fa-triangle-exclamation me-2"></i>AI non raggiungibile (${error.message}). Carico un esercizio locale.`,
-            "alert-warning"
-        );
+        mostraFeedback(`<i class="fa-solid fa-triangle-exclamation me-2"></i>AI non raggiungibile (${error.message}). Carico un esercizio locale.`, "alert-warning");
         caricaEsercizioLocale();
     } finally {
         loading.classList.add("d-none");
@@ -134,4 +138,101 @@ function mostraFeedback(html, classe) {
     const box = document.getElementById("feedback-box");
     box.className = `mt-3 alert ${classe}`;
     box.innerHTML = html;
+}
+
+/* ==================== LAVAGNETTA TOUCH / PENNA ==================== */
+let canvas, ctx, disegnando = false;
+
+function initLavagna() {
+    canvas = document.getElementById("lavagna-canvas");
+    ctx = canvas.getContext("2d");
+
+    const start = (e) => {
+        disegnando = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+    };
+    const move = (e) => {
+        if (!disegnando) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = "#163a52";
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+    };
+    const stop = () => { disegnando = false; };
+
+    canvas.addEventListener("pointerdown", start);
+    canvas.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+
+    document.getElementById("btn-pulisci-lavagna").addEventListener("click", () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+}
+
+function resizeLavagna() {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+}
+
+function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+/* ==================== MODALITÀ TEST ==================== */
+function avviaTest(e) {
+    e.preventDefault();
+    const classe = document.getElementById("stud-classe").value;
+    const sezione = document.getElementById("stud-sezione").value.toUpperCase();
+    const id = document.getElementById("stud-id").value.trim();
+    testStudente = `Classe ${classe}${sezione} — ${id}`;
+
+    // Mescola gli esercizi e ne prende 5
+    testDomande = [...db.esercizi].sort(() => Math.random() - 0.5).slice(0, 5);
+    testIndice = 0;
+    testCorretti = 0;
+
+    document.getElementById("test-intro").classList.add("d-none");
+    document.getElementById("test-risultato").classList.add("d-none");
+    document.getElementById("test-run").classList.remove("d-none");
+    document.getElementById("test-studente-label").textContent = testStudente;
+
+    mostraDomandaTest();
+}
+
+function mostraDomandaTest() {
+    const d = testDomande[testIndice];
+    document.getElementById("test-progresso").textContent = `Domanda ${testIndice + 1} di ${testDomande.length}`;
+    document.getElementById("test-progress-bar").style.width = `${((testIndice + 1) / testDomande.length) * 100}%`;
+    document.getElementById("test-polinomio").innerHTML = `$$${d.polinomio}$$`;
+    document.getElementById("test-risposta").value = "";
+    if (window.MathJax) MathJax.typesetPromise();
+}
+
+function avantiTest() {
+    const input = normalizza(document.getElementById("test-risposta").value);
+    const attesa = normalizza(testDomande[testIndice].soluzione);
+    if (input === attesa) testCorretti++;
+
+    testIndice++;
+    if (testIndice < testDomande.length) {
+        mostraDomandaTest();
+    } else {
+        document.getElementById("test-run").classList.add("d-none");
+        document.getElementById("test-risultato").classList.remove("d-none");
+        document.getElementById("test-riepilogo-studente").textContent = testStudente;
+        document.getElementById("test-punteggio-finale").textContent = `${testCorretti} / ${testDomande.length}`;
+    }
+}
+
+function resetTest() {
+    document.getElementById("test-risultato").classList.add("d-none");
+    document.getElementById("test-intro").classList.remove("d-none");
 }
