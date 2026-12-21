@@ -1,5 +1,5 @@
 // INSERISCI QUI L'URL DEL TUO CLOUDFLARE WORKER
-const CLOUDFLARE_WORKER_URL = "https://polinomi-ai.tuo-nome.workers.dev";
+const CLOUDFLARE_WORKER_URL = "https://scomposizione-ai.viacavallotti3.workers.dev";
 
 let db = { teoria: [], esercizi: [] };
 let esercizioCorrente = null;
