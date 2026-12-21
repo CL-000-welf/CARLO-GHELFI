@@ -47,14 +47,23 @@ body {
     color: #fff;
 }
 
-/* Navigazione tab */
+/* Navigazione tab con bordo visibile anche quando non attive */
 .nav-pills .nav-link {
     color: var(--cg-navy);
     font-weight: 500;
+    border: 1px solid var(--cg-navy);
+    background-color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.nav-pills .nav-link:hover {
+    background-color: var(--cg-navy-soft);
+    color: var(--cg-navy);
 }
 
 .nav-pills .nav-link.active {
     background-color: var(--cg-navy);
+    border-color: var(--cg-navy);
     color: #fff;
 }
 
