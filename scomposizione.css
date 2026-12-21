@@ -103,3 +103,20 @@ mjx-container {
     overflow-x: auto;
     overflow-y: hidden;
 }
+
+.topic-active:hover {
+    border-color: var(--cg-navy) !important;
+    cursor: pointer;
+}
+
+.lavagna-canvas {
+    width: 100%;
+    height: 220px;
+    background-color: #ffffff;
+    background-image: radial-gradient(#d0d7de 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    touch-action: none; /* Fondamentale per scrivere col dito senza far scorrere la pagina */
+    cursor: crosshair;
+}
