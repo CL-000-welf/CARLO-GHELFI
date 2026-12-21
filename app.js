@@ -232,8 +232,10 @@ async function leggiLavagnaEVerifica() {
             body: JSON.stringify({ action: "ocr", image: dataUrl })
         });
 
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
+        if (!response.ok) {
+            const errBody = await response.text();
+            throw new Error(`HTTP ${response.status} — ${errBody}`);
+        }
 
         if (!data.testo) {
             throw new Error("Nessuna scrittura riconosciuta");
