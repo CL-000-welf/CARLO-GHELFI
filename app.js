@@ -164,7 +164,7 @@ function initLavagna() {
         const p = getPos(e);
         ctx.lineTo(p.x, p.y);
         ctx.strokeStyle = "#163a52";
-        ctx.lineWidth = e.pointerType === "pen" ? 2.5 : 2.5;
+        ctx.lineWidth = 2.5;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.stroke();
@@ -187,10 +187,10 @@ function initLavagna() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
-    // Collega il nuovo bottone Verifica sotto la lavagnetta
-    const btnVerificaLavagna = document.getElementById("btn-verifica-lavagna");
-    if (btnVerificaLavagna) {
-        btnVerificaLavagna.addEventListener("click", verificaRisposta);
+    // Collega il nuovo bottone OCR sotto la lavagnetta
+    const btnOcr = document.getElementById("btn-ocr-verifica");
+    if (btnOcr) {
+        btnOcr.addEventListener("click", leggiLavagnaEVerifica);
     }
 }
 
@@ -204,6 +204,54 @@ function resizeLavagna() {
 function getPos(e) {
     const rect = canvas.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+async function leggiLavagnaEVerifica() {
+    if (!canvas || !esercizioCorrente) return;
+
+    const btn = document.getElementById("btn-ocr-verifica");
+    const testoOriginale = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Lettura in corso...`;
+
+    try {
+        // Esporta la lavagnetta su uno sfondo bianco solido (fondamentale per l'OCR)
+        const tmp = document.createElement("canvas");
+        tmp.width = canvas.width;
+        tmp.height = canvas.height;
+        const tctx = tmp.getContext("2d");
+        tctx.fillStyle = "#ffffff";
+        tctx.fillRect(0, 0, tmp.width, tmp.height);
+        tctx.drawImage(canvas, 0, 0);
+
+        const dataUrl = tmp.toDataURL("image/png");
+
+        const response = await fetch(CLOUDFLARE_WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "ocr", image: dataUrl })
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+
+        if (!data.testo) {
+            throw new Error("Nessuna scrittura riconosciuta");
+        }
+
+        // Inserisce il testo letto nel campo di risposta e verifica subito
+        document.getElementById("risposta-utente").value = data.testo;
+        verificaRisposta();
+    } catch (err) {
+        console.error("Errore OCR:", err);
+        mostraFeedback(
+            `<i class="fa-solid fa-triangle-exclamation me-2"></i>Impossibile leggere la scrittura (${err.message}). Prova a scrivere più grande o a digitare la risposta.`,
+            "alert-warning"
+        );
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = testoOriginale;
+    }
 }
 
 /* ==================== MODALITÀ TEST ==================== */
