@@ -11,7 +11,7 @@
       "id": "parziale",
       "titolo": "Raccoglimento parziale",
       "descrizione": "Si raggruppano i termini a coppie o a gruppi per mettere in evidenza un fattore comune prima parziale, poi totale.",
-      "formula": "$$ax + ay + bx + by = a(x+y) + b(x+y) = (x+y)(a+b)$$",
+      "formula": "$$ax + ay + bx + by = (x+y)(a+b)$$",
       "esempio": "$2x^2 + 2xy + 3x + 3y = (x+y)(2x+3)$"
     },
     {
@@ -38,7 +38,7 @@
     {
       "id": "somma_diff_cubi",
       "titolo": "Somma e differenza di cubi",
-      "descrizione": "Si scompone moltiplicando la somma (o differenza) delle basi per il falso quadrato (con segno opposto nel termine misto).",
+      "descrizione": "Prodotto tra la somma (o differenza) delle basi e il falso quadrato (segno opposto nel termine misto).",
       "formula": "$$a^3 \\pm b^3 = (a \\pm b)(a^2 \\mp ab + b^2)$$",
       "esempio": "$x^3 - 8 = (x - 2)(x^2 + 2x + 4)$"
     },
@@ -52,9 +52,16 @@
     {
       "id": "trinomio_generalizzato",
       "titolo": "Trinomio generalizzato",
-      "descrizione": "Per $ax^2 + bx + c$ (con $a \\neq 1$) si cercano due numeri con somma $b$ e prodotto $a \\cdot c$, poi si fa il raccoglimento parziale.",
+      "descrizione": "Per $ax^2 + bx + c$ ($a \\neq 1$) si cercano due numeri con somma $b$ e prodotto $a \\cdot c$, poi raccoglimento parziale.",
       "formula": "$$ax^2 + bx + c$$",
       "esempio": "$2x^2 + 5x + 2 = (x + 2)(2x + 1)$"
+    },
+    {
+      "id": "ruffini",
+      "titolo": "Regola di Ruffini",
+      "descrizione": "Si cerca uno zero $c$ tra i divisori del termine noto (o frazioni divisore termine noto / divisore coeff. direttore) tale che $P(c)=0$, poi si divide $P(x)$ per $(x - c)$ con lo schema di Ruffini.",
+      "formula": "$$P(x) = (x - c) \\cdot Q(x)$$",
+      "esempio": "$x^3 - 2x^2 - x + 2 = (x - 1)(x + 1)(x - 2)$"
     }
   ],
   "esercizi": [
@@ -105,6 +112,12 @@
       "polinomio": "2x^2 + 5x + 2",
       "soluzione": "(x+2)(2x+1)",
       "indizio": "Cerca due numeri con somma 5 e prodotto 2·2 = 4 (sono 4 e 1)."
+    },
+    {
+      "metodo": "ruffini",
+      "polinomio": "x^3 - 2x^2 - x + 2",
+      "soluzione": "(x-1)(x+1)(x-2)",
+      "indizio": "Prova x = 1: 1 - 2 - 1 + 2 = 0. Dividi per (x - 1) con Ruffini."
     }
   ]
 }
