@@ -4,49 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laboratorio di Scomposizione Polinomi | carloghelfi.it</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="theme-color" content="#163a52" />
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="scomposizione.css">
     <!-- MathJax per formule matematiche -->
     <script>
         MathJax = {
-            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            chtml: { matchFontHeight: false }
         };
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
-<body class="bg-light">
+<body class="d-flex flex-column min-vh-100 bg-light">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
-
-        <a href="index.html" class="btn btn-outline-light btn-sm">
-            <i class="fa-solid fa-arrow-left me-1"></i>carloghelfi.it
-        </a>
-        
+    <nav class="navbar navbar-dark bg-navy shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="#">
-                <i class="fa-solid fa-square-root-variable me-2"></i>Scomposizione Polinomi
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 fs-6 fs-sm-5" href="#">
+                <i class="fa-solid fa-superscript"></i>
+                <span>Scomposizione Polinomi</span>
             </a>
-            <span class="navbar-text text-white-50 d-none d-md-inline">
-                carloghelfi.it
-            </span>
+            <a href="index.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-arrow-left me-1"></i><span class="d-none d-sm-inline">carloghelfi.it</span><span class="d-sm-none">Home</span>
+            </a>
         </div>
     </nav>
 
-    <div class="container my-4">
+    <main class="container my-4 flex-grow-1">
         <!-- Schede Navigazione -->
-        <ul class="nav nav-pills mb-4 justify-content-center" id="mainTab" role="tablist">
+        <ul class="nav nav-pills mb-4 justify-content-center gap-2" id="mainTab" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active px-4" id="teoria-tab" data-bs-toggle="pill" data-bs-target="#teoria" type="button">
-                    <i class="fa-solid fa-book-open me-2"></i>Teoria & Formule
+                <button class="nav-link active px-3 px-sm-4 rounded-pill" id="teoria-tab" data-bs-toggle="pill" data-bs-target="#teoria" type="button">
+                    <i class="fa-solid fa-book-open me-2"></i>Teoria &amp; Formule
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link px-4" id="esercizi-tab" data-bs-toggle="pill" data-bs-target="#esercizi" type="button">
+                <button class="nav-link px-3 px-sm-4 rounded-pill" id="esercizi-tab" data-bs-toggle="pill" data-bs-target="#esercizi" type="button">
                     <i class="fa-solid fa-pen-to-square me-2"></i>Esercizi Interattivi
                 </button>
             </li>
@@ -55,7 +53,7 @@
         <div class="tab-content" id="mainTabContent">
             <!-- SEZIONE TEORIA -->
             <div class="tab-pane fade show active" id="teoria" role="tabpanel">
-                <div class="row g-4" id="teoria-container">
+                <div class="row g-3 g-md-4" id="teoria-container">
                     <!-- Caricato dinamicamente da data.json -->
                 </div>
             </div>
@@ -63,46 +61,49 @@
             <!-- SEZIONE ESERCIZI -->
             <div class="tab-pane fade" id="esercizi" role="tabpanel">
                 <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <label for="filtro-metodo" class="fw-semibold mb-0">Argomento:</label>
-                            <select id="filtro-metodo" class="form-select form-select-sm w-auto">
-                                <option value="tutti">Tutti gli argomenti</option>
-                                <option value="totale">Raccoglimento totale</option>
-                                <option value="parziale">Raccoglimento parziale</option>
-                                <option value="differenza_quadrati">Differenza di quadrati</option>
-                                <option value="quadrato_binomio">Quadrato di binomio</option>
-                                <option value="cubo_binomio">Cubo di binomio</option>
-                                <option value="somma_diff_cubi">Somma e differenza di cubi</option>
-                                <option value="trinomio_caratteristico">Trinomio caratteristico</option>
-                                <option value="trinomio_generalizzato">Trinomio generalizzato</option>
-                            </select>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button id="btn-nuovo-locale" class="btn btn-outline-primary btn-sm">
-                                <i class="fa-solid fa-shuffle me-1"></i>Esercizio Locale
-                            </button>
-                            <button id="btn-nuovo-ai" class="btn btn-success btn-sm">
-                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Genera con AI
-                            </button>
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <label for="filtro-metodo" class="fw-semibold mb-0 text-nowrap">Argomento:</label>
+                                <select id="filtro-metodo" class="form-select form-select-sm flex-grow-1">
+                                    <option value="tutti">Tutti gli argomenti</option>
+                                    <option value="totale">Raccoglimento totale</option>
+                                    <option value="parziale">Raccoglimento parziale</option>
+                                    <option value="differenza_quadrati">Differenza di quadrati</option>
+                                    <option value="quadrato_binomio">Quadrato di binomio</option>
+                                    <option value="cubo_binomio">Cubo di binomio</option>
+                                    <option value="somma_diff_cubi">Somma e differenza di cubi</option>
+                                    <option value="trinomio_caratteristico">Trinomio caratteristico</option>
+                                    <option value="trinomio_generalizzato">Trinomio generalizzato</option>
+                                </select>
+                            </div>
+                            <div class="d-grid d-sm-flex gap-2">
+                                <button id="btn-nuovo-locale" class="btn btn-outline-navy btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-shuffle me-1"></i>Esercizio Locale
+                                </button>
+                                <button id="btn-nuovo-ai" class="btn btn-navy btn-sm rounded-pill px-3">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Genera con AI
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="card-body p-4 text-center">
-                        <div id="badge-metodo" class="badge bg-info text-dark mb-2">Seleziona un esercizio</div>
+                    <div class="card-body p-3 p-md-4 text-center">
+                        <div id="badge-metodo" class="badge bg-navy-soft text-navy mb-2">Seleziona un esercizio</div>
+                        
                         <div id="loading-ai" class="d-none my-4">
-                            <div class="spinner-border text-primary" role="status"></div>
-                            <p class="text-muted mt-2">L'AI sta creando un nuovo polinomio per te...</p>
+                            <div class="spinner-border text-navy" role="status"></div>
+                            <p class="text-muted mt-2 mb-0">L'AI sta creando un nuovo polinomio per te...</p>
                         </div>
 
                         <div id="area-esercizio">
-                            <h2 class="my-4 math-box" id="polinomio-testo">Premi "Esercizio Locale" o "Genera con AI"</h2>
+                            <div class="my-3 my-md-4 math-box" id="polinomio-testo">Premi "Esercizio Locale" o "Genera con AI"</div>
                             
-                            <div class="row justify-content-center mt-4">
-                                <div class="col-md-8 col-lg-6">
+                            <div class="row justify-content-center mt-3 mt-md-4">
+                                <div class="col-12 col-md-8 col-lg-6">
                                     <div class="input-group input-group-lg">
-                                        <input type="text" id="risposta-utente" class="form-control text-center" placeholder="Es: (x-2)(x+2)" autocomplete="off">
-                                        <button class="btn btn-primary" type="button" id="btn-verifica">
+                                        <input type="text" id="risposta-utente" class="form-control text-center" placeholder="Es: (x-2)(x+2)" autocomplete="off" autocapitalize="none">
+                                        <button class="btn btn-navy" type="button" id="btn-verifica">
                                             <i class="fa-solid fa-check me-1"></i>Verifica
                                         </button>
                                     </div>
@@ -112,11 +113,11 @@
                                 </div>
                             </div>
 
-                            <div class="mt-3">
-                                <button class="btn btn-link btn-sm text-secondary" id="btn-indizio">
+                            <div class="mt-3 d-flex justify-content-center gap-3 flex-wrap">
+                                <button class="btn btn-link btn-sm text-secondary text-decoration-none" id="btn-indizio">
                                     <i class="fa-regular fa-lightbulb me-1"></i>Mostra indizio
                                 </button>
-                                <button class="btn btn-link btn-sm text-danger" id="btn-soluzione">
+                                <button class="btn btn-link btn-sm text-danger text-decoration-none" id="btn-soluzione">
                                     <i class="fa-regular fa-eye me-1"></i>Mostra soluzione
                                 </button>
                             </div>
@@ -132,10 +133,22 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
+
+    <!-- Footer coerente con carloghelfi.it -->
+    <footer class="site-footer py-4 mt-auto bg-white border-top">
+        <div class="container">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <div>© 2026 Carlo Ghelfi — Tutti i diritti riservati.</div>
+                <div>
+                    <a href="https://www.grafichello.it" target="_blank" rel="noopener noreferrer" class="text-navy text-decoration-none fw-medium">grafichello.it</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- App JS -->
     <script src="app.js"></script>
 </body>
