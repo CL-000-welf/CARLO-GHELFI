@@ -132,11 +132,11 @@
                                     <canvas id="lavagna-canvas" class="lavagna-canvas"></canvas>
                                     
                                     <!-- Bottone Verifica anche sotto la lavagnetta -->
-                                  <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap">
-                                      <button class="btn btn-navy btn-sm rounded-pill px-4" type="button" id="btn-ocr-verifica">
-                                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Leggi scrittura e Verifica
-                                      </button>
-                                  </div>
+                                    <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap">
+                                        <button class="btn btn-navy btn-sm rounded-pill px-4" type="button" id="btn-ocr-verifica">
+                                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Leggi scrittura e Verifica
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -167,10 +167,10 @@
                         <!-- Schermata iniziale dati studente -->
                         <div id="test-intro">
                             <h4 class="fw-bold text-navy mb-2"><i class="fa-solid fa-clipboard-check me-2"></i>Verifica di Scomposizione</h4>
-                            <p class="text-muted small mb-4">Inserisci i tuoi dati per iniziare un test di 5 esercizi. Per la privacy (GDPR), è preferibile usare <strong>Classe, Sezione e Numero di registro</strong>.</p>
+                            <p class="text-muted small mb-4">Inserisci i tuoi dati e scegli quante domande affrontare. Per la privacy (GDPR), è preferibile usare <strong>Classe, Sezione e Numero di registro</strong>.</p>
 
                             <form id="form-dati-studente" class="row g-3">
-                                <div class="col-6 col-md-3">
+                                <div class="col-6 col-md-2">
                                     <label class="form-label small fw-semibold">Classe</label>
                                     <select id="stud-classe" class="form-select" required>
                                         <option value="">Scegli...</option>
@@ -181,13 +181,20 @@
                                         <option value="5">5ª</option>
                                     </select>
                                 </div>
-                                <div class="col-6 col-md-3">
+                                <div class="col-6 col-md-2">
                                     <label class="form-label small fw-semibold">Sezione</label>
                                     <input type="text" id="stud-sezione" class="form-control" placeholder="Es: A" maxlength="3" required>
                                 </div>
-                                <div class="col-12 col-md-6">
+                                <div class="col-12 col-md-5">
                                     <label class="form-label small fw-semibold">N° Registro oppure Nome e Cognome</label>
                                     <input type="text" id="stud-id" class="form-control" placeholder="Es: 14 oppure Mario Rossi" required>
+                                </div>
+                                <div class="col-12 col-md-3">
+                                    <label class="form-label small fw-semibold">N° Domande</label>
+                                    <select id="test-num-domande" class="form-select">
+                                        <option value="5" selected>5 domande</option>
+                                        <option value="10">10 domande</option>
+                                    </select>
                                 </div>
 
                                 <div class="col-12">
@@ -223,25 +230,24 @@
                                 <div class="col-12 col-md-8 col-lg-6">
                                     <div class="input-group input-group-lg">
                                         <input type="text" id="test-risposta" class="form-control text-center" placeholder="Es: (x-1)(x+1)" autocomplete="off" autocapitalize="none">
-                                        <!-- Lavagnetta risposte test -->
-                                        <div class="mt-2">
-                                            <button type="button" id="btn-test-ocr" class="btn btn-sm btn-outline-primary">
-                                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Leggi dalla lavagnetta
-                                            </button>
-                                        </div>
-                                        <!-- Lavagnetta risposte test -->
                                         <button class="btn btn-navy" type="button" id="btn-test-avanti">
                                             Avanti <i class="fa-solid fa-arrow-right ms-1"></i>
                                         </button>
                                     </div>
+                                    <div class="mt-3">
+                                        <button type="button" id="btn-test-ocr" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Leggi dalla lavagnetta
+                                        </button>
+                                    </div>
+                                    <div id="test-ocr-feedback" class="mt-2 small text-danger d-none"></div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Schermata risultato finale -->
                         <div id="test-risultato" class="d-none text-center py-3">
-                            <i class="fa-solid fa-award text-navy display-4 mb-3"></i>
-                            <h4 class="fw-bold text-navy">Test completato!</h4>
+                            <i id="test-esito-icon" class="fa-solid fa-award text-navy display-4 mb-3"></i>
+                            <h4 id="test-esito-titolo" class="fw-bold text-navy">Test completato!</h4>
                             <p id="test-riepilogo-studente" class="text-muted mb-3"></p>
                             <h2 class="display-5 fw-bold text-navy mb-3" id="test-punteggio-finale">0 / 5</h2>
                             <button class="btn btn-outline-navy rounded-pill px-4" id="btn-test-ripeti">
@@ -254,50 +260,50 @@
         </div>
     </main>
 
-   <!-- FOOTER ACCADEMICO MULTI-COLONNA -->
-<footer class="wiki-footer mt-auto">
-    <div class="container py-4">
-        <div class="row g-4 small">
-            <!-- Colonna 1: Progetto -->
-            <div class="col-12 col-md-4">
-                <div class="fw-semibold text-navy mb-2">carloghelfi.it</div>
-                <p class="text-muted mb-2" style="line-height: 1.55;">
-                    Spazio personale e laboratorio didattico gratuito di matematica per studenti e docenti. Materiali di teoria, esercizi interattivi e verifiche.
-                </p>
-                <div class="text-muted">Mantova, Italia</div>
+    <!-- FOOTER ACCADEMICO MULTI-COLONNA -->
+    <footer class="wiki-footer mt-auto">
+        <div class="container py-4">
+            <div class="row g-4 small">
+                <!-- Colonna 1: Progetto -->
+                <div class="col-12 col-md-4">
+                    <div class="fw-semibold text-navy mb-2">carloghelfi.it</div>
+                    <p class="text-muted mb-2" style="line-height: 1.55;">
+                        Spazio personale e laboratorio didattico gratuito di matematica per studenti e docenti. Materiali di teoria, esercizi interattivi e verifiche.
+                    </p>
+                    <div class="text-muted">Mantova, Italia</div>
+                </div>
+
+                <!-- Colonna 2: Navigazione -->
+                <div class="col-6 col-md-4">
+                    <div class="fw-semibold text-navy mb-2">Navigazione</div>
+                    <ul class="list-unstyled mb-0 wiki-footer-links">
+                        <li><a href="index.html">Home &amp; Contatti</a></li>
+                        <li><a href="studenti.html">Area Studenti</a></li>
+                        <li><a href="scomposizione.html">Scomposizione di polinomi</a></li>
+                        <li><a href="https://www.grafichello.it" target="_blank" rel="noopener noreferrer">grafichello.it ↗</a></li>
+                    </ul>
+                </div>
+
+                <!-- Colonna 3: Informative legali -->
+                <div class="col-6 col-md-4">
+                    <div class="fw-semibold text-navy mb-2">Informative</div>
+                    <ul class="list-unstyled mb-0 wiki-footer-links">
+                        <li><a href="privacy.html">Privacy Policy (GDPR)</a></li>
+                        <li><a href="cookie.html">Cookie Policy</a></li>
+                        <li><a href="termini.html">Termini e Condizioni</a></li>
+                        <li><a href="https://www.linkedin.com/in/carlo-ghelfi-61a70b1b/" target="_blank" rel="noopener noreferrer">Contatto LinkedIn ↗</a></li>
+                    </ul>
+                </div>
             </div>
 
-            <!-- Colonna 2: Navigazione -->
-            <div class="col-6 col-md-4">
-                <div class="fw-semibold text-navy mb-2">Navigazione</div>
-                <ul class="list-unstyled mb-0 wiki-footer-links">
-                    <li><a href="index.html">Home &amp; Contatti</a></li>
-                    <li><a href="studenti.html">Area Studenti</a></li>
-                    <li><a href="scomposizione.html">Scomposizione di polinomi</a></li>
-                    <li><a href="https://www.grafichello.it" target="_blank" rel="noopener noreferrer">grafichello.it ↗</a></li>
-                </ul>
-            </div>
+            <hr class="my-3 opacity-25">
 
-            <!-- Colonna 3: Informative legali -->
-            <div class="col-6 col-md-4">
-                <div class="fw-semibold text-navy mb-2">Informative</div>
-                <ul class="list-unstyled mb-0 wiki-footer-links">
-                    <li><a href="privacy.html">Privacy Policy (GDPR)</a></li>
-                    <li><a href="cookie.html">Cookie Policy</a></li>
-                    <li><a href="termini.html">Termini e Condizioni</a></li>
-                    <li><a href="https://www.linkedin.com/in/carlo-ghelfi-61a70b1b/" target="_blank" rel="noopener noreferrer">Contatto LinkedIn ↗</a></li>
-                </ul>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <div>© 2026 Carlo Ghelfi — Tutti i diritti riservati.</div>
+                <div>Ultimo aggiornamento: dicembre 2026</div>
             </div>
         </div>
-
-        <hr class="my-3 opacity-25">
-
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
-            <div>© 2026 Carlo Ghelfi — Tutti i diritti riservati.</div>
-            <div>Ultimo aggiornamento: dicembre 2026</div>
-        </div>
-    </div>
-</footer>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="app.js"></script>
