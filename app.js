@@ -46,6 +46,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("form-dati-studente").addEventListener("submit", avviaTest);
     document.getElementById("btn-test-avanti").addEventListener("click", avantiTest);
     document.getElementById("btn-test-ripeti").addEventListener("click", resetTest);
+
+    const btnTestOcr = document.getElementById("btn-test-ocr");
+    if (btnTestOcr) {
+        btnTestOcr.addEventListener("click", () => {
+            leggiTestoDaLavagna(btnTestOcr, "test-risposta", false);
+        });
+    }
 });
 
 function renderTeoria() {
@@ -180,7 +187,9 @@ function initLavagna() {
 
     const btnOcr = document.getElementById("btn-ocr-verifica");
     if (btnOcr) {
-        btnOcr.addEventListener("click", leggiLavagnaEVerifica);
+        btnOcr.addEventListener("click", () => {
+            leggiTestoDaLavagna(btnOcr, "risposta-utente", true);
+        });
     }
 }
 
@@ -196,13 +205,15 @@ function getPos(e) {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
 }
 
-async function leggiLavagnaEVerifica() {
-    if (!canvas || !esercizioCorrente) return;
+async function leggiTestoDaLavagna(btn, inputId, verificaSubito = false) {
+    if (!canvas) return;
 
-    const btn = document.getElementById("btn-ocr-verifica");
+    const testErr = document.getElementById("test-ocr-feedback");
+    if (testErr) testErr.classList.add("d-none");
+
     const testoOriginale = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Lettura in corso...`;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Lettura...`;
 
     try {
         // Esporta la lavagnetta su uno sfondo bianco solido (fondamentale per l'OCR)
@@ -230,19 +241,25 @@ async function leggiLavagnaEVerifica() {
         const data = await response.json();
 
         if (!data.testo) {
-            console.log("RISPOSTA COMPLETA WORKER:", data);
-            throw new Error("Nessuna scrittura riconosciuta — vedi Console");
+            throw new Error("Nessuna scrittura riconosciuta");
         }
 
-        // Inserisce il testo letto nel campo di risposta e verifica subito
-        document.getElementById("risposta-utente").value = data.testo;
-        verificaRisposta();
+        document.getElementById(inputId).value = data.testo;
+
+        if (verificaSubito) {
+            verificaRisposta();
+        }
     } catch (err) {
         console.error("Errore OCR:", err);
-        mostraFeedback(
-            `<i class="fa-solid fa-triangle-exclamation me-2"></i>Impossibile leggere la scrittura (${err.message}). Prova a scrivere più grande o a digitare la risposta.`,
-            "alert-warning"
-        );
+        if (verificaSubito) {
+            mostraFeedback(
+                `<i class="fa-solid fa-triangle-exclamation me-2"></i>Impossibile leggere la scrittura (${err.message}). Prova a scrivere più grande o a digitare la risposta.`,
+                "alert-warning"
+            );
+        } else if (testErr) {
+            testErr.textContent = `Impossibile leggere la scrittura (${err.message}).`;
+            testErr.classList.remove("d-none");
+        }
     } finally {
         btn.disabled = false;
         btn.innerHTML = testoOriginale;
@@ -255,10 +272,12 @@ function avviaTest(e) {
     const classe = document.getElementById("stud-classe").value;
     const sezione = document.getElementById("stud-sezione").value.toUpperCase();
     const id = document.getElementById("stud-id").value.trim();
+    const numDomande = parseInt(document.getElementById("test-num-domande")?.value || "5", 10);
+
     testStudente = `Classe ${classe}${sezione} — ${id}`;
 
-    // Mescola gli esercizi e ne prende 5
-    testDomande = [...db.esercizi].sort(() => Math.random() - 0.5).slice(0, 5);
+    // Mescola gli esercizi e prende il numero richiesto (senza superare la lunghezza di data.json)
+    testDomande = [...db.esercizi].sort(() => Math.random() - 0.5).slice(0, numDomande);
     testIndice = 0;
     testCorretti = 0;
 
@@ -276,6 +295,15 @@ function mostraDomandaTest() {
     document.getElementById("test-progress-bar").style.width = `${((testIndice + 1) / testDomande.length) * 100}%`;
     document.getElementById("test-polinomio").innerHTML = `$$${d.polinomio}$$`;
     document.getElementById("test-risposta").value = "";
+
+    const testErr = document.getElementById("test-ocr-feedback");
+    if (testErr) testErr.classList.add("d-none");
+
+    // Pulisce la lavagnetta ad ogni nuova domanda del test
+    if (ctx && canvas) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
@@ -288,10 +316,32 @@ function avantiTest() {
     if (testIndice < testDomande.length) {
         mostraDomandaTest();
     } else {
-        document.getElementById("test-run").classList.add("d-none");
-        document.getElementById("test-risultato").classList.remove("d-none");
-        document.getElementById("test-riepilogo-studente").textContent = testStudente;
-        document.getElementById("test-punteggio-finale").textContent = `${testCorretti} / ${testDomande.length}`;
+        mostraEsitoTest();
+    }
+}
+
+function mostraEsitoTest() {
+    document.getElementById("test-run").classList.add("d-none");
+    document.getElementById("test-risultato").classList.remove("d-none");
+    document.getElementById("test-riepilogo-studente").textContent = testStudente;
+    document.getElementById("test-punteggio-finale").textContent = `${testCorretti} / ${testDomande.length}`;
+
+    const icona = document.getElementById("test-esito-icon");
+    const titolo = document.getElementById("test-esito-titolo");
+    const perc = testDomande.length > 0 ? testCorretti / testDomande.length : 0;
+
+    if (perc === 1) {
+        icona.className = "fa-solid fa-trophy text-warning display-4 mb-3";
+        titolo.textContent = "Eccellente! Tutte corrette!";
+    } else if (perc >= 0.8) {
+        icona.className = "fa-solid fa-award text-success display-4 mb-3";
+        titolo.textContent = "Ottimo lavoro!";
+    } else if (perc >= 0.6) {
+        icona.className = "fa-solid fa-thumbs-up text-navy display-4 mb-3";
+        titolo.textContent = "Sufficiente, ma puoi migliorare!";
+    } else {
+        icona.className = "fa-solid fa-book-open-reader text-danger display-4 mb-3";
+        titolo.textContent = "Da ripassare, riprova!";
     }
 }
 
