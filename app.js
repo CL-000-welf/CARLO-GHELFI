@@ -285,7 +285,7 @@ function mostraEsercizio(ex) {
 
 /* ==================== CONFRONTO RISPOSTE ==================== */
 function pulisciOutputOCR(str) {
-    return (str || "")
+    let s = (str || "")
         .replace(/\\begin\{[a-z]+\}/gi, "")
         .replace(/\\end\{[a-z]+\}/gi, "")
         // Se l'OCR legge "4\times(" dopo un numero, nella scomposizione quasi certamente intende "4x("
@@ -297,6 +297,16 @@ function pulisciOutputOCR(str) {
         .replace(/²/g, "^2")
         .replace(/³/g, "^3")
         .replace(/\s+/g, "");
+
+    // Se lo studente ha scritto i passaggi con "=", considera solo l'ultimo risultato dopo "="
+    if (s.includes("=")) {
+        const parti = s.split("=").filter(p => p.length > 0);
+        if (parti.length > 0) {
+            s = parti[parti.length - 1];
+        }
+    }
+
+    return s;
 }
 
 function normalizza(str) {
