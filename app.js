@@ -211,6 +211,18 @@ async function leggiTestoDaLavagna(btn, inputId, verificaSubito = false) {
     const testErr = document.getElementById("test-ocr-feedback");
     if (testErr) testErr.classList.add("d-none");
 
+    // controllo per evitare invii a lavagnetta vuota/chiusa
+    if (!canvas || canvas.width === 0 || canvas.height === 0) {
+        const msg = "Apri prima la lavagnetta nella scheda Esercizi e scrivi la tua risposta.";
+        if (verificaSubito) {
+            mostraFeedback(msg, "alert-warning");
+        } else if (testErr) {
+            testErr.textContent = msg;
+            testErr.classList.remove("d-none");
+        }
+        return;
+    }
+    
     const testoOriginale = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Lettura...`;
