@@ -50,6 +50,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         initTestLavagna();
     }
 
+    // Ridimensiona correttamente la lavagnetta quando si ruota il telefono
+    let resizeTimer;
+    const handleRotate = () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (collapseLavagna?.classList.contains("show")) resizeCanvas(canvas);
+            if (collapseTestLavagna?.classList.contains("show")) resizeCanvas(testCanvas);
+        }, 150);
+    };
+    window.addEventListener("resize", handleRotate);
+    window.addEventListener("orientationchange", handleRotate);
+
     // Eventi Test
     document.getElementById("form-dati-studente").addEventListener("submit", avviaTest);
     document.getElementById("btn-test-avanti").addEventListener("click", avantiTest);
@@ -244,14 +256,24 @@ function mostraEsercizio(ex) {
 }
 
 /* ==================== CONFRONTO RISPOSTE ==================== */
-function normalizza(str) {
+function pulisciOutputOCR(str) {
     return (str || "")
-        .toLowerCase()
-        .replace(/[\u2212\u2013\u2014]/g, "-") // meno tipografico -> -
-        .replace(/[×·\*]/g, "")                // simboli di moltiplicazione
+        .replace(/\\begin\{[a-z]+\}/gi, "")
+        .replace(/\\end\{[a-z]+\}/gi, "")
+        .replace(/\\times/gi, "")
+        .replace(/\\cdot/gi, "")
+        .replace(/\\\\/g, "")
+        .replace(/[\u2212\u2013\u2014]/g, "-")
         .replace(/²/g, "^2")
         .replace(/³/g, "^3")
         .replace(/\s+/g, "");
+}
+
+function normalizza(str) {
+    let s = pulisciOutputOCR(str).toLowerCase().replace(/[×·\*]/g, "");
+    // Se un monomio è chiuso tra parentesi prima di un'altra parentesi es. (15x)(x+1) -> 15x(x+1)
+    s = s.replace(/^\(([0-9a-z]+)\)\(/i, "$1(");
+    return s;
 }
 
 function estraiFattori(str) {
@@ -288,6 +310,7 @@ function mostraFeedback(html, classe) {
     const box = document.getElementById("feedback-box");
     box.className = `mt-3 alert ${classe}`;
     box.innerHTML = html;
+    box.scrollIntoView({ behavior: "smooth", block: "center" }); /* ==== Scroll automatico alla notifica verde/rossa ==== */
 }
 
 /* ==================== LAVAGNETTA TOUCH / PENNA ==================== */
@@ -370,8 +393,14 @@ function initTestLavagna() {
 function resizeCanvas(el) {
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    el.width = rect.width;
-    el.height = rect.height;
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    el.width = Math.round(rect.width * dpr);
+    el.height = Math.round(rect.height * dpr);
+
+    const context = el.getContext("2d");
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = false) {
@@ -423,7 +452,7 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
             throw new Error("Nessuna scrittura riconosciuta");
         }
 
-        document.getElementById(inputId).value = data.testo;
+        document.getElementById(inputId).value = pulisciOutputOCR(data.testo);
 
         if (verificaSubito) {
             verificaRisposta();
@@ -444,6 +473,7 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
         btn.innerHTML = testoOriginale;
     }
 }
+
 
 /* ==================== MODALITÀ TEST ==================== */
 function avviaTest(e) {
