@@ -184,7 +184,7 @@ function generaEsercizioCasuale(metodo = "tutti") {
         const a = randInt(1, 5);
         return {
             metodo: "mcd_polinomi",
-            polinomio: `\\text{MCD}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
+            polinomio: `\\text{M.C.D.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
             soluzione: `(x-${a})`,
             indizio: `Scomponi x^2-${a * a} = (x-${a})(x+${a}) e prendi solo i fattori comuni col minimo esponente.`
         };
@@ -194,7 +194,7 @@ function generaEsercizioCasuale(metodo = "tutti") {
     const a = randInt(1, 5);
     return {
         metodo: "mcm_polinomi",
-        polinomio: `\\text{mcm}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
+        polinomio: `\\text{m.c.m.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
         soluzione: `(x-${a})^2(x+${a})`,
         indizio: `Scomponi x^2-${a * a} = (x-${a})(x+${a}) e prendi fattori comuni e non comuni col massimo esponente.`
     };
