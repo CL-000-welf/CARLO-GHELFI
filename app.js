@@ -307,11 +307,17 @@ function aggiornaPreviewRisposta(valore) {
     const box = document.getElementById("risposta-preview-box");
     const text = document.getElementById("risposta-preview-text");
     if (input) input.value = valore;
+
     if (box && text) {
         if (valore) {
-            text.textContent = valore;
+            // Mostra la formula in LaTeX (es. \( 2x(x+3) \))
+            text.innerHTML = `\\(${valore}\\)`;
             box.classList.remove("d-none");
+            if (window.MathJax?.typesetPromise) {
+                MathJax.typesetPromise([box]).catch(err => console.warn(err));
+            }
         } else {
+            text.innerHTML = "";
             box.classList.add("d-none");
         }
     }
@@ -325,11 +331,18 @@ function verificaRisposta() {
     if (risposteUguali(input, attesa)) {
         scoreOk++;
         document.getElementById("score-ok").textContent = scoreOk;
-        mostraFeedback(`<i class="fa-solid fa-circle-check me-2"></i>Esatto! Ottimo lavoro.`, "alert-success");
+        mostraFeedback(
+            `<i class="fa-solid fa-circle-check me-2"></i>Esatto! Ottimo lavoro: \\(${input}\\)`,
+            "alert-success"
+        );
     } else {
         scoreKo++;
         document.getElementById("score-ko").textContent = scoreKo;
-        mostraFeedback(`<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto <code>${input || "(vuoto)"}</code>. Controlla segni, esponenti o fattori.`, "alert-danger");
+        const msgUtente = input ? `\\(${input}\\)` : `<em>(vuoto)</em>`;
+        mostraFeedback(
+            `<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto ${msgUtente}. Controlla segni, esponenti o fattori.`,
+            "alert-danger"
+        );
     }
 }
 
@@ -338,6 +351,9 @@ function mostraFeedback(html, classe) {
     if (!box) return;
     box.className = `mt-3 alert ${classe}`;
     box.innerHTML = html;
+    if (window.MathJax?.typesetPromise) {
+        MathJax.typesetPromise([box]).catch(err => console.warn(err));
+    }
     box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
