@@ -3,7 +3,7 @@
     {
       "id": "totale",
       "titolo": "Raccoglimento totale",
-      "descrizione": "Si cerca il Massimo Comun Divisore (MCD) tra tutti i termini del polinomio e lo si mette in evidenza.",
+      "descrizione": "Si cerca il Massimo Comun Divisore (M.C.D.) tra tutti i termini del polinomio e lo si mette in evidenza.",
       "formula": "$$ab + ac = a(b + c)$$",
       "esempio": "$6x^2 + 9x = 3x(2x + 3)$"
     },
