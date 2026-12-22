@@ -74,6 +74,133 @@ function renderTeoria() {
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
+/* ==================== GENERATORE MATEMATICO CASUALE ==================== */
+function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randChoice(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generaEsercizioCasuale(metodo = "tutti") {
+    const metodiDisponibili = [
+        "totale",
+        "differenza_quadrati",
+        "quadrato_binomio",
+        "trinomio_caratteristico",
+        "somma_diff_cubi",
+        "mcd_polinomi",
+        "mcm_polinomi"
+    ];
+
+    const m = (metodo === "tutti" || !metodiDisponibili.includes(metodo))
+        ? randChoice(metodiDisponibili)
+        : metodo;
+
+    if (m === "totale") {
+        const k = randInt(2, 6);
+        const a = randInt(1, 4);
+        const b = randInt(1, 5);
+        const segno = randChoice(["+", "-"]);
+        const coef1 = k * a === 1 ? "" : k * a;
+        const inner1 = a === 1 ? "x" : `${a}x`;
+        return {
+            metodo: "totale",
+            polinomio: `${coef1}x^2 ${segno} ${k * b}x`,
+            soluzione: `${k}x(${inner1}${segno}${b})`,
+            indizio: `Raccogli il fattore comune ${k}x.`
+        };
+    }
+
+    if (m === "differenza_quadrati") {
+        const a = randInt(1, 5);
+        const b = randInt(1, 9);
+        const a2 = a === 1 ? "" : a * a;
+        const ax = a === 1 ? "x" : `${a}x`;
+        return {
+            metodo: "differenza_quadrati",
+            polinomio: `${a2}x^2 - ${b * b}`,
+            soluzione: `(${ax}-${b})(${ax}+${b})`,
+            indizio: `Applica la formula A^2 - B^2 = (A-B)(A+B).`
+        };
+    }
+
+    if (m === "quadrato_binomio") {
+        const a = randInt(1, 4);
+        const b = randInt(1, 7);
+        const segno = randChoice(["+", "-"]);
+        const a2 = a === 1 ? "" : a * a;
+        const ax = a === 1 ? "x" : `${a}x`;
+        const doppio = 2 * a * b;
+        return {
+            metodo: "quadrato_binomio",
+            polinomio: `${a2}x^2 ${segno} ${doppio}x + ${b * b}`,
+            soluzione: `(${ax}${segno}${b})^2`,
+            indizio: `Controlla se il termine centrale è il doppio prodotto 2·${ax}·${b}.`
+        };
+    }
+
+    if (m === "trinomio_caratteristico") {
+        let p = randInt(-7, 7);
+        let q = randInt(-7, 7);
+        while (p === 0) p = randInt(-7, 7);
+        while (q === 0) q = randInt(-7, 7);
+        const s = p + q;
+        const prod = p * q;
+        const sStr = s === 0 ? "" : (s > 0 ? `+ ${s === 1 ? "" : s}x` : `- ${Math.abs(s) === 1 ? "" : Math.abs(s)}x`);
+        const pStr = prod > 0 ? `+ ${prod}` : `- ${Math.abs(prod)}`;
+        const fmt = (n) => n > 0 ? `(x+${n})` : `(x${n})`;
+        return {
+            metodo: "trinomio_caratteristico",
+            polinomio: `x^2 ${sStr} ${pStr}`.replace(/\s+/g, " ").trim(),
+            soluzione: `${fmt(p)}${fmt(q)}`,
+            indizio: `Cerca due numeri con somma ${s} e prodotto ${prod}.`
+        };
+    }
+
+    if (m === "somma_diff_cubi") {
+        const b = randInt(1, 5);
+        const b3 = b * b * b;
+        const isSomma = randChoice([true, false]);
+        if (isSomma) {
+            return {
+                metodo: "somma_diff_cubi",
+                polinomio: `x^3 + ${b3}`,
+                soluzione: `(x+${b})(x^2-${b}x+${b * b})`,
+                indizio: `Somma di cubi: (a+b)(a^2-ab+b^2).`
+            };
+        } else {
+            return {
+                metodo: "somma_diff_cubi",
+                polinomio: `x^3 - ${b3}`,
+                soluzione: `(x-${b})(x^2+${b}x+${b * b})`,
+                indizio: `Differenza di cubi: (a-b)(a^2+ab+b^2).`
+            };
+        }
+    }
+
+    if (m === "mcd_polinomi") {
+        const a = randInt(1, 5);
+        const b = randInt(1, 5);
+        return {
+            metodo: "mcd_polinomi",
+            polinomio: `\\text{MCD}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
+            soluzione: `(x-${a})`,
+            indizio: `Scomponi x^2-${a * a} = (x-${a})(x+${a}) e prendi solo i fattori comuni col minimo esponente.`
+        };
+    }
+
+    // mcm_polinomi
+    const a = randInt(1, 5);
+    return {
+        metodo: "mcm_polinomi",
+        polinomio: `\\text{mcm}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
+        soluzione: `(x-${a})^2(x+${a})`,
+        indizio: `Scomponi x^2-${a * a} = (x-${a})(x+${a}) e prendi fattori comuni e non comuni col massimo esponente.`
+    };
+}
+
 function caricaEsercizioLocale() {
     const filtro = document.getElementById("filtro-metodo").value;
     const pool = filtro === "tutti"
