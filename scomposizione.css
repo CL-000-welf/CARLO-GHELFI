@@ -122,6 +122,19 @@ mjx-container {
     }
 }
 
+.lavagna-latex-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none; /* non blocca il dito se vuoi scrivere sopra */
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+    color: var(--cg-navy);
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 0.5rem;
+}
+
 /* Animazione discreta quando il microfono è in ascolto */
 #btn-tool-mic.listening {
     background-color: #dc3545;
@@ -136,3 +149,5 @@ mjx-container {
     margin-top: 0 !important;
     border-top: 2px solid #163a52 !important;
 }
+
+
