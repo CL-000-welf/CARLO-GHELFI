@@ -285,6 +285,8 @@ function pulisciOutputOCR(str) {
     return (str || "")
         .replace(/\\begin\{[a-z]+\}/gi, "")
         .replace(/\\end\{[a-z]+\}/gi, "")
+        // Se l'OCR legge "4\times(" dopo un numero, nella scomposizione quasi certamente intende "4x("
+        .replace(/(\d)\\times\(/gi, "$1x(")
         .replace(/\\times/gi, "")
         .replace(/\\cdot/gi, "")
         .replace(/\\\\/g, "")
@@ -327,7 +329,7 @@ function verificaRisposta() {
     } else {
         scoreKo++;
         document.getElementById("score-ko").textContent = scoreKo;
-        mostraFeedback(`<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Controlla segni, esponenti o l'ordine dei fattori.`, "alert-danger");
+        mostraFeedback(`<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Controlla segni, esponenti o i fattori.`, "alert-danger");
     }
 }
 
