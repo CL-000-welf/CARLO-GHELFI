@@ -624,7 +624,11 @@ let micTimer = null;
 function fermaMicrofonoUI() {
     micAttivo = false;
     clearTimeout(micTimer);
-    document.getElementById("btn-tool-mic")?.classList.remove("listening");
+    const btnMic = document.getElementById("btn-tool-mic");
+    if (btnMic) {
+        btnMic.classList.remove("listening");
+        btnMic.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
+    }
     document.getElementById("mic-status")?.classList.add("d-none");
 }
 
@@ -652,30 +656,31 @@ function initMicrofono() {
     }
 
     btnMic.addEventListener("click", () => {
-        // Se è già attivo, chiude pulito
+        // Se è già attivo, premi Stop per chiudere pulito
         if (micAttivo) {
             chiudiRecognition();
             return;
         }
 
-        // Crea SEMPRE un'istanza nuova (fondamentale su iOS Safari)
+        // Nuova istanza fresca ad ogni click
         chiudiRecognition();
         recognition = new SpeechRecognition();
         recognition.lang = "it-IT";
-        recognition.continuous = false;
-        recognition.interimResults = false;
+        recognition.continuous = true;      // Non si spegne alle pause per respirare!
+        recognition.interimResults = true;  // Mostra il risultato man mano che parli
         recognition.maxAlternatives = 1;
 
         recognition.onstart = () => {
             micAttivo = true;
             btnMic.classList.add("listening");
+            btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
             status?.classList.remove("d-none");
 
-            // Timer di sicurezza: chiude dopo 8 secondi se non arriva nulla
+            // Timer di sicurezza generoso: 15 secondi
             clearTimeout(micTimer);
             micTimer = setTimeout(() => {
                 chiudiRecognition();
-            }, 8000);
+            }, 15000);
         };
 
         recognition.onend = () => {
@@ -687,22 +692,41 @@ function initMicrofono() {
         };
 
         recognition.onresult = (event) => {
-            const trascritto = event.results?.[0]?.[0]?.transcript || "";
-            const formula = convertiVoceInMatematica(trascritto);
-            pulisciCanvas(canvas);
-            aggiornaPreviewRisposta(formula);
+            // Unisce tutti i pezzi dettati finora
+            let fraseCompleta = "";
+            for (let i = 0; i < event.results.length; i++) {
+                fraseCompleta += event.results[i][0].transcript + " ";
+            }
+            const formula = convertiVoceInMatematica(fraseCompleta);
 
-            const overlay = document.getElementById("lavagna-latex-overlay");
-            if (overlay && formula) {
-                overlay.innerHTML = `\\(${formula}\\)`;
-                overlay.classList.remove("d-none");
-                if (window.MathJax?.typesetClear) MathJax.typesetClear([overlay]);
-                if (window.MathJax?.typesetPromise) {
-                    MathJax.typesetPromise([overlay]).catch(err => console.warn(err));
-                }
+            // Pulisce il disegno sul canvas
+            if (canvas) {
+                const context = canvas.getContext("2d");
+                const dpr = window.devicePixelRatio || 1;
+                context.save();
+                context.setTransform(dpr, 0, 0, dpr, 0, 0);
+                context.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+                context.restore();
             }
 
-            chiudiRecognition();
+            // Aggiorna risposta e anteprima
+            aggiornaPreviewRisposta(formula);
+
+            // Aggiorna overlay LaTeX in modo sicuro
+            try {
+                const overlay = document.getElementById("lavagna-latex-overlay");
+                if (overlay && formula) {
+                    overlay.innerHTML = `\\(${formula}\\)`;
+                    overlay.classList.remove("d-none");
+                    if (window.MathJax?.typesetPromise) {
+                        MathJax.typesetPromise([overlay]).catch(() => {
+                            overlay.textContent = formula;
+                        });
+                    }
+                }
+            } catch (err) {
+                console.warn("Errore overlay LaTeX:", err);
+            }
         };
 
         try {
