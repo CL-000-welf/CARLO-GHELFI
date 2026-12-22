@@ -366,6 +366,13 @@ function pulisciCanvas(el) {
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, el.width / dpr, el.height / dpr);
     context.restore();
+
+    // Nasconde e svuota l'overlay LaTeX quando si pulisce o si cambia esercizio
+    const overlay = document.getElementById("lavagna-latex-overlay");
+    if (overlay) {
+        overlay.classList.add("d-none");
+        overlay.innerHTML = "";
+    }
 }
 
 function impostaModalitaLavagna(gomma) {
@@ -665,6 +672,7 @@ function initMicrofono() {
         if (overlay && formula) {
             overlay.innerHTML = `\\(${formula}\\)`;
             overlay.classList.remove("d-none");
+            if (window.MathJax?.typesetClear) MathJax.typesetClear([overlay]);
             if (window.MathJax?.typesetPromise) {
                 MathJax.typesetPromise([overlay]).catch(err => console.warn(err));
             }
