@@ -132,6 +132,18 @@
       "polinomio": "x^3 - 2x^2 - x + 2",
       "soluzione": "(x-1)(x+1)(x-2)",
       "indizio": "Prova x = 1: 1 - 2 - 1 + 2 = 0. Dividi per (x - 1) con Ruffini."
+    },
+    {
+      "metodo": "mcd_polinomi",
+      "polinomio": "\\text{M.C.D.}\\big((x-2)^2,\\; x^2-4\\big)",
+      "soluzione": "(x-2)",
+      "indizio": "Scomponi x^2-4 = (x-2)(x+2) e prendi solo i fattori comuni con l'esponente minimo."
+    },
+    {
+      "metodo": "mcm_polinomi",
+      "polinomio": "\\text{m.c.m.}\\big((x-2)^2,\\; x^2-4\\big)",
+      "soluzione": "(x-2)^2(x+2)",
+      "indizio": "Scomponi x^2-4 = (x-2)(x+2) e prendi i fattori comuni e non comuni con l'esponente massimo."
     }
   ]
 }
