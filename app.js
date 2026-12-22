@@ -182,7 +182,6 @@ function generaEsercizioCasuale(metodo = "tutti") {
 
     if (m === "mcd_polinomi") {
         const a = randInt(1, 5);
-        const b = randInt(1, 5);
         return {
             metodo: "mcd_polinomi",
             polinomio: `\\text{MCD}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
@@ -203,12 +202,7 @@ function generaEsercizioCasuale(metodo = "tutti") {
 
 function caricaEsercizioLocale() {
     const filtro = document.getElementById("filtro-metodo").value;
-    const pool = filtro === "tutti"
-        ? db.esercizi
-        : db.esercizi.filter(e => e.metodo === filtro);
-
-    if (pool.length === 0) return;
-    esercizioCorrente = pool[Math.floor(Math.random() * pool.length)];
+    esercizioCorrente = generaEsercizioCasuale(filtro);
     mostraEsercizio(esercizioCorrente);
 }
 
@@ -461,8 +455,12 @@ function avviaTest(e) {
 
     testStudente = `Classe ${classe}${sezione} — ${id}`;
 
-    // Mescola gli esercizi e prende il numero richiesto (senza superare la lunghezza di data.json)
-    testDomande = [...db.esercizi].sort(() => Math.random() - 0.5).slice(0, numDomande);
+    // Genera domande sempre diverse per ogni studente
+    testDomande = [];
+    for (let i = 0; i < numDomande; i++) {
+        testDomande.push(generaEsercizioCasuale("tutti"));
+    }
+
     testIndice = 0;
     testCorretti = 0;
     testDettagli = [];
