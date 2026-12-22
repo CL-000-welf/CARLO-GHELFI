@@ -576,15 +576,27 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
 
 /* ==================== DETTATURA VOCALE MATEMATICA (WEB SPEECH API) ==================== */
 function convertiVoceInMatematica(frase) {
-    let s = (frase || "").toLowerCase();
+    let s = (frase || "").toLowerCase().trim();
+
+    // 1. Gestisce frasi del tipo "... per x più 6 tra parentesi"
+    s = s.replace(/\b(per|x|\*)\s*([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($2)");
+
+    // 2. Parentesi esplicite (dalla più lunga alla più corta)
     s = s
-        .replace(/aperta parentesi tonda|apri parentesi tonda|aperta parentesi|apri parentesi/g, "(")
-        .replace(/chiusa parentesi tonda|chiudi parentesi tonda|chiusa parentesi|chiudi parentesi/g, ")")
-        .replace(/alla seconda|al quadrato/g, "^2")
-        .replace(/alla terza|al cubo/g, "^3")
-        .replace(/\bpiù\b/g, "+")
-        .replace(/\bmeno\b/g, "-")
+        .replace(/aperta\s+la\s+parentesi\s+tonda|aperta\s+parentesi\s+tonda|aperta\s+la\s+tonda|apri\s+la\s+tonda|aperta\s+parentesi|apri\s+parentesi|aperta\s+tonda|apri\s+tonda/g, "(")
+        .replace(/chiusa\s+la\s+parentesi\s+tonda|chiusa\s+parentesi\s+tonda|chiusa\s+la\s+tonda|chiudi\s+la\s+tonda|chiusa\s+parentesi|chiudi\s+parentesi|chiusa\s+tonda|chiudi\s+tonda/g, ")")
+        .replace(/\baperta\b|\bapri\b/g, "(")
+        .replace(/\bchiusa\b|\bchiudi\b/g, ")")
+        // Potenze
+        .replace(/alla\s+seconda|al\s+quadrato/g, "^2")
+        .replace(/alla\s+terza|al\s+cubo/g, "^3")
+        // Operatori (anche "men" troncato dal microfono e "per" senza \b finale)
+        .replace(/\bpiù\b|\bpiu\b/g, "+")
+        .replace(/\bmeno\b|\bmen\b/g, "-")
+        .replace(/per|\*|×|·/g, "")
+        // Variabile x
         .replace(/\bics\b|\bix\b/g, "x")
+        // Numeri in lettere
         .replace(/\bzero\b/g, "0")
         .replace(/\buno\b|\buna\b/g, "1")
         .replace(/\bdue\b/g, "2")
@@ -596,6 +608,7 @@ function convertiVoceInMatematica(frase) {
         .replace(/\botto\b/g, "8")
         .replace(/\bnove\b/g, "9")
         .replace(/\s+/g, "");
+
     return pulisciOutputOCR(s);
 }
 
