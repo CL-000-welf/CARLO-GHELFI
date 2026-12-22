@@ -22,9 +22,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Errore nel caricamento di data.json:", err);
     }
 
-    document.getElementById("filtro-metodo").addEventListener("change", caricaEsercizioLocale);
-    document.getElementById("btn-nuovo-locale").addEventListener("click", caricaEsercizioLocale);
-    document.getElementById("btn-nuovo-ai").addEventListener("click", generaEsercizioAI);
+    document.getElementById("filtro-metodo")?.addEventListener("change", caricaEsercizioLocale);
+    document.getElementById("btn-nuovo-esercizio")?.addEventListener("click", caricaEsercizioLocale);
     document.getElementById("btn-verifica").addEventListener("click", verificaRisposta);
     document.getElementById("btn-indizio").addEventListener("click", () => {
         mostraFeedback(esercizioCorrente?.indizio || "Nessun indizio.", "alert-warning");
