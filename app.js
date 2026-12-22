@@ -352,6 +352,7 @@ function setupDisegno(el) {
     el.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
+    el.addEventListener("contextmenu", e => e.preventDefault());
 
     return context;
 }
