@@ -36,10 +36,29 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (e.key === "Enter") verificaRisposta();
     });
 
+   // Funzione di supporto per aggiornare il testo/icona della pillola
+    function collegaTestoLavagna(collapseEl, targetSelector, testoApri, testoChiudi) {
+        const btn = document.querySelector(`[data-bs-target="${targetSelector}"]`);
+        if (!collapseEl || !btn) return;
+
+        collapseEl.addEventListener("shown.bs.collapse", () => {
+            btn.innerHTML = `<i class="fa-solid fa-chevron-up me-1"></i>${testoChiudi}`;
+        });
+        collapseEl.addEventListener("hidden.bs.collapse", () => {
+            btn.innerHTML = `<i class="fa-solid fa-pen-nib me-1"></i>${testoApri}`;
+        });
+    }
+
     // Inizializza lavagnetta Esercizi
     const collapseLavagna = document.getElementById("collapse-lavagna");
     if (collapseLavagna) {
         collapseLavagna.addEventListener("shown.bs.collapse", () => resizeCanvas(canvas));
+        collegaTestoLavagna(
+            collapseLavagna,
+            "#collapse-lavagna",
+            "Lavagnetta per scrivere col dito / penna",
+            "Chiudi lavagnetta"
+        );
         initLavagna();
     }
 
@@ -47,6 +66,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const collapseTestLavagna = document.getElementById("collapse-test-lavagna");
     if (collapseTestLavagna) {
         collapseTestLavagna.addEventListener("shown.bs.collapse", () => resizeCanvas(testCanvas));
+        collegaTestoLavagna(
+            collapseTestLavagna,
+            "#collapse-test-lavagna",
+            "Lavagnetta per scrivere col dito / penna",
+            "Chiudi lavagnetta"
+        );
         initTestLavagna();
     }
 
