@@ -63,6 +63,20 @@
       "formula": "$$P(x) = (x - c) \\cdot Q(x)$$",
       "esempio": "$x^3 - 2x^2 - x + 2 = (x - 1)(x + 1)(x - 2)$"
     }
+    {
+      "id": "mcd_polinomi",
+      "titolo": "M.C.D. tra polinomi",
+      "descrizione": "Si scompongono tutti i polinomi in fattori irriducibili e si moltiplicano solo i fattori COMUNI presi una sola volta con il MINIMO esponente.",
+      "formula": "$$\\text{MCD} = \\text{fattori comuni con esponente minimo}$$",
+      "esempio": "Tra $(x-1)^2(x+2)$ e $(x-1)(x+2)^3$ il MCD è $(x-1)(x+2)$."
+    },
+    {
+      "id": "mcm_polinomi",
+      "titolo": "m.c.m. tra polinomi",
+      "descrizione": "Si scompongono tutti i polinomi in fattori irriducibili e si moltiplicano i fattori COMUNI e NON COMUNI presi una sola volta con il MASSIMO esponente.",
+      "formula": "$$\\text{mcm} = \\text{fattori comuni e non comuni con esponente massimo}$$",
+      "esempio": "Tra $(x-1)^2(x+2)$ e $(x-1)(x+2)^3$ il mcm è $(x-1)^2(x+2)^3$."
+    }
   ],
   "esercizi": [
     {
