@@ -75,14 +75,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         initTestLavagna();
     }
 
-    // Ridimensiona correttamente la lavagnetta quando si ruota il telefono
-    let resizeTimer;
+   // Ridimensiona correttamente la lavagnetta quando si ruota il telefono (portrait <-> landscape)
+    let resizeTimer1, resizeTimer2;
     const handleRotate = () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
+        clearTimeout(resizeTimer1);
+        clearTimeout(resizeTimer2);
+        const ridimensiona = () => {
             if (collapseLavagna?.classList.contains("show")) resizeCanvas(canvas);
             if (collapseTestLavagna?.classList.contains("show")) resizeCanvas(testCanvas);
-        }, 150);
+        };
+        resizeTimer1 = setTimeout(ridimensiona, 150);
+        resizeTimer2 = setTimeout(ridimensiona, 400);
     };
     window.addEventListener("resize", handleRotate);
     window.addEventListener("orientationchange", handleRotate);
@@ -277,6 +280,7 @@ function mostraEsercizio(ex) {
     document.getElementById("polinomio-testo").innerHTML = `$$${ex.polinomio}$$`;
     document.getElementById("risposta-utente").value = "";
     document.getElementById("feedback-box").classList.add("d-none");
+    pulisciCanvas(canvas);
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
@@ -343,6 +347,27 @@ function mostraFeedback(html, classe) {
 /* ==================== LAVAGNETTA TOUCH / PENNA ==================== */
 let canvas, ctx;
 let testCanvas, testCtx;
+let modalitaGomma = false; // false = penna, true = gomma
+
+function pulisciCanvas(el) {
+    if (!el) return;
+    const context = el.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    context.save();
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.clearRect(0, 0, el.width / dpr, el.height / dpr);
+    context.restore();
+}
+
+function impostaModalitaLavagna(gomma) {
+    modalitaGomma = gomma;
+    const btnPenna = document.getElementById("btn-tool-penna");
+    const btnGomma = document.getElementById("btn-tool-gomma");
+    if (btnPenna && btnGomma) {
+        btnPenna.classList.toggle("active", !gomma);
+        btnGomma.classList.toggle("active", gomma);
+    }
+}
 
 function setupDisegno(el) {
     const context = el.getContext("2d");
@@ -364,10 +389,16 @@ function setupDisegno(el) {
         if (!disegnando) return;
         const p = getCoords(e);
         context.lineTo(p.x, p.y);
-        context.strokeStyle = "#163a52";
-        context.lineWidth = 2.5;
         context.lineCap = "round";
         context.lineJoin = "round";
+        if (modalitaGomma) {
+            context.globalCompositeOperation = "destination-out";
+            context.lineWidth = 22;
+        } else {
+            context.globalCompositeOperation = "source-over";
+            context.strokeStyle = "#163a52";
+            context.lineWidth = 2.5;
+        }
         context.stroke();
     };
 
@@ -390,7 +421,7 @@ function initLavagna() {
     ctx = setupDisegno(canvas);
 
     document.getElementById("btn-pulisci-lavagna")?.addEventListener("click", () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pulisciCanvas(canvas);
     });
 
     const btnOcr = document.getElementById("btn-ocr-verifica");
@@ -407,7 +438,7 @@ function initTestLavagna() {
     testCtx = setupDisegno(testCanvas);
 
     document.getElementById("btn-pulisci-test-lavagna")?.addEventListener("click", () => {
-        testCtx.clearRect(0, 0, testCanvas.width, testCanvas.height);
+        pulisciCanvas(testCanvas);
     });
 
     const btnTestOcr = document.getElementById("btn-test-ocr");
@@ -571,10 +602,8 @@ function mostraDomandaTest() {
     if (testErr) testErr.classList.add("d-none");
 
     // Pulisce la lavagnetta del test ad ogni nuova domanda
-    if (testCtx && testCanvas) {
-        testCtx.clearRect(0, 0, testCanvas.width, testCanvas.height);
-    }
-
+    pulisciCanvas(testCanvas);
+    
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
