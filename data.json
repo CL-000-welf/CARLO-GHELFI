@@ -62,7 +62,7 @@
       "descrizione": "Si cerca uno zero $c$ tra i divisori del termine noto (o frazioni divisore termine noto / divisore coeff. direttore) tale che $P(c)=0$, poi si divide $P(x)$ per $(x - c)$ con lo schema di Ruffini.",
       "formula": "$$P(x) = (x - c) \\cdot Q(x)$$",
       "esempio": "$x^3 - 2x^2 - x + 2 = (x - 1)(x + 1)(x - 2)$"
-    }
+    },
     {
       "id": "mcd_polinomi",
       "titolo": "M.C.D. tra polinomi",
