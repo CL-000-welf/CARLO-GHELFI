@@ -10,6 +10,7 @@ let testDomande = [];
 let testIndice = 0;
 let testCorretti = 0;
 let testStudente = "";
+let testDettagli = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
     try {
@@ -121,16 +122,37 @@ function mostraEsercizio(ex) {
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
+/* ==================== CONFRONTO RISPOSTE ==================== */
 function normalizza(str) {
-    return (str || "").toLowerCase().replace(/\s+/g, "").replace(/\*/g, "");
+    return (str || "")
+        .toLowerCase()
+        .replace(/[\u2212\u2013\u2014]/g, "-") // meno tipografico -> -
+        .replace(/[×·\*]/g, "")                // simboli di moltiplicazione
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/\s+/g, "");
+}
+
+function estraiFattori(str) {
+    const s = normalizza(str);
+    // Se sono solo parentesi moltiplicate tra loro es. (x+2)(x-2), le ordina alfabeticamente
+    if (/^(\([^()]+\)(\^\d+)?)+$/.test(s)) {
+        return s.match(/\([^()]+\)(\^\d+)?/g).sort().join("");
+    }
+    return s;
+}
+
+function risposteUguali(utente, attesa) {
+    return normalizza(utente) === normalizza(attesa)
+        || estraiFattori(utente) === estraiFattori(attesa);
 }
 
 function verificaRisposta() {
     if (!esercizioCorrente) return;
-    const input = normalizza(document.getElementById("risposta-utente").value);
-    const attesa = normalizza(esercizioCorrente.soluzione);
+    const input = document.getElementById("risposta-utente").value;
+    const attesa = esercizioCorrente.soluzione;
 
-    if (input === attesa) {
+    if (risposteUguali(input, attesa)) {
         scoreOk++;
         document.getElementById("score-ok").textContent = scoreOk;
         mostraFeedback(`<i class="fa-solid fa-circle-check me-2"></i>Esatto! Ottimo lavoro.`, "alert-success");
@@ -316,6 +338,7 @@ function avviaTest(e) {
     testDomande = [...db.esercizi].sort(() => Math.random() - 0.5).slice(0, numDomande);
     testIndice = 0;
     testCorretti = 0;
+    testDettagli = [];
 
     document.getElementById("test-intro").classList.add("d-none");
     document.getElementById("test-risultato").classList.add("d-none");
@@ -344,9 +367,17 @@ function mostraDomandaTest() {
 }
 
 function avantiTest() {
-    const input = normalizza(document.getElementById("test-risposta").value);
-    const attesa = normalizza(testDomande[testIndice].soluzione);
-    if (input === attesa) testCorretti++;
+    const inputGrezzo = document.getElementById("test-risposta").value;
+    const attesaGrezza = testDomande[testIndice].soluzione;
+    const ok = risposteUguali(inputGrezzo, attesaGrezza);
+    if (ok) testCorretti++;
+
+    testDettagli.push({
+        polinomio: testDomande[testIndice].polinomio,
+        utente: inputGrezzo || "(vuoto)",
+        attesa: attesaGrezza,
+        ok
+    });
 
     testIndice++;
     if (testIndice < testDomande.length) {
@@ -378,6 +409,21 @@ function mostraEsitoTest() {
     } else {
         icona.className = "fa-solid fa-book-open-reader text-danger display-4 mb-3";
         titolo.textContent = "Da ripassare, riprova!";
+    }
+
+    const boxDettaglio = document.getElementById("test-dettaglio-risposte");
+    if (boxDettaglio) {
+        boxDettaglio.innerHTML = testDettagli.map((item, i) => `
+            <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+                <div>
+                    <strong>${i + 1}.</strong> $${item.polinomio}$<br>
+                    <span class="text-muted">Tua: <code>${item.utente}</code></span>
+                    ${item.ok ? "" : ` — <span class="text-success">Attesa: <code>${item.attesa}</code></span>`}
+                </div>
+                <i class="fa-solid ${item.ok ? "fa-circle-check text-success" : "fa-circle-xmark text-danger"} fs-5"></i>
+            </div>
+        `).join("");
+        if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
     }
 }
 
