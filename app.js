@@ -35,24 +35,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (e.key === "Enter") verificaRisposta();
     });
 
-    // Inizializza lavagnetta touch/penna quando si apre
+    // Inizializza lavagnetta Esercizi
     const collapseLavagna = document.getElementById("collapse-lavagna");
     if (collapseLavagna) {
-        collapseLavagna.addEventListener("shown.bs.collapse", resizeLavagna);
+        collapseLavagna.addEventListener("shown.bs.collapse", () => resizeCanvas(canvas));
         initLavagna();
+    }
+
+    // Inizializza lavagnetta Test
+    const collapseTestLavagna = document.getElementById("collapse-test-lavagna");
+    if (collapseTestLavagna) {
+        collapseTestLavagna.addEventListener("shown.bs.collapse", () => resizeCanvas(testCanvas));
+        initTestLavagna();
     }
 
     // Eventi Test
     document.getElementById("form-dati-studente").addEventListener("submit", avviaTest);
     document.getElementById("btn-test-avanti").addEventListener("click", avantiTest);
     document.getElementById("btn-test-ripeti").addEventListener("click", resetTest);
-
-    const btnTestOcr = document.getElementById("btn-test-ocr");
-    if (btnTestOcr) {
-        btnTestOcr.addEventListener("click", () => {
-            leggiTestoDaLavagna(btnTestOcr, "test-risposta", false);
-        });
-    }
 });
 
 function renderTeoria() {
@@ -148,72 +148,96 @@ function mostraFeedback(html, classe) {
 }
 
 /* ==================== LAVAGNETTA TOUCH / PENNA ==================== */
-let canvas, ctx, disegnando = false;
+let canvas, ctx;
+let testCanvas, testCtx;
 
-function initLavagna() {
-    canvas = document.getElementById("lavagna-canvas");
-    ctx = canvas.getContext("2d");
+function setupDisegno(el) {
+    const context = el.getContext("2d");
+    let disegnando = false;
+
+    const getCoords = (e) => {
+        const rect = el.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
 
     const start = (e) => {
         disegnando = true;
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
+        const p = getCoords(e);
+        context.beginPath();
+        context.moveTo(p.x, p.y);
     };
 
     const move = (e) => {
         if (!disegnando) return;
-        const p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.strokeStyle = "#163a52";
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.stroke();
+        const p = getCoords(e);
+        context.lineTo(p.x, p.y);
+        context.strokeStyle = "#163a52";
+        context.lineWidth = 2.5;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+        context.stroke();
     };
 
     const stop = () => {
         disegnando = false;
     };
 
-    canvas.addEventListener("pointerdown", start);
-    canvas.addEventListener("pointermove", move);
+    el.addEventListener("pointerdown", start);
+    el.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
 
-    document.getElementById("btn-pulisci-lavagna").addEventListener("click", () => {
+    return context;
+}
+
+function initLavagna() {
+    canvas = document.getElementById("lavagna-canvas");
+    if (!canvas) return;
+    ctx = setupDisegno(canvas);
+
+    document.getElementById("btn-pulisci-lavagna")?.addEventListener("click", () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
     const btnOcr = document.getElementById("btn-ocr-verifica");
     if (btnOcr) {
         btnOcr.addEventListener("click", () => {
-            leggiTestoDaLavagna(btnOcr, "risposta-utente", true);
+            leggiTestoDaLavagna(canvas, btnOcr, "risposta-utente", true);
         });
     }
 }
 
-function resizeLavagna() {
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width;
-    canvas.height = rect.height;
+function initTestLavagna() {
+    testCanvas = document.getElementById("test-lavagna-canvas");
+    if (!testCanvas) return;
+    testCtx = setupDisegno(testCanvas);
+
+    document.getElementById("btn-pulisci-test-lavagna")?.addEventListener("click", () => {
+        testCtx.clearRect(0, 0, testCanvas.width, testCanvas.height);
+    });
+
+    const btnTestOcr = document.getElementById("btn-test-ocr");
+    if (btnTestOcr) {
+        btnTestOcr.addEventListener("click", () => {
+            leggiTestoDaLavagna(testCanvas, btnTestOcr, "test-risposta", false);
+        });
+    }
 }
 
-function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+function resizeCanvas(el) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.width = rect.width;
+    el.height = rect.height;
 }
 
-async function leggiTestoDaLavagna(btn, inputId, verificaSubito = false) {
-    if (!canvas) return;
-
+async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = false) {
     const testErr = document.getElementById("test-ocr-feedback");
     if (testErr) testErr.classList.add("d-none");
 
     // controllo per evitare invii a lavagnetta vuota/chiusa
-    if (!canvas || canvas.width === 0 || canvas.height === 0) {
-        const msg = "Apri prima la lavagnetta nella scheda Esercizi e scrivi la tua risposta.";
+    if (!targetCanvas || targetCanvas.width === 0 || targetCanvas.height === 0) {
+        const msg = "Apri prima la lavagnetta e scrivi la tua risposta.";
         if (verificaSubito) {
             mostraFeedback(msg, "alert-warning");
         } else if (testErr) {
@@ -222,7 +246,7 @@ async function leggiTestoDaLavagna(btn, inputId, verificaSubito = false) {
         }
         return;
     }
-    
+
     const testoOriginale = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Lettura...`;
@@ -230,12 +254,12 @@ async function leggiTestoDaLavagna(btn, inputId, verificaSubito = false) {
     try {
         // Esporta la lavagnetta su uno sfondo bianco solido (fondamentale per l'OCR)
         const tmp = document.createElement("canvas");
-        tmp.width = canvas.width;
-        tmp.height = canvas.height;
+        tmp.width = targetCanvas.width;
+        tmp.height = targetCanvas.height;
         const tctx = tmp.getContext("2d");
         tctx.fillStyle = "#ffffff";
         tctx.fillRect(0, 0, tmp.width, tmp.height);
-        tctx.drawImage(canvas, 0, 0);
+        tctx.drawImage(targetCanvas, 0, 0);
 
         const dataUrl = tmp.toDataURL("image/png");
 
@@ -311,9 +335,9 @@ function mostraDomandaTest() {
     const testErr = document.getElementById("test-ocr-feedback");
     if (testErr) testErr.classList.add("d-none");
 
-    // Pulisce la lavagnetta ad ogni nuova domanda del test
-    if (ctx && canvas) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Pulisce la lavagnetta del test ad ogni nuova domanda
+    if (testCtx && testCanvas) {
+        testCtx.clearRect(0, 0, testCanvas.width, testCanvas.height);
     }
 
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
