@@ -1,7 +1,9 @@
+/* ==================== CONFIGURAZIONE GLOBALE ==================== */
 const CLOUDFLARE_WORKER_URL = "https://scomposizione-ai.viacavallotti3.workers.dev";
 
 let db = { teoria: [], esercizi: [] };
 let esercizioCorrente = null;
+let difficoltaCorrente = "medio"; // "base" | "medio" | "avanzato"
 let scoreOk = 0;
 let scoreKo = 0;
 
@@ -12,6 +14,14 @@ let testCorretti = 0;
 let testStudente = "";
 let testDettagli = [];
 
+// Stato Lavagnette & Microfono
+let canvas, ctx;
+let testCanvas, testCtx;
+let modalitaGomma = false; // false = penna, true = gomma
+let recognition = null;
+let micAttivo = false;
+
+/* ==================== INIZIALIZZAZIONE ==================== */
 document.addEventListener("DOMContentLoaded", async () => {
     try {
         const res = await fetch("data.json");
@@ -22,66 +32,47 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Errore nel caricamento di data.json:", err);
     }
 
+    // Eventi Esercizi
     document.getElementById("filtro-metodo")?.addEventListener("change", caricaEsercizioLocale);
     document.getElementById("btn-nuovo-esercizio")?.addEventListener("click", caricaEsercizioLocale);
-    document.getElementById("btn-verifica").addEventListener("click", verificaRisposta);
-    document.getElementById("btn-indizio").addEventListener("click", () => {
+    document.getElementById("btn-indizio")?.addEventListener("click", () => {
         mostraFeedback(esercizioCorrente?.indizio || "Nessun indizio.", "alert-warning");
     });
-    document.getElementById("btn-soluzione").addEventListener("click", () => {
+    document.getElementById("btn-soluzione")?.addEventListener("click", () => {
         mostraFeedback(`Soluzione corretta: <strong>${esercizioCorrente?.soluzione}</strong>`, "alert-info");
     });
-    document.getElementById("risposta-utente").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") verificaRisposta();
+
+    // Selettore Difficoltà (Base / Medio / Avanzato)
+    document.querySelectorAll("[data-difficolta]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-difficolta]").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            difficoltaCorrente = btn.dataset.difficolta;
+            caricaEsercizioLocale();
+        });
     });
 
-   // Funzione di supporto per aggiornare il testo/icona della pillola
-    function collegaTestoLavagna(collapseEl, targetSelector, testoApri, testoChiudi) {
-        const btn = document.querySelector(`[data-bs-target="${targetSelector}"]`);
-        if (!collapseEl || !btn) return;
+    // Inizializza lavagnette (ora sempre visibili)
+    initLavagna();
+    initTestLavagna();
+    initMicrofono();
 
-        collapseEl.addEventListener("shown.bs.collapse", () => {
-            btn.innerHTML = `<i class="fa-solid fa-chevron-up me-1"></i>${testoChiudi}`;
-        });
-        collapseEl.addEventListener("hidden.bs.collapse", () => {
-            btn.innerHTML = `<i class="fa-solid fa-pen-nib me-1"></i>${testoApri}`;
-        });
-    }
+    // Ridimensiona il canvas quando si apre la scheda Esercizi o Test
+    document.getElementById("esercizi-tab")?.addEventListener("shown.bs.tab", () => {
+        setTimeout(() => resizeCanvas(canvas), 80);
+    });
+    document.getElementById("test-tab")?.addEventListener("shown.bs.tab", () => {
+        setTimeout(() => resizeCanvas(testCanvas), 80);
+    });
 
-    // Inizializza lavagnetta Esercizi
-    const collapseLavagna = document.getElementById("collapse-lavagna");
-    if (collapseLavagna) {
-        collapseLavagna.addEventListener("shown.bs.collapse", () => resizeCanvas(canvas));
-        collegaTestoLavagna(
-            collapseLavagna,
-            "#collapse-lavagna",
-            "Lavagnetta per scrivere col dito / penna",
-            "Chiudi lavagnetta"
-        );
-        initLavagna();
-    }
-
-    // Inizializza lavagnetta Test
-    const collapseTestLavagna = document.getElementById("collapse-test-lavagna");
-    if (collapseTestLavagna) {
-        collapseTestLavagna.addEventListener("shown.bs.collapse", () => resizeCanvas(testCanvas));
-        collegaTestoLavagna(
-            collapseTestLavagna,
-            "#collapse-test-lavagna",
-            "Lavagnetta per scrivere col dito / penna",
-            "Chiudi lavagnetta"
-        );
-        initTestLavagna();
-    }
-
-   // Ridimensiona correttamente la lavagnetta quando si ruota il telefono (portrait <-> landscape)
+    // Ridimensionamento sicuro su rotazione smartphone (portrait <-> landscape)
     let resizeTimer1, resizeTimer2;
     const handleRotate = () => {
         clearTimeout(resizeTimer1);
         clearTimeout(resizeTimer2);
         const ridimensiona = () => {
-            if (collapseLavagna?.classList.contains("show")) resizeCanvas(canvas);
-            if (collapseTestLavagna?.classList.contains("show")) resizeCanvas(testCanvas);
+            resizeCanvas(canvas);
+            resizeCanvas(testCanvas);
         };
         resizeTimer1 = setTimeout(ridimensiona, 150);
         resizeTimer2 = setTimeout(ridimensiona, 400);
@@ -90,13 +81,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.addEventListener("orientationchange", handleRotate);
 
     // Eventi Test
-    document.getElementById("form-dati-studente").addEventListener("submit", avviaTest);
-    document.getElementById("btn-test-avanti").addEventListener("click", avantiTest);
-    document.getElementById("btn-test-ripeti").addEventListener("click", resetTest);
+    document.getElementById("form-dati-studente")?.addEventListener("submit", avviaTest);
+    document.getElementById("btn-test-avanti")?.addEventListener("click", avantiTest);
+    document.getElementById("btn-test-ripeti")?.addEventListener("click", resetTest);
 });
 
+/* ==================== SEZIONE TEORIA ==================== */
 function renderTeoria() {
     const container = document.getElementById("teoria-container");
+    if (!container) return;
     container.innerHTML = db.teoria.map(item => `
         <div class="col-12 col-md-6">
             <div class="card h-100 shadow-sm border-0 teoria-card">
@@ -122,7 +115,10 @@ function randChoice(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function generaEsercizioCasuale(metodo = "tutti") {
+/**
+ * Genera un esercizio in base al metodo e alla difficoltà (base | medio | avanzato)
+ */
+function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrente) {
     const metodiDisponibili = [
         "totale",
         "differenza_quadrati",
@@ -137,11 +133,16 @@ function generaEsercizioCasuale(metodo = "tutti") {
         ? randChoice(metodiDisponibili)
         : metodo;
 
+    // Range numerici calibrati per difficoltà
+    const maxK = difficolta === "base" ? 3 : difficolta === "medio" ? 6 : 9;
+    const maxA = difficolta === "base" ? 1 : difficolta === "medio" ? 3 : 5;
+    const maxB = difficolta === "base" ? 4 : difficolta === "medio" ? 7 : 10;
+
     if (m === "totale") {
-        const k = randInt(2, 6);
-        const a = randInt(1, 4);
-        const b = randInt(1, 5);
-        const segno = randChoice(["+", "-"]);
+        const k = randInt(2, maxK);
+        const a = randInt(1, maxA);
+        const b = randInt(1, maxB);
+        const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const coef1 = k * a === 1 ? "" : k * a;
         const inner1 = a === 1 ? "x" : `${a}x`;
         return {
@@ -153,8 +154,8 @@ function generaEsercizioCasuale(metodo = "tutti") {
     }
 
     if (m === "differenza_quadrati") {
-        const a = randInt(1, 5);
-        const b = randInt(1, 9);
+        const a = randInt(1, maxA);
+        const b = randInt(1, maxB);
         const a2 = a === 1 ? "" : a * a;
         const ax = a === 1 ? "x" : `${a}x`;
         return {
@@ -166,9 +167,9 @@ function generaEsercizioCasuale(metodo = "tutti") {
     }
 
     if (m === "quadrato_binomio") {
-        const a = randInt(1, 4);
-        const b = randInt(1, 7);
-        const segno = randChoice(["+", "-"]);
+        const a = randInt(1, maxA);
+        const b = randInt(1, Math.min(maxB, 7));
+        const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const a2 = a === 1 ? "" : a * a;
         const ax = a === 1 ? "x" : `${a}x`;
         const doppio = 2 * a * b;
@@ -181,10 +182,11 @@ function generaEsercizioCasuale(metodo = "tutti") {
     }
 
     if (m === "trinomio_caratteristico") {
-        let p = randInt(-7, 7);
-        let q = randInt(-7, 7);
-        while (p === 0) p = randInt(-7, 7);
-        while (q === 0) q = randInt(-7, 7);
+        const range = difficolta === "base" ? 4 : difficolta === "medio" ? 7 : 9;
+        let p = difficolta === "base" ? randInt(1, range) : randInt(-range, range);
+        let q = difficolta === "base" ? randInt(1, range) : randInt(-range, range);
+        while (p === 0) p = randInt(-range, range);
+        while (q === 0) q = randInt(-range, range);
         const s = p + q;
         const prod = p * q;
         const sStr = s === 0 ? "" : (s > 0 ? `+ ${s === 1 ? "" : s}x` : `- ${Math.abs(s) === 1 ? "" : Math.abs(s)}x`);
@@ -199,9 +201,9 @@ function generaEsercizioCasuale(metodo = "tutti") {
     }
 
     if (m === "somma_diff_cubi") {
-        const b = randInt(1, 5);
+        const b = randInt(1, difficolta === "base" ? 3 : 5);
         const b3 = b * b * b;
-        const isSomma = randChoice([true, false]);
+        const isSomma = difficolta === "base" ? true : randChoice([true, false]);
         if (isSomma) {
             return {
                 metodo: "somma_diff_cubi",
@@ -220,7 +222,7 @@ function generaEsercizioCasuale(metodo = "tutti") {
     }
 
     if (m === "mcd_polinomi") {
-        const a = randInt(1, 5);
+        const a = randInt(1, difficolta === "base" ? 3 : 6);
         return {
             metodo: "mcd_polinomi",
             polinomio: `\\text{M.C.D.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
@@ -230,7 +232,7 @@ function generaEsercizioCasuale(metodo = "tutti") {
     }
 
     // mcm_polinomi
-    const a = randInt(1, 5);
+    const a = randInt(1, difficolta === "base" ? 3 : 6);
     return {
         metodo: "mcm_polinomi",
         polinomio: `\\text{m.c.m.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
@@ -240,55 +242,27 @@ function generaEsercizioCasuale(metodo = "tutti") {
 }
 
 function caricaEsercizioLocale() {
-    const filtro = document.getElementById("filtro-metodo").value;
-    esercizioCorrente = generaEsercizioCasuale(filtro);
+    const filtro = document.getElementById("filtro-metodo")?.value || "tutti";
+    esercizioCorrente = generaEsercizioCasuale(filtro, difficoltaCorrente);
     mostraEsercizio(esercizioCorrente);
-}
-
-async function generaEsercizioAI() {
-    const filtro = document.getElementById("filtro-metodo").value;
-    const loading = document.getElementById("loading-ai");
-    const area = document.getElementById("area-esercizio");
-
-    loading.classList.remove("d-none");
-    area.classList.add("d-none");
-
-    try {
-        const response = await fetch(CLOUDFLARE_WORKER_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ metodo: filtro })
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        if (!data || !data.polinomio || !data.soluzione) throw new Error("JSON AI non valido");
-        esercizioCorrente = data;
-        mostraEsercizio(data);
-    } catch (error) {
-        console.error("Errore chiamata Worker AI:", error);
-        mostraFeedback(`<i class="fa-solid fa-triangle-exclamation me-2"></i>AI non raggiungibile (${error.message}). Carico un esercizio locale.`, "alert-warning");
-        caricaEsercizioLocale();
-    } finally {
-        loading.classList.add("d-none");
-        area.classList.remove("d-none");
-    }
 }
 
 function mostraEsercizio(ex) {
     document.getElementById("badge-metodo").textContent = (ex.metodo || "").replace(/_/g, " ").toUpperCase();
     document.getElementById("polinomio-testo").innerHTML = `$$${ex.polinomio}$$`;
     document.getElementById("risposta-utente").value = "";
-    document.getElementById("feedback-box").classList.add("d-none");
+    document.getElementById("risposta-preview-box")?.classList.add("d-none");
+    document.getElementById("feedback-box")?.classList.add("d-none");
     pulisciCanvas(canvas);
+    resizeCanvas(canvas);
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
-/* ==================== CONFRONTO RISPOSTE ==================== */
+/* ==================== CONFRONTO RISPOSTE & OCR ==================== */
 function pulisciOutputOCR(str) {
     let s = (str || "")
         .replace(/\\begin\{[a-z]+\}/gi, "")
         .replace(/\\end\{[a-z]+\}/gi, "")
-        // Se l'OCR legge "4\times(" dopo un numero, nella scomposizione quasi certamente intende "4x("
         .replace(/(\d)\\times\(/gi, "$1x(")
         .replace(/\\times/gi, "")
         .replace(/\\cdot/gi, "")
@@ -311,14 +285,12 @@ function pulisciOutputOCR(str) {
 
 function normalizza(str) {
     let s = pulisciOutputOCR(str).toLowerCase().replace(/[×·\*]/g, "");
-    // Se un monomio è chiuso tra parentesi prima di un'altra parentesi es. (15x)(x+1) -> 15x(x+1)
     s = s.replace(/^\(([0-9a-z]+)\)\(/i, "$1(");
     return s;
 }
 
 function estraiFattori(str) {
     const s = normalizza(str);
-    // Se sono solo parentesi moltiplicate tra loro es. (x+2)(x-2), le ordina alfabeticamente
     if (/^(\([^()]+\)(\^\d+)?)+$/.test(s)) {
         return s.match(/\([^()]+\)(\^\d+)?/g).sort().join("");
     }
@@ -328,6 +300,21 @@ function estraiFattori(str) {
 function risposteUguali(utente, attesa) {
     return normalizza(utente) === normalizza(attesa)
         || estraiFattori(utente) === estraiFattori(attesa);
+}
+
+function aggiornaPreviewRisposta(valore) {
+    const input = document.getElementById("risposta-utente");
+    const box = document.getElementById("risposta-preview-box");
+    const text = document.getElementById("risposta-preview-text");
+    if (input) input.value = valore;
+    if (box && text) {
+        if (valore) {
+            text.textContent = valore;
+            box.classList.remove("d-none");
+        } else {
+            box.classList.add("d-none");
+        }
+    }
 }
 
 function verificaRisposta() {
@@ -342,22 +329,19 @@ function verificaRisposta() {
     } else {
         scoreKo++;
         document.getElementById("score-ko").textContent = scoreKo;
-        mostraFeedback(`<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Controlla segni, esponenti o i fattori.`, "alert-danger");
+        mostraFeedback(`<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto <code>${input || "(vuoto)"}</code>. Controlla segni, esponenti o fattori.`, "alert-danger");
     }
 }
 
 function mostraFeedback(html, classe) {
     const box = document.getElementById("feedback-box");
+    if (!box) return;
     box.className = `mt-3 alert ${classe}`;
     box.innerHTML = html;
-    box.scrollIntoView({ behavior: "smooth", block: "center" }); /* ==== Scroll automatico alla notifica verde/rossa ==== */
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 /* ==================== LAVAGNETTA TOUCH / PENNA ==================== */
-let canvas, ctx;
-let testCanvas, testCtx;
-let modalitaGomma = false; // false = penna, true = gomma
-
 function pulisciCanvas(el) {
     if (!el) return;
     const context = el.getContext("2d");
@@ -370,12 +354,12 @@ function pulisciCanvas(el) {
 
 function impostaModalitaLavagna(gomma) {
     modalitaGomma = gomma;
-    const btnPenna = document.getElementById("btn-tool-penna");
-    const btnGomma = document.getElementById("btn-tool-gomma");
-    if (btnPenna && btnGomma) {
-        btnPenna.classList.toggle("active", !gomma);
-        btnGomma.classList.toggle("active", gomma);
-    }
+    ["btn-tool-penna", "btn-test-tool-penna"].forEach(id => {
+        document.getElementById(id)?.classList.toggle("active", !gomma);
+    });
+    ["btn-tool-gomma", "btn-test-tool-gomma"].forEach(id => {
+        document.getElementById(id)?.classList.toggle("active", gomma);
+    });
 }
 
 function setupDisegno(el) {
@@ -411,9 +395,7 @@ function setupDisegno(el) {
         context.stroke();
     };
 
-    const stop = () => {
-        disegnando = false;
-    };
+    const stop = () => { disegnando = false; };
 
     el.addEventListener("pointerdown", start);
     el.addEventListener("pointermove", move);
@@ -431,12 +413,19 @@ function initLavagna() {
 
     document.getElementById("btn-pulisci-lavagna")?.addEventListener("click", () => {
         pulisciCanvas(canvas);
+        aggiornaPreviewRisposta("");
     });
 
     const btnOcr = document.getElementById("btn-ocr-verifica");
     if (btnOcr) {
         btnOcr.addEventListener("click", () => {
-            leggiTestoDaLavagna(canvas, btnOcr, "risposta-utente", true);
+            // Se c'è già una risposta dettata a voce, verifica subito senza rilanciare OCR
+            const valVoce = document.getElementById("risposta-utente")?.value || "";
+            if (valVoce.trim().length > 0 && isCanvasVuoto(canvas)) {
+                verificaRisposta();
+            } else {
+                leggiTestoDaLavagna(canvas, btnOcr, "risposta-utente", true);
+            }
         });
     }
 }
@@ -458,6 +447,15 @@ function initTestLavagna() {
     }
 }
 
+function isCanvasVuoto(el) {
+    if (!el || el.width === 0 || el.height === 0) return true;
+    const pixels = el.getContext("2d").getImageData(0, 0, el.width, el.height).data;
+    for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] !== 0) return false;
+    }
+    return true;
+}
+
 function resizeCanvas(el) {
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -467,10 +465,8 @@ function resizeCanvas(el) {
     const newWidth = Math.round(rect.width * dpr);
     const newHeight = Math.round(rect.height * dpr);
 
-    // Se le dimensioni non sono cambiate davvero, non fare nulla (evita cancellazioni inutili su mobile)
     if (el.width === newWidth && el.height === newHeight) return;
 
-    // 1. Salva una copia del disegno attuale (se c'è già qualcosa)
     let backup = null;
     if (el.width > 0 && el.height > 0) {
         backup = document.createElement("canvas");
@@ -479,14 +475,12 @@ function resizeCanvas(el) {
         backup.getContext("2d").drawImage(el, 0, 0);
     }
 
-    // 2. Ridimensiona il canvas (questo pulisce la tela)
     el.width = newWidth;
     el.height = newHeight;
 
     const context = el.getContext("2d");
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // 3. Rimette il disegno salvato adattandolo alla nuova dimensione senza schiacciarlo
     if (backup) {
         const oldW = backup.width / dpr;
         const oldH = backup.height / dpr;
@@ -495,7 +489,6 @@ function resizeCanvas(el) {
         const drawH = oldH * scale;
         const offsetX = (rect.width - drawW) / 2;
         const offsetY = (rect.height - drawH) / 2;
-
         context.drawImage(backup, 0, 0, backup.width, backup.height, offsetX, offsetY, drawW, drawH);
     }
 }
@@ -504,12 +497,10 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
     const testErr = document.getElementById("test-ocr-feedback");
     if (testErr) testErr.classList.add("d-none");
 
-    // controllo per evitare invii a lavagnetta vuota/chiusa
     if (!targetCanvas || targetCanvas.width === 0 || targetCanvas.height === 0) {
-        const msg = "Apri prima la lavagnetta e scrivi la tua risposta.";
-        if (verificaSubito) {
-            mostraFeedback(msg, "alert-warning");
-        } else if (testErr) {
+        const msg = "Scrivi la tua risposta sulla lavagnetta o usa il microfono.";
+        if (verificaSubito) mostraFeedback(msg, "alert-warning");
+        else if (testErr) {
             testErr.textContent = msg;
             testErr.classList.remove("d-none");
         }
@@ -518,10 +509,9 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
 
     const testoOriginale = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Lettura...`;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Lettura...`;
 
     try {
-        // Esporta la lavagnetta su uno sfondo bianco solido (fondamentale per l'OCR)
         const tmp = document.createElement("canvas");
         tmp.width = targetCanvas.width;
         tmp.height = targetCanvas.height;
@@ -544,21 +534,18 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
         }
 
         const data = await response.json();
+        if (!data.testo) throw new Error("Nessuna scrittura riconosciuta");
 
-        if (!data.testo) {
-            throw new Error("Nessuna scrittura riconosciuta");
-        }
+        const pulito = pulisciOutputOCR(data.testo);
+        if (inputId === "risposta-utente") aggiornaPreviewRisposta(pulito);
+        else document.getElementById(inputId).value = pulito;
 
-        document.getElementById(inputId).value = pulisciOutputOCR(data.testo);
-
-        if (verificaSubito) {
-            verificaRisposta();
-        }
+        if (verificaSubito) verificaRisposta();
     } catch (err) {
         console.error("Errore OCR:", err);
         if (verificaSubito) {
             mostraFeedback(
-                `<i class="fa-solid fa-triangle-exclamation me-2"></i>Impossibile leggere la scrittura (${err.message}). Prova a scrivere più grande o a digitare la risposta.`,
+                `<i class="fa-solid fa-triangle-exclamation me-2"></i>Impossibile leggere la scrittura (${err.message}). Prova a scrivere più grande o a usare il microfono.`,
                 "alert-warning"
             );
         } else if (testErr) {
@@ -571,6 +558,78 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
     }
 }
 
+/* ==================== DETTATURA VOCALE MATEMATICA (WEB SPEECH API) ==================== */
+function convertiVoceInMatematica(frase) {
+    let s = (frase || "").toLowerCase();
+    s = s
+        .replace(/aperta parentesi tonda|apri parentesi tonda|aperta parentesi|apri parentesi/g, "(")
+        .replace(/chiusa parentesi tonda|chiudi parentesi tonda|chiusa parentesi|chiudi parentesi/g, ")")
+        .replace(/alla seconda|al quadrato/g, "^2")
+        .replace(/alla terza|al cubo/g, "^3")
+        .replace(/\bpiù\b/g, "+")
+        .replace(/\bmeno\b/g, "-")
+        .replace(/\bics\b|\bix\b/g, "x")
+        .replace(/\bzero\b/g, "0")
+        .replace(/\buno\b|\buna\b/g, "1")
+        .replace(/\bdue\b/g, "2")
+        .replace(/\btre\b/g, "3")
+        .replace(/\bquattro\b/g, "4")
+        .replace(/\bcinque\b/g, "5")
+        .replace(/\bsei\b/g, "6")
+        .replace(/\bsette\b/g, "7")
+        .replace(/\botto\b/g, "8")
+        .replace(/\bnove\b/g, "9")
+        .replace(/\s+/g, "");
+    return pulisciOutputOCR(s);
+}
+
+function initMicrofono() {
+    const btnMic = document.getElementById("btn-tool-mic");
+    const status = document.getElementById("mic-status");
+    if (!btnMic) return;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        btnMic.title = "Dettatura vocale non supportata su questo browser";
+        btnMic.disabled = true;
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = "it-IT";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+        micAttivo = true;
+        btnMic.classList.add("listening");
+        status?.classList.remove("d-none");
+    };
+
+    recognition.onend = () => {
+        micAttivo = false;
+        btnMic.classList.remove("listening");
+        status?.classList.add("d-none");
+    };
+
+    recognition.onerror = () => {
+        micAttivo = false;
+        btnMic.classList.remove("listening");
+        status?.classList.add("d-none");
+    };
+
+    recognition.onresult = (event) => {
+        const trascritto = event.results[0][0].transcript;
+        const formula = convertiVoceInMatematica(trascritto);
+        pulisciCanvas(canvas);
+        aggiornaPreviewRisposta(formula);
+    };
+
+    btnMic.addEventListener("click", () => {
+        if (micAttivo) recognition.stop();
+        else recognition.start();
+    });
+}
 
 /* ==================== MODALITÀ TEST ==================== */
 function avviaTest(e) {
@@ -581,11 +640,9 @@ function avviaTest(e) {
     const numDomande = parseInt(document.getElementById("test-num-domande")?.value || "5", 10);
 
     testStudente = `Classe ${classe}${sezione} — ${id}`;
-
-    // Genera domande sempre diverse per ogni studente
     testDomande = [];
     for (let i = 0; i < numDomande; i++) {
-        testDomande.push(generaEsercizioCasuale("tutti"));
+        testDomande.push(generaEsercizioCasuale("tutti", difficoltaCorrente));
     }
 
     testIndice = 0;
@@ -607,12 +664,10 @@ function mostraDomandaTest() {
     document.getElementById("test-polinomio").innerHTML = `$$${d.polinomio}$$`;
     document.getElementById("test-risposta").value = "";
 
-    const testErr = document.getElementById("test-ocr-feedback");
-    if (testErr) testErr.classList.add("d-none");
-
-    // Pulisce la lavagnetta del test ad ogni nuova domanda
+    document.getElementById("test-ocr-feedback")?.classList.add("d-none");
     pulisciCanvas(testCanvas);
-    
+    setTimeout(() => resizeCanvas(testCanvas), 80);
+
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
