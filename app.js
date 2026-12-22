@@ -612,6 +612,15 @@ function convertiVoceInMatematica(frase) {
     return pulisciOutputOCR(s);
 }
 
+let micTimer = null;
+
+function fermaMicrofonoUI() {
+    micAttivo = false;
+    clearTimeout(micTimer);
+    document.getElementById("btn-tool-mic")?.classList.remove("listening");
+    document.getElementById("mic-status")?.classList.add("d-none");
+}
+
 function initMicrofono() {
     const btnMic = document.getElementById("btn-tool-mic");
     const status = document.getElementById("mic-status");
@@ -626,6 +635,7 @@ function initMicrofono() {
 
     recognition = new SpeechRecognition();
     recognition.lang = "it-IT";
+    recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 
@@ -633,30 +643,47 @@ function initMicrofono() {
         micAttivo = true;
         btnMic.classList.add("listening");
         status?.classList.remove("d-none");
+        // Safety timeout: dopo 7 secondi spegne comunque il microfono su mobile
+        clearTimeout(micTimer);
+        micTimer = setTimeout(() => {
+            try { recognition.abort(); } catch (_) {}
+            fermaMicrofonoUI();
+        }, 7000);
     };
 
-    recognition.onend = () => {
-        micAttivo = false;
-        btnMic.classList.remove("listening");
-        status?.classList.add("d-none");
-    };
-
-    recognition.onerror = () => {
-        micAttivo = false;
-        btnMic.classList.remove("listening");
-        status?.classList.add("d-none");
-    };
+    recognition.onend = () => fermaMicrofonoUI();
+    recognition.onerror = () => fermaMicrofonoUI();
 
     recognition.onresult = (event) => {
         const trascritto = event.results[0][0].transcript;
         const formula = convertiVoceInMatematica(trascritto);
         pulisciCanvas(canvas);
         aggiornaPreviewRisposta(formula);
+
+        // Mostra anche l'overlay LaTeX dentro la lavagnetta
+        const overlay = document.getElementById("lavagna-latex-overlay");
+        if (overlay && formula) {
+            overlay.innerHTML = `\\(${formula}\\)`;
+            overlay.classList.remove("d-none");
+            if (window.MathJax?.typesetPromise) {
+                MathJax.typesetPromise([overlay]).catch(err => console.warn(err));
+            }
+        }
+
+        // Forza la chiusura del microfono su mobile
+        try { recognition.abort(); } catch (_) {}
+        fermaMicrofonoUI();
     };
 
     btnMic.addEventListener("click", () => {
-        if (micAttivo) recognition.stop();
-        else recognition.start();
+        if (micAttivo) {
+            try { recognition.abort(); } catch (_) {}
+            fermaMicrofonoUI();
+        } else {
+            try { recognition.start(); } catch (_) {
+                fermaMicrofonoUI();
+            }
+        }
     });
 }
 
