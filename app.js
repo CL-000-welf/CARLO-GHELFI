@@ -424,11 +424,40 @@ function resizeCanvas(el) {
     if (rect.width === 0 || rect.height === 0) return;
 
     const dpr = window.devicePixelRatio || 1;
-    el.width = Math.round(rect.width * dpr);
-    el.height = Math.round(rect.height * dpr);
+    const newWidth = Math.round(rect.width * dpr);
+    const newHeight = Math.round(rect.height * dpr);
+
+    // Se le dimensioni non sono cambiate davvero, non fare nulla (evita cancellazioni inutili su mobile)
+    if (el.width === newWidth && el.height === newHeight) return;
+
+    // 1. Salva una copia del disegno attuale (se c'è già qualcosa)
+    let backup = null;
+    if (el.width > 0 && el.height > 0) {
+        backup = document.createElement("canvas");
+        backup.width = el.width;
+        backup.height = el.height;
+        backup.getContext("2d").drawImage(el, 0, 0);
+    }
+
+    // 2. Ridimensiona il canvas (questo pulisce la tela)
+    el.width = newWidth;
+    el.height = newHeight;
 
     const context = el.getContext("2d");
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 3. Rimette il disegno salvato adattandolo alla nuova dimensione senza schiacciarlo
+    if (backup) {
+        const oldW = backup.width / dpr;
+        const oldH = backup.height / dpr;
+        const scale = Math.min(rect.width / oldW, rect.height / oldH, 1);
+        const drawW = oldW * scale;
+        const drawH = oldH * scale;
+        const offsetX = (rect.width - drawW) / 2;
+        const offsetY = (rect.height - drawH) / 2;
+
+        context.drawImage(backup, 0, 0, backup.width, backup.height, offsetX, offsetY, drawW, drawH);
+    }
 }
 
 async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = false) {
