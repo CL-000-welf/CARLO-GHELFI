@@ -728,108 +728,121 @@ function aggiornaPreviewTestRisposta(valore) {
     }
 }
 
+let mediaRecorder = null;
+let audioChunks = [];
+let streamAttivo = null;
+
 function collegaMicrofono(config) {
     const btnMic = document.getElementById(config.btnId);
     const status = document.getElementById(config.statusId);
     if (!btnMic) return;
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        btnMic.title = "Dettatura vocale non supportata su questo browser";
-        btnMic.disabled = true;
-        if (status) {
-            status.textContent = "Dettatura vocale non disponibile su questo browser (usa Safari su iPhone/iPad).";
-            status.classList.remove("d-none");
-        }
-        return;
-    }
+    const WORKER_TRASCRIVI_URL = "https://scomposizione-ai.viacavallotti3.workers.dev/trascrivi";
 
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const resetUI = () => {
+        micAttivo = false;
+        btnMic.disabled = false;
+        btnMic.classList.remove("listening", "btn-danger", "recording");
+        btnMic.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
+    };
 
-    btnMic.addEventListener("click", () => {
-        if (micAttivo) {
-            if (recognition) {
-                try { recognition.stop(); } catch (_) {}
-            }
-            fermaMicrofonoUI();
-            if (micTargetBtnId === config.btnId) return;
+    btnMic.addEventListener("click", async () => {
+        // 1. Se sta già registrando -> FERMA e invia a Whisper
+        if (micAttivo && mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+            btnMic.disabled = true;
+            btnMic.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span class="d-none d-sm-inline ms-1">Elaboro...</span>`;
+            return;
         }
 
-        micTargetBtnId = config.btnId;
-        const rec = new SpeechRecognition();
-        recognition = rec;
-        rec.lang = "it-IT";
-        rec.continuous = !isIOS;
-        rec.interimResults = !isIOS;
-        rec.maxAlternatives = 1;
+        // 2. Avvia registrazione continua stile WhatsApp
+        try {
+            streamAttivo = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioChunks = [];
 
-        rec.onstart = () => {
+            const mimeType = MediaRecorder.isTypeSupported("audio/webm")
+                ? "audio/webm"
+                : "audio/mp4";
+
+            mediaRecorder = new MediaRecorder(streamAttivo, { mimeType });
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) audioChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = async () => {
+                // Rilascia subito il microfono su iOS
+                if (streamAttivo) {
+                    streamAttivo.getTracks().forEach(t => t.stop());
+                    streamAttivo = null;
+                }
+
+                const audioBlob = new Blob(audioChunks, { type: mimeType });
+                try {
+                    const res = await fetch(WORKER_TRASCRIVI_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": mimeType },
+                        body: audioBlob
+                    });
+                    const data = await res.json();
+                    const fraseCompleta = (data.testo || "").trim();
+                    const formula = convertiVoceInMatematica(fraseCompleta);
+
+                    if (!formula) {
+                        if (status) {
+                            status.textContent = "Non ho sentito una formula valida, riprova.";
+                            status.classList.remove("d-none");
+                        }
+                        return;
+                    }
+
+                    // Pulisce il canvas prima di mostrare il LaTeX
+                    const targetCanvas = config.getCanvas();
+                    if (targetCanvas) {
+                        const context = targetCanvas.getContext("2d");
+                        const dpr = window.devicePixelRatio || 1;
+                        context.save();
+                        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+                        context.clearRect(0, 0, targetCanvas.width / dpr, targetCanvas.height / dpr);
+                        context.restore();
+                    }
+
+                    config.updatePreview(formula);
+
+                    const overlay = document.getElementById(config.overlayId);
+                    if (overlay) {
+                        overlay.innerHTML = `\\(${formula}\\)`;
+                        overlay.classList.remove("d-none");
+                        if (window.MathJax?.typesetPromise) {
+                            MathJax.typesetPromise([overlay]).catch(() => {
+                                overlay.textContent = formula;
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.error("Errore trascrizione:", err);
+                    if (status) {
+                        status.textContent = "Errore di connessione durante la trascrizione.";
+                        status.classList.remove("d-none");
+                    }
+                } finally {
+                    resetUI();
+                }
+            };
+
+            mediaRecorder.start();
             micAttivo = true;
             btnMic.classList.add("listening");
             btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
-            status?.classList.remove("d-none");
-            clearTimeout(micTimer);
-            micTimer = setTimeout(() => {
-                try { rec.stop(); } catch (_) {}
-                fermaMicrofonoUI();
-            }, isIOS ? 8000 : 15000);
-        };
+            if (status) status.classList.add("d-none");
 
-        rec.onend = () => {
-            if (recognition === rec) {
-                recognition = null;
-                fermaMicrofonoUI();
-            }
-        };
-
-        rec.onerror = (e) => {
-            if (e.error !== "aborted" && e.error !== "no-speech") {
-                console.warn("Errore microfono:", e.error);
-            }
-            if (recognition === rec) {
-                recognition = null;
-                fermaMicrofonoUI();
-            }
-        };
-
-        rec.onresult = (event) => {
-            let fraseCompleta = "";
-            for (let i = 0; i < event.results.length; i++) {
-                fraseCompleta += event.results[i][0].transcript + " ";
-            }
-            const formula = convertiVoceInMatematica(fraseCompleta);
-            if (!formula) return;
-
-            const targetCanvas = config.getCanvas();
-            if (targetCanvas) {
-                const context = targetCanvas.getContext("2d");
-                const dpr = window.devicePixelRatio || 1;
-                context.save();
-                context.setTransform(dpr, 0, 0, dpr, 0, 0);
-                context.clearRect(0, 0, targetCanvas.width / dpr, targetCanvas.height / dpr);
-                context.restore();
-            }
-
-            config.updatePreview(formula);
-
-            const overlay = document.getElementById(config.overlayId);
-            if (overlay) {
-                overlay.innerHTML = `\\(${formula}\\)`;
-                overlay.classList.remove("d-none");
-                if (window.MathJax?.typesetPromise) {
-                    MathJax.typesetPromise([overlay]).catch(() => {
-                        overlay.textContent = formula;
-                    });
-                }
-            }
-        };
-
-        try {
-            rec.start();
         } catch (err) {
             console.warn("Errore avvio microfono:", err);
-            recognition = null;
-            fermaMicrofonoUI();
+            if (status) {
+                status.textContent = "Permesso microfono negato o non disponibile.";
+                status.classList.remove("d-none");
+            }
+            resetUI();
         }
     });
 }
