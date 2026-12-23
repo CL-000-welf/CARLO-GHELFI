@@ -117,7 +117,7 @@
                                     <i class="fa-solid fa-pen-nib me-1"></i>Lavagnetta touch / penna / voce
                                 </span>
                                 <p class="small text-muted mt-2 mb-0">
-                                    Usa la lavagna per i tuoi passaggi oppure scrivi direttamente il risultato finale: in entrambi i casi premendo <strong>Verifica</strong> otterrai subito il responso.
+                                    Usa la lavagna per i tuoi passaggi oppure scrivi o detta il risultato finale: in entrambi i casi premendo <strong>Verifica</strong> otterrai subito il responso.
                                 </p>
                             </div>
 
@@ -271,27 +271,49 @@
                             <div class="my-3 math-box" id="test-polinomio"></div>
 
                             <p class="small text-muted mb-2">
-                                Puoi scrivere anche tutti i passaggi: verrà controllato il risultato dopo l'ultimo <code>=</code>.
+                                Usa la lavagna per i tuoi passaggi oppure scrivi o detta il risultato finale.
                             </p>
 
                             <div class="card card-body bg-white border p-2 mt-2">
                                 <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
                                     <div class="d-flex align-items-center gap-1">
-                                        <button type="button" id="btn-test-tool-penna" class="btn btn-sm btn-outline-secondary active rounded-pill px-2 px-sm-3" onclick="impostaModalitaLavagna(false)">
+                                        <button type="button" id="btn-test-tool-penna" class="btn btn-sm btn-outline-secondary active rounded-pill px-2 px-sm-3" onclick="impostaModalitaLavagna(false)" title="Penna">
                                             <i class="fa-solid fa-pen"></i><span class="d-none d-sm-inline ms-1">Penna</span>
                                         </button>
-                                        <button type="button" id="btn-test-tool-gomma" class="btn btn-sm btn-outline-secondary rounded-pill px-2 px-sm-3" onclick="impostaModalitaLavagna(true)">
+                                        <button type="button" id="btn-test-tool-gomma" class="btn btn-sm btn-outline-secondary rounded-pill px-2 px-sm-3" onclick="impostaModalitaLavagna(true)" title="Gomma">
                                             <i class="fa-solid fa-eraser"></i><span class="d-none d-sm-inline ms-1">Gomma</span>
                                         </button>
+                                        <button type="button" id="btn-test-tool-mic" class="btn btn-sm btn-outline-primary rounded-pill px-2 px-sm-3" title="Detta la risposta a voce">
+                                            <i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>
+                                        </button>
                                     </div>
-                                    <button type="button" id="btn-pulisci-test-lavagna" class="btn btn-sm btn-outline-danger rounded-pill px-2 px-sm-3">
+                                    <button type="button" id="btn-pulisci-test-lavagna" class="btn btn-sm btn-outline-danger rounded-pill px-2 px-sm-3 text-nowrap flex-shrink-0" title="Pulisci tutto">
                                         <i class="fa-solid fa-trash-can"></i><span class="d-none d-sm-inline ms-1">Pulisci</span>
                                     </button>
                                 </div>
-
-                                <canvas id="test-lavagna-canvas" class="lavagna-canvas"></canvas>
-
+                            
+                                <!-- Messaggio stato microfono -->
+                                <div id="test-mic-status" class="small text-primary fw-semibold mb-2 d-none">
+                                    <i class="fa-solid fa-circle-dot fa-fade me-1"></i>Ti sto ascoltando... <strong>premi Stop quando hai finito</strong>
+                                </div>
+                            
+                                <!-- Suggerimento rotazione solo su smartphone/tablet -->
+                                <div class="small text-muted text-center mb-2 d-md-none">
+                                    <i class="fa-solid fa-rotate me-1"></i>Ruota il telefono in orizzontale per avere più spazio
+                                </div>
+                            
+                                <!-- Area disegno + Overlay LaTeX -->
+                                <div class="position-relative">
+                                    <canvas id="test-lavagna-canvas" class="lavagna-canvas"></canvas>
+                                    <div id="test-lavagna-latex-overlay" class="lavagna-latex-overlay d-none"></div>
+                                </div>
+                            
+                                <!-- Risposta letta (voce / OCR) in sola anteprima pulita -->
                                 <input type="hidden" id="test-risposta">
+                                <div id="test-risposta-preview-box" class="mt-2 small text-muted d-none">
+                                    Risposta rilevata: <span id="test-risposta-preview-text" class="fs-6 text-navy fw-bold"></span>
+                                </div>
+                            
                                 <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
                                     <button type="button" id="btn-test-ocr" class="btn btn-outline-navy rounded-pill px-4">
                                         <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Leggi scrittura
