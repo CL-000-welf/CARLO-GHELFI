@@ -136,7 +136,8 @@ mjx-container {
 }
 
 /* Animazione discreta quando il microfono è in ascolto */
-#btn-tool-mic.listening {
+#btn-tool-mic.listening,
+#btn-test-tool-mic.listening {
     background-color: #dc3545;
     border-color: #dc3545;
     color: #fff;
