@@ -200,22 +200,23 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         };
     }
 
-    if (m === "somma_diff_cubi") {
+   if (m === "somma_diff_cubi") {
         const b = randInt(1, difficolta === "base" ? 3 : 5);
         const b3 = b * b * b;
+        const bx = b === 1 ? "x" : `${b}x`;
         const isSomma = difficolta === "base" ? true : randChoice([true, false]);
         if (isSomma) {
             return {
                 metodo: "somma_diff_cubi",
                 polinomio: `x^3 + ${b3}`,
-                soluzione: `(x+${b})(x^2-${b}x+${b * b})`,
+                soluzione: `(x+${b})(x^2-${bx}+${b * b})`,
                 indizio: `Somma di cubi: (a+b)(a^2-ab+b^2).`
             };
         } else {
             return {
                 metodo: "somma_diff_cubi",
                 polinomio: `x^3 - ${b3}`,
-                soluzione: `(x-${b})(x^2+${b}x+${b * b})`,
+                soluzione: `(x-${b})(x^2+${bx}+${b * b})`,
                 indizio: `Differenza di cubi: (a-b)(a^2+ab+b^2).`
             };
         }
