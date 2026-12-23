@@ -392,7 +392,7 @@ function pulisciCanvas(el) {
     const overlayId = el.id === "test-lavagna-canvas"
         ? "test-lavagna-latex-overlay"
         : "lavagna-latex-overlay";
-    const overlay = document.getElementById("lavagna-latex-overlay");
+    const overlay = document.getElementById("overlayId");
     if (overlay) {
         overlay.classList.add("d-none");
         overlay.innerHTML = "";
