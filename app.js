@@ -653,13 +653,20 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
 function convertiVoceInMatematica(frase) {
     let s = (frase || "").toLowerCase().trim();
 
-    // 0. Rimuove esitazioni/riempitivi vocali ("eeh", "eh", "ehm", "mmm")
+    // 0. Rimuove punteggiatura di Whisper e riempitivi vocali ("eeh", "eh", "ehm", "mmm")
+    s = s.replace(/[.,;:!?]/g, " ");
     s = s.replace(/\b(e+h+m*|m+h*|a+h+)\b/g, " ");
 
-    // 1. Gestisce frasi del tipo "... per x più 6 tra parentesi"
-    s = s.replace(/\b(per|x|\*)\s*([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($2)");
+    // 1. Converte "più"/"piu" e "meno" anche se attaccati (es. "2xpiù6")
+    s = s.replace(/più|piu/g, " + ");
+    s = s.replace(/\bmeno\b|\bmen\b/g, " - ");
+    s = s.replace(/\s+/g, " ").trim();
 
-    // 2. Parentesi esplicite (dalla più lunga alla più corta, inclusa "chiuse"/"chiuso")
+    // 2. Gestisce "... tra parentesi" (sia dopo "per" che da solo, es. "x meno due tra parentesi" -> "(x - 2)")
+    s = s.replace(/\b(per|x|\*)\s*([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($2)");
+    s = s.replace(/([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($1)");
+
+    // 3. Parentesi esplicite (dalla più lunga alla più corta, inclusa "chiuse"/"chiuso")
     s = s
         .replace(/aperta\s+la\s+parentesi\s+tonda|aperta\s+parentesi\s+tonda|aperta\s+la\s+tonda|apri\s+la\s+tonda|aperta\s+parentesi|apri\s+parentesi|aperta\s+tonda|apri\s+tonda/g, "(")
         .replace(/chius[aeo]\s+la\s+parentesi\s+tonda|chius[aeo]\s+parentesi\s+tonda|chius[aeo]\s+la\s+tonda|chiudi\s+la\s+tonda|chius[aeo]\s+parentesi|chiudi\s+parentesi|chius[aeo]\s+tonda|chiudi\s+tonda/g, ")")
@@ -669,8 +676,6 @@ function convertiVoceInMatematica(frase) {
         .replace(/alla\s+seconda|al\s+quadrato/g, "^2")
         .replace(/alla\s+terza|al\s+cubo/g, "^3")
         // Operatori
-        .replace(/\bpiù\b|\bpiu\b/g, "+")
-        .replace(/\bmeno\b|\bmen\b/g, "-")
         .replace(/per|\*|×|·/g, "")
         // Variabile x
         .replace(/\bics\b|\bix\b/g, "x")
