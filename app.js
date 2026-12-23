@@ -841,8 +841,10 @@ function collegaMicrofono(config) {
             micAttivo = true;
             btnMic.classList.add("listening");
             btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
-            if (status) status.classList.add("d-none");
-
+            if (status) {
+                status.textContent = "Sto ascoltando... parla pure e premi Stop quando hai finito.";
+                status.classList.remove("d-none");
+            }
         } catch (err) {
             console.warn("Errore avvio microfono:", err);
             if (status) {
