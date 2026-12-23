@@ -297,9 +297,29 @@ function estraiFattori(str) {
     return s;
 }
 
+function togliParentesiEsterne(s) {
+    let str = (s || "").trim();
+    while (str.startsWith("(") && str.endsWith(")")) {
+        let livello = 0;
+        let chiudeAllaFine = true;
+        for (let i = 0; i < str.length - 1; i++) {
+            if (str[i] === "(") livello++;
+            else if (str[i] === ")") livello--;
+            if (livello === 0) {
+                chiudeAllaFine = false;
+                break;
+            }
+        }
+        if (chiudeAllaFine) str = str.slice(1, -1).trim();
+        else break;
+    }
+    return str;
+}
+
 function risposteUguali(utente, attesa) {
-    return normalizza(utente) === normalizza(attesa)
-        || estraiFattori(utente) === estraiFattori(attesa);
+    const u = togliParentesiEsterne(normalizza(utente));
+    const a = togliParentesiEsterne(normalizza(attesa));
+    return u === a || estraiFattori(u) === estraiFattori(a);
 }
 
 function aggiornaPreviewRisposta(valore) {
@@ -627,20 +647,8 @@ function fermaMicrofonoUI() {
     const btnMic = document.getElementById("btn-tool-mic");
     if (btnMic) {
         btnMic.classList.remove("listening");
-        btnMic.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
     }
     document.getElementById("mic-status")?.classList.add("d-none");
-}
-
-function chiudiRecognition() {
-    if (recognition) {
-        try { recognition.onresult = null; } catch (_) {}
-        try { recognition.onend = null; } catch (_) {}
-        try { recognition.onerror = null; } catch (_) {}
-        try { recognition.stop(); } catch (_) {}
-        recognition = null;
-    }
-    fermaMicrofonoUI();
 }
 
 function initMicrofono() {
@@ -658,48 +666,61 @@ function initMicrofono() {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
     btnMic.addEventListener("click", () => {
+        // Se è già attivo, ferma pulito ed esce
         if (micAttivo) {
-            chiudiRecognition();
+            if (recognition) {
+                try { recognition.stop(); } catch (_) {}
+            }
+            fermaMicrofonoUI();
             return;
         }
 
-        recognition = new SpeechRecognition();
-        recognition.lang = "it-IT";
-        recognition.continuous = !isIOS;
-        recognition.interimResults = !isIOS;
-        recognition.maxAlternatives = 1;
+        // Crea SEMPRE un'istanza nuova senza chiamare stop() su quella vecchia
+        // (su iOS chiamare stop() subito prima di start() blocca il microfono)
+        const rec = new SpeechRecognition();
+        recognition = rec;
+        rec.lang = "it-IT";
+        rec.continuous = !isIOS;
+        rec.interimResults = !isIOS;
+        rec.maxAlternatives = 1;
 
-        recognition.onstart = () => {
+        rec.onstart = () => {
             micAttivo = true;
             btnMic.classList.add("listening");
-            btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
             status?.classList.remove("d-none");
-
             clearTimeout(micTimer);
             micTimer = setTimeout(() => {
-                chiudiRecognition();
+                try { rec.stop(); } catch (_) {}
+                fermaMicrofonoUI();
             }, isIOS ? 8000 : 15000);
         };
 
-        recognition.onend = () => {
-            fermaMicrofonoUI();
-            recognition = null;
+        rec.onend = () => {
+            if (recognition === rec) {
+                recognition = null;
+                fermaMicrofonoUI();
+            }
         };
 
-        recognition.onerror = (e) => {
-         if (e.error !== "aborted" && e.error !== "no-speech") {
-             console.warn("Errore microfono:", e.error);
-         }
-         chiudiRecognition();
+        rec.onerror = (e) => {
+            if (e.error !== "aborted" && e.error !== "no-speech") {
+                console.warn("Errore microfono:", e.error);
+            }
+            if (recognition === rec) {
+                recognition = null;
+                fermaMicrofonoUI();
+            }
         };
 
-        recognition.onresult = (event) => {
+        rec.onresult = (event) => {
             let fraseCompleta = "";
             for (let i = 0; i < event.results.length; i++) {
                 fraseCompleta += event.results[i][0].transcript + " ";
             }
             const formula = convertiVoceInMatematica(fraseCompleta);
+            if (!formula) return;
 
+            // Pulisce solo il tratto a mano, senza toccare l'overlay ancora da scrivere
             if (canvas) {
                 const context = canvas.getContext("2d");
                 const dpr = window.devicePixelRatio || 1;
@@ -709,29 +730,28 @@ function initMicrofono() {
                 context.restore();
             }
 
+            // Aggiorna input nascosto e anteprima sotto la lavagnetta
             aggiornaPreviewRisposta(formula);
 
-            try {
-                const overlay = document.getElementById("lavagna-latex-overlay");
-                if (overlay && formula) {
-                    overlay.innerHTML = `\\(${formula}\\)`;
-                    overlay.classList.remove("d-none");
-                    if (window.MathJax?.typesetPromise) {
-                        MathJax.typesetPromise([overlay]).catch(() => {
-                            overlay.textContent = formula;
-                        });
-                    }
+            // Aggiorna overlay LaTeX in modo sicuro (senza typesetClear che su iOS può bloccare)
+            const overlay = document.getElementById("lavagna-latex-overlay");
+            if (overlay) {
+                overlay.innerHTML = `\\(${formula}\\)`;
+                overlay.classList.remove("d-none");
+                if (window.MathJax?.typesetPromise) {
+                    MathJax.typesetPromise([overlay]).catch(() => {
+                        overlay.textContent = formula;
+                    });
                 }
-            } catch (err) {
-                console.warn("Errore overlay LaTeX:", err);
             }
         };
 
         try {
-            recognition.start();
+            rec.start();
         } catch (err) {
-            alert("Avvio microfono fallito: " + err.message);
-            chiudiRecognition();
+            console.warn("Errore avvio microfono:", err);
+            recognition = null;
+            fermaMicrofonoUI();
         }
     });
 }
