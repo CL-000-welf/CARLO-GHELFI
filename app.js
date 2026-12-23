@@ -905,6 +905,8 @@ function mostraDomandaTest() {
     setTimeout(() => resizeCanvas(testCanvas), 80);
 
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
+    // Riporta sempre la pagina in cima quando si carica una domanda
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function avantiTest() {
