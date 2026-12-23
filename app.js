@@ -655,19 +655,18 @@ function initMicrofono() {
         return;
     }
 
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
     btnMic.addEventListener("click", () => {
-        // Se è già attivo, premi Stop per chiudere pulito
         if (micAttivo) {
             chiudiRecognition();
             return;
         }
 
-        // Nuova istanza fresca ad ogni click
-        chiudiRecognition();
         recognition = new SpeechRecognition();
         recognition.lang = "it-IT";
-        recognition.continuous = true;      // Non si spegne alle pause per respirare!
-        recognition.interimResults = true;  // Mostra il risultato man mano che parli
+        recognition.continuous = !isIOS;
+        recognition.interimResults = !isIOS;
         recognition.maxAlternatives = 1;
 
         recognition.onstart = () => {
@@ -676,30 +675,29 @@ function initMicrofono() {
             btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
             status?.classList.remove("d-none");
 
-            // Timer di sicurezza generoso: 15 secondi
             clearTimeout(micTimer);
             micTimer = setTimeout(() => {
                 chiudiRecognition();
-            }, 15000);
+            }, isIOS ? 8000 : 15000);
         };
 
         recognition.onend = () => {
-            chiudiRecognition();
+            fermaMicrofonoUI();
+            recognition = null;
         };
 
-        recognition.onerror = () => {
+        recognition.onerror = (e) => {
+            alert("Errore microfono: " + (e.error || "sconosciuto"));
             chiudiRecognition();
         };
 
         recognition.onresult = (event) => {
-            // Unisce tutti i pezzi dettati finora
             let fraseCompleta = "";
             for (let i = 0; i < event.results.length; i++) {
                 fraseCompleta += event.results[i][0].transcript + " ";
             }
             const formula = convertiVoceInMatematica(fraseCompleta);
 
-            // Pulisce il disegno sul canvas
             if (canvas) {
                 const context = canvas.getContext("2d");
                 const dpr = window.devicePixelRatio || 1;
@@ -709,10 +707,8 @@ function initMicrofono() {
                 context.restore();
             }
 
-            // Aggiorna risposta e anteprima
             aggiornaPreviewRisposta(formula);
 
-            // Aggiorna overlay LaTeX in modo sicuro
             try {
                 const overlay = document.getElementById("lavagna-latex-overlay");
                 if (overlay && formula) {
@@ -727,12 +723,16 @@ function initMicrofono() {
             } catch (err) {
                 console.warn("Errore overlay LaTeX:", err);
             }
+
+            if (isIOS) {
+                setTimeout(() => chiudiRecognition(), 100);
+            }
         };
 
         try {
             recognition.start();
         } catch (err) {
-            console.warn("Errore avvio microfono:", err);
+            alert("Avvio microfono fallito: " + err.message);
             chiudiRecognition();
         }
     });
