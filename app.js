@@ -388,6 +388,9 @@ function pulisciCanvas(el) {
     context.restore();
 
     // Nasconde e svuota l'overlay LaTeX quando si pulisce o si cambia esercizio
+    const overlayId = el.id === "test-lavagna-canvas"
+        ? "test-lavagna-latex-overlay"
+        : "lavagna-latex-overlay";
     const overlay = document.getElementById("lavagna-latex-overlay");
     if (overlay) {
         overlay.classList.add("d-none");
@@ -480,6 +483,9 @@ function initTestLavagna() {
 
     document.getElementById("btn-pulisci-test-lavagna")?.addEventListener("click", () => {
         pulisciCanvas(testCanvas);
+        document.getElementById("test-risposta").value = "";
+        document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
+        document.getElementById("test-risposta-preview-text").innerHTML = "";
     });
 
     const btnTestOcr = document.getElementById("btn-test-ocr");
@@ -581,6 +587,7 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
 
         const pulito = pulisciOutputOCR(data.testo);
         if (inputId === "risposta-utente") aggiornaPreviewRisposta(pulito);
+        else if (inputId === "test-risposta") aggiornaPreviewTestRisposta(pulito);
         else document.getElementById(inputId).value = pulito;
 
         if (verificaSubito) verificaRisposta();
@@ -639,22 +646,47 @@ function convertiVoceInMatematica(frase) {
     return pulisciOutputOCR(s);
 }
 
+ // MICROFONO PER ESERCIZI E TEST
 let micTimer = null;
+let micTargetBtnId = "btn-tool-mic";
 
 function fermaMicrofonoUI() {
     micAttivo = false;
     clearTimeout(micTimer);
-    const btnMic = document.getElementById("btn-tool-mic");
-    if (btnMic) {
-        btnMic.classList.remove("listening");
-        btnMic.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
-    }
+    ["btn-tool-mic", "btn-test-tool-mic"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+            b.classList.remove("listening");
+            b.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
+        }
+    });
     document.getElementById("mic-status")?.classList.add("d-none");
+    document.getElementById("test-mic-status")?.classList.add("d-none");
 }
 
-function initMicrofono() {
-    const btnMic = document.getElementById("btn-tool-mic");
-    const status = document.getElementById("mic-status");
+function aggiornaPreviewTestRisposta(valore) {
+    const input = document.getElementById("test-risposta");
+    const box = document.getElementById("test-risposta-preview-box");
+    const text = document.getElementById("test-risposta-preview-text");
+    if (input) input.value = valore;
+
+    if (box && text) {
+        if (valore) {
+            text.innerHTML = `\\(${valore}\\)`;
+            box.classList.remove("d-none");
+            if (window.MathJax?.typesetPromise) {
+                MathJax.typesetPromise([box]).catch(err => console.warn(err));
+            }
+        } else {
+            text.innerHTML = "";
+            box.classList.add("d-none");
+        }
+    }
+}
+
+function collegaMicrofono(config) {
+    const btnMic = document.getElementById(config.btnId);
+    const status = document.getElementById(config.statusId);
     if (!btnMic) return;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -667,17 +699,15 @@ function initMicrofono() {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
     btnMic.addEventListener("click", () => {
-        // Se è già attivo, ferma pulito ed esce
         if (micAttivo) {
             if (recognition) {
                 try { recognition.stop(); } catch (_) {}
             }
             fermaMicrofonoUI();
-            return;
+            if (micTargetBtnId === config.btnId) return;
         }
 
-        // Crea SEMPRE un'istanza nuova senza chiamare stop() su quella vecchia
-        // (su iOS chiamare stop() subito prima di start() blocca il microfono)
+        micTargetBtnId = config.btnId;
         const rec = new SpeechRecognition();
         recognition = rec;
         rec.lang = "it-IT";
@@ -722,21 +752,19 @@ function initMicrofono() {
             const formula = convertiVoceInMatematica(fraseCompleta);
             if (!formula) return;
 
-            // Pulisce solo il tratto a mano, senza toccare l'overlay ancora da scrivere
-            if (canvas) {
-                const context = canvas.getContext("2d");
+            const targetCanvas = config.getCanvas();
+            if (targetCanvas) {
+                const context = targetCanvas.getContext("2d");
                 const dpr = window.devicePixelRatio || 1;
                 context.save();
                 context.setTransform(dpr, 0, 0, dpr, 0, 0);
-                context.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+                context.clearRect(0, 0, targetCanvas.width / dpr, targetCanvas.height / dpr);
                 context.restore();
             }
 
-            // Aggiorna input nascosto e anteprima sotto la lavagnetta
-            aggiornaPreviewRisposta(formula);
+            config.updatePreview(formula);
 
-            // Aggiorna overlay LaTeX in modo sicuro (senza typesetClear che su iOS può bloccare)
-            const overlay = document.getElementById("lavagna-latex-overlay");
+            const overlay = document.getElementById(config.overlayId);
             if (overlay) {
                 overlay.innerHTML = `\\(${formula}\\)`;
                 overlay.classList.remove("d-none");
@@ -755,6 +783,24 @@ function initMicrofono() {
             recognition = null;
             fermaMicrofonoUI();
         }
+    });
+}
+
+function initMicrofono() {
+    collegaMicrofono({
+        btnId: "btn-tool-mic",
+        statusId: "mic-status",
+        overlayId: "lavagna-latex-overlay",
+        getCanvas: () => canvas,
+        updatePreview: aggiornaPreviewRisposta
+    });
+
+    collegaMicrofono({
+        btnId: "btn-test-tool-mic",
+        statusId: "test-mic-status",
+        overlayId: "test-lavagna-latex-overlay",
+        getCanvas: () => testCanvas,
+        updatePreview: aggiornaPreviewTestRisposta
     });
 }
 
@@ -792,6 +838,8 @@ function mostraDomandaTest() {
     document.getElementById("test-risposta").value = "";
 
     document.getElementById("test-ocr-feedback")?.classList.add("d-none");
+    document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
+    document.getElementById("test-risposta-preview-text").innerHTML = "";
     pulisciCanvas(testCanvas);
     setTimeout(() => resizeCanvas(testCanvas), 80);
 
