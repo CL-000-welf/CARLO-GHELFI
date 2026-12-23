@@ -844,9 +844,15 @@ function mostraDomandaTest() {
 }
 
 async function avantiTest() {
-    // Spegne subito il microfono se era ancora attivo
-    if (micAttivo && recognition) {
-        try { recognition.stop(); } catch (_) {}
+    // Disattiva subito le callback così un ultimo evento vocale non riscrive sulla domanda nuova
+    if (recognition) {
+        try {
+            recognition.onresult = null;
+            recognition.onend = null;
+            recognition.onerror = null;
+            recognition.stop();
+        } catch (_) {}
+        recognition = null;
     }
     fermaMicrofonoUI();
 
@@ -870,7 +876,7 @@ async function avantiTest() {
         ok
     });
 
-    // Pulisce subito lavagna e overlay prima di passare avanti
+    // Pulisce subito lavagna, overlay e anteprima prima di passare avanti
     pulisciCanvas(testCanvas);
     inputEl.value = "";
     document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
