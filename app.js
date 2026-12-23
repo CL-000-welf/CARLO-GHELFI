@@ -662,10 +662,12 @@ function convertiVoceInMatematica(frase) {
     s = s.replace(/\bmeno\b|\bmen\b/g, " - ");
     s = s.replace(/\s+/g, " ").trim();
 
-    // 2. Gestisce "... tra parentesi" (sia dopo "per" che da solo, es. "x meno due tra parentesi" -> "(x - 2)")
-    s = s.replace(/\b(per|x|\*)\s*([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($2)");
+    // 2. Gestisce "tutto al quadrato / tutto alla seconda / tutto al cubo" e "... tra parentesi"
+    s = s.replace(/^(.+?)\s+tutto\s+(al\s+quadrato|alla\s+seconda)\b/g, "($1)^2");
+    s = s.replace(/^(.+?)\s+tutto\s+(al\s+cubo|alla\s+terza)\b/g, "($1)^3");
+    s = s.replace(/\b(per|\*)\s*([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($2)");
     s = s.replace(/([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($1)");
-
+    
     // 3. Parentesi esplicite (dalla più lunga alla più corta, inclusa "chiuse"/"chiuso")
     s = s
         .replace(/aperta\s+la\s+parentesi\s+tonda|aperta\s+parentesi\s+tonda|aperta\s+la\s+tonda|apri\s+la\s+tonda|aperta\s+parentesi|apri\s+parentesi|aperta\s+tonda|apri\s+tonda/g, "(")
