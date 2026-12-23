@@ -647,6 +647,7 @@ function fermaMicrofonoUI() {
     const btnMic = document.getElementById("btn-tool-mic");
     if (btnMic) {
         btnMic.classList.remove("listening");
+        btnMic.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
     }
     document.getElementById("mic-status")?.classList.add("d-none");
 }
@@ -687,6 +688,7 @@ function initMicrofono() {
         rec.onstart = () => {
             micAttivo = true;
             btnMic.classList.add("listening");
+            btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
             status?.classList.remove("d-none");
             clearTimeout(micTimer);
             micTimer = setTimeout(() => {
