@@ -687,8 +687,10 @@ function initMicrofono() {
         };
 
         recognition.onerror = (e) => {
-            alert("Errore microfono: " + (e.error || "sconosciuto"));
-            chiudiRecognition();
+         if (e.error !== "aborted" && e.error !== "no-speech") {
+             console.warn("Errore microfono:", e.error);
+         }
+         chiudiRecognition();
         };
 
         recognition.onresult = (event) => {
@@ -722,10 +724,6 @@ function initMicrofono() {
                 }
             } catch (err) {
                 console.warn("Errore overlay LaTeX:", err);
-            }
-
-            if (isIOS) {
-                setTimeout(() => chiudiRecognition(), 100);
             }
         };
 
