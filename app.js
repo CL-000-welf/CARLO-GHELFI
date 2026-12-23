@@ -409,33 +409,19 @@ function impostaModalitaLavagna(gomma) {
     });
 }
 
+// Disegna ogni singolo pezzetto una sola volta con curve morbide, gestisce anche i punti e i tratti corti, e mantiene il filtro anti-tremore
 function setupDisegno(el) {
     const context = el.getContext("2d");
     let disegnando = false;
     let punti = [];
+    let ultimoMid = null;
 
     const getCoords = (e) => {
         const rect = el.getBoundingClientRect();
         return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
 
-    const start = (e) => {
-        disegnando = true;
-        punti = [getCoords(e)];
-        context.beginPath();
-        context.moveTo(punti[0].x, punti[0].y);
-    };
-
-    const move = (e) => {
-        if (!disegnando) return;
-        const p = getCoords(e);
-
-        // Ignora micro-movimenti tremolanti sotto i 2px (filtro anti-tremore)
-        const ultimo = punti[punti.length - 1];
-        if (Math.hypot(p.x - ultimo.x, p.y - ultimo.y) < 2) return;
-
-        punti.push(p);
-
+    const applicaStile = () => {
         context.lineCap = "round";
         context.lineJoin = "round";
         if (modalitaGomma) {
@@ -446,22 +432,62 @@ function setupDisegno(el) {
             context.strokeStyle = "#163a52";
             context.lineWidth = 2.8;
         }
+    };
 
-        // Curve quadratiche morbide tra i punti medi (effetto Illustrator)
-        if (punti.length >= 3) {
-            const p1 = punti[punti.length - 2];
-            const p2 = punti[punti.length - 1];
-            const midX = (p1.x + p2.x) / 2;
-            const midY = (p1.y + p2.y) / 2;
-            context.quadraticCurveTo(p1.x, p1.y, midX, midY);
-            context.stroke();
-        }
+    const start = (e) => {
+        disegnando = true;
+        const p = getCoords(e);
+        punti = [p];
+        ultimoMid = p;
+        applicaStile();
+
+        // Disegna subito un puntino (utile per segni brevi o punti)
+        context.beginPath();
+        context.arc(p.x, p.y, (modalitaGomma ? 11 : 1.4), 0, Math.PI * 2);
+        context.fillStyle = modalitaGomma ? "#000" : "#163a52";
+        context.fill();
+    };
+
+    const move = (e) => {
+        if (!disegnando) return;
+        const p = getCoords(e);
+        const ultimo = punti[punti.length - 1];
+
+        // Filtro anti-tremore leggero (ignora micro-scatti sotto i 2px)
+        if (Math.hypot(p.x - ultimo.x, p.y - ultimo.y) < 2) return;
+
+        punti.push(p);
+        applicaStile();
+
+        const mid = {
+            x: (ultimo.x + p.x) / 2,
+            y: (ultimo.y + p.y) / 2
+        };
+
+        // Disegna SOLO il nuovo segmento curvo (senza ridisegnare tutto il tratto)
+        context.beginPath();
+        context.moveTo(ultimoMid.x, ultimoMid.y);
+        context.quadraticCurveTo(ultimo.x, ultimo.y, mid.x, mid.y);
+        context.stroke();
+
+        ultimoMid = mid;
     };
 
     const stop = () => {
         if (!disegnando) return;
         disegnando = false;
+
+        // Chiude l'ultimo pezzetto fino al punto finale reale
+        if (punti.length >= 2 && ultimoMid) {
+            const fine = punti[punti.length - 1];
+            applicaStile();
+            context.beginPath();
+            context.moveTo(ultimoMid.x, ultimoMid.y);
+            context.lineTo(fine.x, fine.y);
+            context.stroke();
+        }
         punti = [];
+        ultimoMid = null;
     };
 
     el.addEventListener("pointerdown", start);
@@ -472,7 +498,6 @@ function setupDisegno(el) {
 
     return context;
 }
-
 function initLavagna() {
     canvas = document.getElementById("lavagna-canvas");
     if (!canvas) return;
