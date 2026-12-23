@@ -318,7 +318,9 @@ function togliParentesiEsterne(s) {
 }
 
 function risposteUguali(utente, attesa) {
-    const u = togliParentesiEsterne(normalizza(utente));
+    // Corregge l'errore tipico dell'OCR che inserisce "/" tra due parentesi: )( -> )/(
+    const pulisciUtente = String(utente || "").replace(/\)\s*\/\s*\(/g, ")(");
+    const u = togliParentesiEsterne(normalizza(pulisciUtente));
     const a = togliParentesiEsterne(normalizza(attesa));
     return u === a || estraiFattori(u) === estraiFattori(a);
 }
