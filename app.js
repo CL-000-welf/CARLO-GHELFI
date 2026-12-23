@@ -487,13 +487,6 @@ function initTestLavagna() {
         document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
         document.getElementById("test-risposta-preview-text").innerHTML = "";
     });
-
-    const btnTestOcr = document.getElementById("btn-test-ocr");
-    if (btnTestOcr) {
-        btnTestOcr.addEventListener("click", () => {
-            leggiTestoDaLavagna(testCanvas, btnTestOcr, "test-risposta", false);
-        });
-    }
 }
 
 function isCanvasVuoto(el) {
@@ -846,15 +839,24 @@ function mostraDomandaTest() {
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
 
-function avantiTest() {
-    const inputGrezzo = document.getElementById("test-risposta").value;
+async function avantiTest() {
+    const btnAvanti = document.getElementById("btn-test-avanti");
+    const inputEl = document.getElementById("test-risposta");
+
+    // Se lo studente ha scritto a mano sulla lavagna (e non ha già dettato a voce),
+    // legge prima la scrittura in automatico via OCR
+    if (!isCanvasVuoto(testCanvas) && !inputEl.value.trim()) {
+        await leggiTestoDaLavagna(testCanvas, btnAvanti, "test-risposta", false);
+    }
+
+    const inputGrezzo = inputEl.value.trim();
     const attesaGrezza = testDomande[testIndice].soluzione;
     const ok = risposteUguali(inputGrezzo, attesaGrezza);
     if (ok) testCorretti++;
 
     testDettagli.push({
         polinomio: testDomande[testIndice].polinomio,
-        utente: inputGrezzo || "(vuoto)",
+        utente: inputGrezzo,
         attesa: attesaGrezza,
         ok
     });
@@ -893,17 +895,22 @@ function mostraEsitoTest() {
 
     const boxDettaglio = document.getElementById("test-dettaglio-risposte");
     if (boxDettaglio) {
-        boxDettaglio.innerHTML = testDettagli.map((item, i) => `
+        boxDettaglio.innerHTML = testDettagli.map((item, i) => {
+            const tuaHtml = item.utente ? `\\(${item.utente}\\)` : `<em>(vuoto)</em>`;
+            const attesaHtml = item.ok ? "" : ` — <span class="text-success fw-semibold">Attesa: \\(${item.attesa}\\)</span>`;
+            return `
             <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
                 <div>
-                    <strong>${i + 1}.</strong> $${item.polinomio}$<br>
-                    <span class="text-muted">Tua: <code>${item.utente}</code></span>
-                    ${item.ok ? "" : ` — <span class="text-success">Attesa: <code>${item.attesa}</code></span>`}
+                    <strong>${i + 1}.</strong> \\(${item.polinomio}\\)<br>
+                    <span class="text-muted">Tua: ${tuaHtml}</span>${attesaHtml}
                 </div>
                 <i class="fa-solid ${item.ok ? "fa-circle-check text-success" : "fa-circle-xmark text-danger"} fs-5"></i>
             </div>
-        `).join("");
-        if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
+        `;
+        }).join("");
+        if (window.MathJax?.typesetPromise) {
+            MathJax.typesetPromise([boxDettaglio]).catch(err => console.warn(err));
+        }
     }
 }
 
