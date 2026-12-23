@@ -605,19 +605,22 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
 function convertiVoceInMatematica(frase) {
     let s = (frase || "").toLowerCase().trim();
 
+    // 0. Rimuove esitazioni/riempitivi vocali ("eeh", "eh", "ehm", "mmm")
+    s = s.replace(/\b(e+h+m*|m+h*|a+h+)\b/g, " ");
+
     // 1. Gestisce frasi del tipo "... per x più 6 tra parentesi"
     s = s.replace(/\b(per|x|\*)\s*([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($2)");
 
-    // 2. Parentesi esplicite (dalla più lunga alla più corta)
+    // 2. Parentesi esplicite (dalla più lunga alla più corta, inclusa "chiuse"/"chiuso")
     s = s
         .replace(/aperta\s+la\s+parentesi\s+tonda|aperta\s+parentesi\s+tonda|aperta\s+la\s+tonda|apri\s+la\s+tonda|aperta\s+parentesi|apri\s+parentesi|aperta\s+tonda|apri\s+tonda/g, "(")
-        .replace(/chiusa\s+la\s+parentesi\s+tonda|chiusa\s+parentesi\s+tonda|chiusa\s+la\s+tonda|chiudi\s+la\s+tonda|chiusa\s+parentesi|chiudi\s+parentesi|chiusa\s+tonda|chiudi\s+tonda/g, ")")
-        .replace(/\baperta\b|\bapri\b/g, "(")
-        .replace(/\bchiusa\b|\bchiudi\b/g, ")")
+        .replace(/chius[aeo]\s+la\s+parentesi\s+tonda|chius[aeo]\s+parentesi\s+tonda|chius[aeo]\s+la\s+tonda|chiudi\s+la\s+tonda|chius[aeo]\s+parentesi|chiudi\s+parentesi|chius[aeo]\s+tonda|chiudi\s+tonda/g, ")")
+        .replace(/\baperta\b|\bapri\b|\baperte\b|\baperto\b/g, "(")
+        .replace(/\bchiusa\b|\bchiudi\b|\bchiuse\b|\bchiuso\b/g, ")")
         // Potenze
         .replace(/alla\s+seconda|al\s+quadrato/g, "^2")
         .replace(/alla\s+terza|al\s+cubo/g, "^3")
-        // Operatori (anche "men" troncato dal microfono e "per" senza \b finale)
+        // Operatori
         .replace(/\bpiù\b|\bpiu\b/g, "+")
         .replace(/\bmeno\b|\bmen\b/g, "-")
         .replace(/per|\*|×|·/g, "")
@@ -840,11 +843,16 @@ function mostraDomandaTest() {
 }
 
 async function avantiTest() {
+    // Spegne subito il microfono se era ancora attivo
+    if (micAttivo && recognition) {
+        try { recognition.stop(); } catch (_) {}
+    }
+    fermaMicrofonoUI();
+
     const btnAvanti = document.getElementById("btn-test-avanti");
     const inputEl = document.getElementById("test-risposta");
 
-    // Se lo studente ha scritto a mano sulla lavagna (e non ha già dettato a voce),
-    // legge prima la scrittura in automatico via OCR
+    // Se ha scritto a mano sulla lavagna (e non ha già dettato a voce), legge in automatico via OCR
     if (!isCanvasVuoto(testCanvas) && !inputEl.value.trim()) {
         await leggiTestoDaLavagna(testCanvas, btnAvanti, "test-risposta", false);
     }
@@ -860,6 +868,13 @@ async function avantiTest() {
         attesa: attesaGrezza,
         ok
     });
+
+    // Pulisce subito lavagna e overlay prima di passare avanti
+    pulisciCanvas(testCanvas);
+    inputEl.value = "";
+    document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
+    const previewText = document.getElementById("test-risposta-preview-text");
+    if (previewText) previewText.innerHTML = "";
 
     testIndice++;
     if (testIndice < testDomande.length) {
@@ -896,13 +911,18 @@ function mostraEsitoTest() {
     const boxDettaglio = document.getElementById("test-dettaglio-risposte");
     if (boxDettaglio) {
         boxDettaglio.innerHTML = testDettagli.map((item, i) => {
-            const tuaHtml = item.utente ? `\\(${item.utente}\\)` : `<em>(vuoto)</em>`;
-            const attesaHtml = item.ok ? "" : ` — <span class="text-success fw-semibold">Attesa: \\(${item.attesa}\\)</span>`;
+            const coloreTua = item.ok ? "text-success" : "text-danger";
+            const tuaHtml = item.utente
+                ? `<span class="${coloreTua} fw-semibold">\\(${item.utente}\\)</span>`
+                : `<em class="text-danger">(vuoto)</em>`;
+            const attesaHtml = item.ok
+                ? ""
+                : ` — <span class="text-success fw-semibold">Attesa: \\(${item.attesa}\\)</span>`;
             return `
             <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
                 <div>
                     <strong>${i + 1}.</strong> \\(${item.polinomio}\\)<br>
-                    <span class="text-muted">Tua: ${tuaHtml}</span>${attesaHtml}
+                    <span class="text-muted">Tua:</span> ${tuaHtml}${attesaHtml}
                 </div>
                 <i class="fa-solid ${item.ok ? "fa-circle-check text-success" : "fa-circle-xmark text-danger"} fs-5"></i>
             </div>
