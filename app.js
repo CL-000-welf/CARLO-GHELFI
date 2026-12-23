@@ -412,6 +412,7 @@ function impostaModalitaLavagna(gomma) {
 function setupDisegno(el) {
     const context = el.getContext("2d");
     let disegnando = false;
+    let punti = [];
 
     const getCoords = (e) => {
         const rect = el.getBoundingClientRect();
@@ -420,15 +421,21 @@ function setupDisegno(el) {
 
     const start = (e) => {
         disegnando = true;
-        const p = getCoords(e);
+        punti = [getCoords(e)];
         context.beginPath();
-        context.moveTo(p.x, p.y);
+        context.moveTo(punti[0].x, punti[0].y);
     };
 
     const move = (e) => {
         if (!disegnando) return;
         const p = getCoords(e);
-        context.lineTo(p.x, p.y);
+
+        // Ignora micro-movimenti tremolanti sotto i 2px (filtro anti-tremore)
+        const ultimo = punti[punti.length - 1];
+        if (Math.hypot(p.x - ultimo.x, p.y - ultimo.y) < 2) return;
+
+        punti.push(p);
+
         context.lineCap = "round";
         context.lineJoin = "round";
         if (modalitaGomma) {
@@ -437,12 +444,25 @@ function setupDisegno(el) {
         } else {
             context.globalCompositeOperation = "source-over";
             context.strokeStyle = "#163a52";
-            context.lineWidth = 2.5;
+            context.lineWidth = 2.8;
         }
-        context.stroke();
+
+        // Curve quadratiche morbide tra i punti medi (effetto Illustrator)
+        if (punti.length >= 3) {
+            const p1 = punti[punti.length - 2];
+            const p2 = punti[punti.length - 1];
+            const midX = (p1.x + p2.x) / 2;
+            const midY = (p1.y + p2.y) / 2;
+            context.quadraticCurveTo(p1.x, p1.y, midX, midY);
+            context.stroke();
+        }
     };
 
-    const stop = () => { disegnando = false; };
+    const stop = () => {
+        if (!disegnando) return;
+        disegnando = false;
+        punti = [];
+    };
 
     el.addEventListener("pointerdown", start);
     el.addEventListener("pointermove", move);
