@@ -737,6 +737,10 @@ function collegaMicrofono(config) {
     if (!SpeechRecognition) {
         btnMic.title = "Dettatura vocale non supportata su questo browser";
         btnMic.disabled = true;
+        if (status) {
+            status.textContent = "Dettatura vocale non disponibile su questo browser (usa Safari su iPhone/iPad).";
+            status.classList.remove("d-none");
+        }
         return;
     }
 
