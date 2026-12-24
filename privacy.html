@@ -27,25 +27,36 @@
 
             <h2>1. Titolare del trattamento</h2>
             <p>
-                Il Titolare del trattamento è <strong>Carlo Ghelfi</strong>, con sede a Mantova, Italia. Per qualsiasi richiesta relativa alla presente informativa o all'esercizio dei diritti previsti dal GDPR è possibile contattare il Titolare tramite il profilo <a href="https://www.linkedin.com/in/carlo-ghelfi-61a70b1b/" target="_blank" rel="noopener noreferrer" class="text-navy">LinkedIn</a> o il sito <a href="https://www.grafichello.it" target="_blank" rel="noopener noreferrer" class="text-navy">grafichello.it</a>.
+              Il Titolare del trattamento è Carlo Ghelfi, con sede a Mantova, Italia. Per qualsiasi richiesta relativa alla presente informativa o all'esercizio dei diritti previsti dal GDPR è possibile contattare il Titolare tramite il profilo LinkedIn o il sito <a href="https://grafichello.it" target="_blank" rel="noopener noreferrer">grafichello.it</a>.
             </p>
-
+            
             <h2>2. Tipologia di dati trattati e finalità</h2>
-            <p>Il sito <strong>carloghelfi.it</strong> è un portale personale e didattico ad accesso libero che non richiede registrazione né creazione di account. I dati trattati si limitano a:</p>
+            <p>
+              Il sito <strong>carloghelfi.it</strong> è un portale personale e didattico ad accesso libero che non richiede registrazione né creazione di account. I dati trattati si limitano a:
+            </p>
             <ul>
-                <li><strong>Dati inseriti volontariamente nella sezione "Test":</strong> classe, sezione e numero di registro (raccomandato) oppure nome e cognome. Tali informazioni sono elaborate <strong>esclusivamente in locale nel browser dello studente</strong> al solo scopo di mostrare il riepilogo del punteggio al termine della verifica. Non vengono trasmesse né archiviate su database esterni.</li>
-                <li><strong>Richieste di generazione esercizi tramite AI:</strong> quando l'utente preme "Genera con AI", viene inviato al servizio Cloudflare Workers AI esclusivamente il nome dell'argomento selezionato (es. <em>ruffini</em>), senza alcun dato personale identificativo.</li>
-                <li><strong>Dati tecnici di navigazione:</strong> come ogni sito web, l'infrastruttura di hosting (GitHub Pages e Cloudflare) può registrare log tecnici essenziali (es. indirizzo IP, data e ora, user-agent) per motivi di sicurezza e corretto funzionamento del servizio.</li>
+              <li>
+                <strong>Dati inseriti volontariamente nella sezione "Test":</strong> classe, sezione e numero di registro (raccomandato) oppure nome e cognome. Tali informazioni sono elaborate esclusivamente in locale nel browser dello studente al solo scopo di mostrare il riepilogo del punteggio al termine della verifica. Non vengono trasmesse né archiviate su database esterni.
+              </li>
+              <li>
+                <strong>Richieste di generazione esercizi tramite AI:</strong> quando l'utente preme "Genera con AI", viene inviato al servizio Cloudflare Workers AI esclusivamente il nome dell'argomento selezionato (es. ruffini), senza alcun dato personale identificativo.
+              </li>
+              <li>
+                <strong>Dettatura vocale e riconoscimento della scrittura (AI):</strong> quando l'utente attiva volontariamente il pulsante del microfono ("Detta") o utilizza il riconoscimento della lavagna, l'audio registrato (o l'immagine del tratto matematico disegnato) viene inviato in modo temporaneo al servizio <strong>Cloudflare Workers AI</strong> (modello Whisper per la trascrizione vocale e Moondream per il riconoscimento matematico) al solo scopo di trascrivere la formula in testo. I flussi audio e le immagini sono elaborati in tempo reale in memoria volatile e <strong>non vengono salvati, archiviati, ceduti a terzi né utilizzati per addestrare modelli di intelligenza artificiale</strong>.
+              </li>
+              <li>
+                <strong>Dati tecnici di navigazione:</strong> come ogni sito web, l'infrastruttura di hosting (GitHub Pages e Cloudflare) può registrare log tecnici essenziali (es. indirizzo IP, data e ora, user-agent) per motivi di sicurezza e corretto funzionamento del servizio.
+              </li>
             </ul>
-
+            
             <h2>3. Base giuridica e conservazione</h2>
             <p>
-                Il trattamento dei dati inseriti nei test si basa sul consenso dell'utente (o, in ambito scolastico, sulla finalità didattica). Poiché tali dati rimangono esclusivamente nella memoria temporanea della pagina browser dell'utente, vengono eliminati automaticamente alla chiusura o al ricaricamento della scheda.
+              Il trattamento dei dati inseriti nei test e l'utilizzo delle funzioni AI (inclusa la dettatura vocale, attivabile solo su azione volontaria dell'utente) si basano sul consenso dell'utente (o, in ambito scolastico, sulla finalità didattica). Poiché i dati dei test rimangono esclusivamente nella memoria temporanea della pagina browser, vengono eliminati automaticamente alla chiusura o al ricaricamento della scheda. Allo stesso modo, l'audio registrato per la dettatura vocale e le immagini della lavagna vengono scartati immediatamente al termine dell'elaborazione da parte di Cloudflare Workers AI senza alcuna persistenza su server.
             </p>
-
+            
             <h2>4. Diritti dell'interessato</h2>
             <p>
-                Ai sensi degli articoli 15–22 del GDPR, l'utente ha il diritto di chiedere l'accesso, la rettifica, la cancellazione o la limitazione del trattamento dei propri dati personali, nonché di proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).
+              Ai sensi degli articoli 15–22 del GDPR, l'utente ha il diritto di chiedere l'accesso, la rettifica, la cancellazione o la limitazione del trattamento dei propri dati personali, nonché di proporre reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">www.garanteprivacy.it</a>).
             </p>
         </article>
     </main>
