@@ -151,4 +151,28 @@ mjx-container {
     border-top: 2px solid #163a52 !important;
 }
 
+/* === Stile dedicato alla stampa, nel PDF si vede solo il riepilogo pulito (niente navbar, niente tab, niente footer) === */
+.mega-menu-dropdown {
+@media print {
+    header,
+    nav,
+    footer,
+    .nav-tabs,
+    .d-print-none {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        padding: 0 !important;
+    }
+
+    #test-risultato {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+}
 
