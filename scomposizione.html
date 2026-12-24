@@ -213,49 +213,59 @@
                                 </ul>
                             </div>
 
-                            <form id="form-dati-studente" class="row g-3">
-                                <div class="col-6 col-md-2">
-                                    <label class="form-label small fw-semibold">Classe</label>
-                                    <select id="stud-classe" class="form-select" required>
-                                        <option value="">Scegli...</option>
-                                        <option value="1">1ª</option>
-                                        <option value="2">2ª</option>
-                                        <option value="3">3ª</option>
-                                        <option value="4">4ª</option>
-                                        <option value="5">5ª</option>
-                                    </select>
+                          <form id="form-dati-studente" class="row g-3">
+                            <div class="col-6 col-md-2">
+                                <label for="stud-classe" class="form-label small fw-semibold">Classe <span class="fw-normal text-muted">(opz.)</span></label>
+                                <select id="stud-classe" class="form-select">
+                                    <option value="">Scegli...</option>
+                                    <option value="1">1ª</option>
+                                    <option value="2">2ª</option>
+                                    <option value="3">3ª</option>
+                                    <option value="4">4ª</option>
+                                    <option value="5">5ª</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label for="stud-sezione" class="form-label small fw-semibold">Sezione <span class="fw-normal text-muted">(opz.)</span></label>
+                                <input type="text" id="stud-sezione" class="form-control" placeholder="Es: A" maxlength="3">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="stud-id" class="form-label small fw-semibold">N° Registro o Nome <span class="fw-normal text-muted">(opz.)</span></label>
+                                <input type="text" id="stud-id" class="form-control" placeholder="Es: 14 oppure Mario Rossi">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label for="test-num-domande" class="form-label small fw-semibold">N° Domande</label>
+                                <select id="test-num-domande" class="form-select">
+                                    <option value="5" selected>5 domande</option>
+                                    <option value="10">10 domande</option>
+                                    <option value="15">15 domande</option>
+                                    <option value="20">20 domande</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label for="test-difficolta" class="form-label small fw-semibold">Difficoltà</label>
+                                <select id="test-difficolta" class="form-select">
+                                    <option value="base">Base</option>
+                                    <option value="medio" selected>Medio</option>
+                                    <option value="avanzato">Avanzato</option>
+                                </select>
+                            </div>
+                        
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="check-gdpr" required>
+                                    <label class="form-check-label small text-muted" for="check-gdpr">
+                                        Ho letto l'<a href="privacy.html" target="_blank" class="text-navy">informativa privacy (GDPR)</a>: gli eventuali dati inseriti sono trattati solo in locale nel browser; l'audio (microfono) e i tratti sulla lavagna vengono elaborati in modo temporaneo senza salvataggio né cessione a terzi.
+                                    </label>
                                 </div>
-                                <div class="col-6 col-md-2">
-                                    <label class="form-label small fw-semibold">Sezione</label>
-                                    <input type="text" id="stud-sezione" class="form-control" placeholder="Es: A" maxlength="3" required>
-                                </div>
-                                <div class="col-12 col-md-5">
-                                    <label class="form-label small fw-semibold">N° Registro oppure Nome e Cognome</label>
-                                    <input type="text" id="stud-id" class="form-control" placeholder="Es: 14 oppure Mario Rossi" required>
-                                </div>
-                                <div class="col-12 col-md-3">
-                                    <label class="form-label small fw-semibold">N° Domande</label>
-                                    <select id="test-num-domande" class="form-select">
-                                        <option value="5" selected>5 domande</option>
-                                        <option value="10">10 domande</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-12">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="check-gdpr" required>
-                                        <label class="form-check-label small text-muted" for="check-gdpr">
-                                            Ho letto l'<a href="privacy.html" target="_blank" class="text-navy">informativa privacy (GDPR)</a>: i dati sono trattati localmente solo per mostrare il risultato della verifica e non vengono ceduti a terzi.
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 d-grid d-sm-flex justify-content-sm-end mt-3">
-                                    <button type="submit" class="btn btn-navy rounded-pill px-4">
-                                        <i class="fa-solid fa-play me-2"></i>Inizia il Test
-                                    </button>
-                                </div>
-                            </form>
+                            </div>
+                        
+                            <div class="col-12 d-grid d-sm-flex justify-content-sm-end mt-3">
+                                <button type="submit" class="btn btn-navy rounded-pill px-4">
+                                    <i class="fa-solid fa-play me-2"></i>Inizia il Test
+                                </button>
+                            </div>
+                        </form>
                         </div>
 
                         <!-- Schermata domande test -->
@@ -331,9 +341,17 @@
                             <p id="test-riepilogo-studente" class="text-muted mb-3"></p>
                             <h2 class="display-5 fw-bold text-navy mb-3" id="test-punteggio-finale">0 / 5</h2>
                             <div id="test-dettaglio-risposte" class="text-start mx-auto mb-4" style="max-width: 600px;"></div>
-                            <button class="btn btn-outline-navy rounded-pill px-4" id="btn-test-ripeti">
-                                <i class="fa-solid fa-rotate-right me-2"></i>Nuovo Test
-                            </button>
+                           <div class="d-flex flex-wrap justify-content-center gap-2 d-print-none">
+                                <button type="button" class="btn btn-outline-success rounded-pill px-4" id="btn-test-csv">
+                                    <i class="fa-solid fa-file-csv me-2"></i>Scarica CSV
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" id="btn-test-stampa">
+                                    <i class="fa-solid fa-print me-2"></i>Stampa / Salva PDF
+                                </button>
+                                <button type="button" class="btn btn-outline-navy rounded-pill px-4" id="btn-test-ripeti">
+                                    <i class="fa-solid fa-rotate-right me-2"></i>Nuovo Test
+                                </button>
+                            </div>
                         </div>
 
                     </div>
