@@ -38,8 +38,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("btn-indizio")?.addEventListener("click", () => {
         mostraFeedback(esercizioCorrente?.indizio || "Nessun indizio.", "alert-warning");
     });
-    document.getElementById("btn-soluzione")?.addEventListener("click", () => {
-        mostraFeedback(`Soluzione corretta: <strong>${esercizioCorrente?.soluzione}</strong>`, "alert-info");
+   document.getElementById("btn-soluzione")?.addEventListener("click", () => {
+        const sol = esercizioCorrente?.soluzione || "";
+        mostraFeedback(`Soluzione corretta: <strong>\\(${sol}\\)</strong>`, "alert-info");
     });
 
     // Selettore Difficoltà (Base / Medio / Avanzato)
@@ -121,10 +122,14 @@ function randChoice(arr) {
 function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrente) {
     const metodiDisponibili = [
         "totale",
+        "parziale",
         "differenza_quadrati",
         "quadrato_binomio",
-        "trinomio_caratteristico",
+        "cubo_binomio",
         "somma_diff_cubi",
+        "trinomio_caratteristico",
+        "trinomio_generalizzato",
+        "ruffini",
         "mcd_polinomi",
         "mcm_polinomi"
     ];
@@ -133,14 +138,13 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         ? randChoice(metodiDisponibili)
         : metodo;
 
-    // Range numerici calibrati per difficoltà
     const maxK = difficolta === "base" ? 3 : difficolta === "medio" ? 6 : 9;
-    const maxA = difficolta === "base" ? 1 : difficolta === "medio" ? 3 : 5;
     const maxB = difficolta === "base" ? 4 : difficolta === "medio" ? 7 : 10;
 
+    // 1. Raccoglimento totale
     if (m === "totale") {
         const k = randInt(2, maxK);
-        const a = randInt(1, maxA);
+        const a = difficolta === "avanzato" ? randInt(2, 5) : (difficolta === "medio" ? randInt(1, 3) : 1);
         const b = randInt(1, maxB);
         const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const coef1 = k * a === 1 ? "" : k * a;
@@ -149,12 +153,30 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
             metodo: "totale",
             polinomio: `${coef1}x^2 ${segno} ${k * b}x`,
             soluzione: `${k}x(${inner1}${segno}${b})`,
-            indizio: `Raccogli il fattore comune ${k}x.`
+            indizio: `Raccogli il fattore comune \\(${k}x\\).`
         };
     }
 
+    // 2. Raccoglimento parziale
+    if (m === "parziale") {
+        const a = randInt(1, difficolta === "base" ? 3 : 5);
+        const b = randInt(1, difficolta === "base" ? 3 : 5);
+        const k = difficolta === "avanzato" ? randInt(2, 4) : 1;
+        const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
+        const c1 = k === 1 ? "" : k;
+        const kx = k === 1 ? "x" : `${k}x`;
+        // (kx + a)(x +/- b) = kx^2 +/- kbx + ax +/- ab -> raccogli x(kx + a) +/- b(kx + a)
+        return {
+            metodo: "parziale",
+            polinomio: `${c1}x^2 + ${a}x ${segno} ${k * b}x ${segno} ${a * b}`,
+            soluzione: `(${kx}+${a})(x${segno}${b})`,
+            indizio: `Raggruppa a due a due: raccogli \\(x\\) nei primi due termini e \\(${segno}${b}\\) negli ultimi due.`
+        };
+    }
+
+    // 3. Differenza di quadrati
     if (m === "differenza_quadrati") {
-        const a = randInt(1, maxA);
+        const a = difficolta === "avanzato" ? randInt(2, 5) : (difficolta === "medio" ? randInt(1, 3) : 1);
         const b = randInt(1, maxB);
         const a2 = a === 1 ? "" : a * a;
         const ax = a === 1 ? "x" : `${a}x`;
@@ -162,13 +184,14 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
             metodo: "differenza_quadrati",
             polinomio: `${a2}x^2 - ${b * b}`,
             soluzione: `(${ax}-${b})(${ax}+${b})`,
-            indizio: `Applica la formula A^2 - B^2 = (A-B)(A+B).`
+            indizio: `Applica la formula \\(A^2 - B^2 = (A-B)(A+B)\\).`
         };
     }
 
+    // 4. Quadrato di binomio
     if (m === "quadrato_binomio") {
-        const a = randInt(1, maxA);
-        const b = randInt(1, Math.min(maxB, 7));
+        const a = difficolta === "avanzato" ? randInt(2, 5) : 1;
+        const b = randInt(difficolta === "base" ? 1 : 2, difficolta === "base" ? 4 : (difficolta === "medio" ? 7 : 9));
         const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const a2 = a === 1 ? "" : a * a;
         const ax = a === 1 ? "x" : `${a}x`;
@@ -177,10 +200,54 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
             metodo: "quadrato_binomio",
             polinomio: `${a2}x^2 ${segno} ${doppio}x + ${b * b}`,
             soluzione: `(${ax}${segno}${b})^2`,
-            indizio: `Controlla se il termine centrale è il doppio prodotto 2·${ax}·${b}.`
+            indizio: `Controlla se il termine centrale è il doppio prodotto \\(2 \\cdot ${ax} \\cdot ${b}\\).`
         };
     }
 
+    // 5. Cubo di binomio
+    if (m === "cubo_binomio") {
+        const a = difficolta === "avanzato" ? randInt(2, 3) : 1;
+        const b = randInt(1, difficolta === "base" ? 2 : 4);
+        const isPiu = difficolta === "base" ? true : randChoice([true, false]);
+        const s = isPiu ? "+" : "-";
+        const c3 = a * a * a;
+        const c2 = 3 * a * a * b;
+        const c1 = 3 * a * b * b;
+        const c0 = b * b * b;
+        const ax = a === 1 ? "x" : `${a}x`;
+        const p3 = c3 === 1 ? "x^3" : `${c3}x^3`;
+        return {
+            metodo: "cubo_binomio",
+            polinomio: `${p3} ${s} ${c2}x^2 + ${c1}x ${s} ${c0}`,
+            soluzione: `(${ax}${s}${b})^3`,
+            indizio: `Riconosci lo sviluppo del cubo di un binomio: \\((A \\pm B)^3 = A^3 \\pm 3A^2B + 3AB^2 \\pm B^3\\).`
+        };
+    }
+
+    // 6. Somma e differenza di cubi
+    if (m === "somma_diff_cubi") {
+        const b = randInt(1, difficolta === "base" ? 3 : 5);
+        const b3 = b * b * b;
+        const bx = b === 1 ? "x" : `${b}x`;
+        const isSomma = difficolta === "base" ? true : randChoice([true, false]);
+        if (isSomma) {
+            return {
+                metodo: "somma_diff_cubi",
+                polinomio: `x^3 + ${b3}`,
+                soluzione: `(x+${b})(x^2-${bx}+${b * b})`,
+                indizio: `Somma di cubi: \\(a^3 + b^3 = (a+b)(a^2-ab+b^2)\\).`
+            };
+        } else {
+            return {
+                metodo: "somma_diff_cubi",
+                polinomio: `x^3 - ${b3}`,
+                soluzione: `(x-${b})(x^2+${bx}+${b * b})`,
+                indizio: `Differenza di cubi: \\(a^3 - b^3 = (a-b)(a^2+ab+b^2)\\).`
+            };
+        }
+    }
+
+    // 7. Trinomio caratteristico
     if (m === "trinomio_caratteristico") {
         const range = difficolta === "base" ? 4 : difficolta === "medio" ? 7 : 9;
         let p = difficolta === "base" ? randInt(1, range) : randInt(-range, range);
@@ -196,49 +263,67 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
             metodo: "trinomio_caratteristico",
             polinomio: `x^2 ${sStr} ${pStr}`.replace(/\s+/g, " ").trim(),
             soluzione: `${fmt(p)}${fmt(q)}`,
-            indizio: `Cerca due numeri con somma ${s} e prodotto ${prod}.`
+            indizio: `Cerca due numeri con somma \\(${s}\\) e prodotto \\(${prod}\\).`
         };
     }
 
-   if (m === "somma_diff_cubi") {
-        const b = randInt(1, difficolta === "base" ? 3 : 5);
-        const b3 = b * b * b;
-        const bx = b === 1 ? "x" : `${b}x`;
-        const isSomma = difficolta === "base" ? true : randChoice([true, false]);
-        if (isSomma) {
-            return {
-                metodo: "somma_diff_cubi",
-                polinomio: `x^3 + ${b3}`,
-                soluzione: `(x+${b})(x^2-${bx}+${b * b})`,
-                indizio: `Somma di cubi: (a+b)(a^2-ab+b^2).`
-            };
-        } else {
-            return {
-                metodo: "somma_diff_cubi",
-                polinomio: `x^3 - ${b3}`,
-                soluzione: `(x-${b})(x^2+${bx}+${b * b})`,
-                indizio: `Differenza di cubi: (a-b)(a^2+ab+b^2).`
-            };
-        }
+    // 8. Trinomio generalizzato (ax^2 + bx + c, con a > 1)
+    if (m === "trinomio_generalizzato") {
+        const a = randInt(2, difficolta === "base" ? 2 : (difficolta === "medio" ? 3 : 5));
+        const p = randInt(1, difficolta === "base" ? 3 : 5);
+        const q = difficolta === "base" ? randInt(1, 3) : randChoice([-1, 1]) * randInt(1, 4);
+        // (ax + q)(x + p) = ax^2 + (ap + q)x + pq
+        const b = a * p + q;
+        const c = p * q;
+        const bStr = b === 0 ? "" : (b > 0 ? `+ ${b === 1 ? "" : b}x` : `- ${Math.abs(b) === 1 ? "" : Math.abs(b)}x`);
+        const cStr = c > 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+        const fmtQ = q > 0 ? `(${a}x+${q})` : `(${a}x${q})`;
+        return {
+            metodo: "trinomio_generalizzato",
+            polinomio: `${a}x^2 ${bStr} ${cStr}`.replace(/\s+/g, " ").trim(),
+            soluzione: `${fmtQ}(x+${p})`,
+            indizio: `Cerca due numeri con somma \\(${b}\\) e prodotto \\(${a} \\cdot (${c}) = ${a * c}\\).`
+        };
     }
 
+    // 9. Regola di Ruffini (polinomio di 3° grado)
+    if (m === "ruffini") {
+        const r = difficolta === "base" ? randInt(1, 2) : randChoice([-1, 1]) * randInt(1, 3);
+        const p = difficolta === "base" ? randInt(1, 2) : randInt(1, 4);
+        const q = difficolta === "base" ? randInt(1, 3) : randInt(1, 5);
+        // (x - r)(x + p)(x + q) = x^3 + (p+q-r)x^2 + (pq - r(p+q))x - rpq
+        const c2 = p + q - r;
+        const c1 = p * q - r * (p + q);
+        const c0 = -r * p * q;
+        const fmtTerm = (coef, v) => coef === 0 ? "" : (coef > 0 ? `+ ${coef === 1 && v ? "" : coef}${v}` : `- ${Math.abs(coef) === 1 && v ? "" : Math.abs(coef)}${v}`);
+        const poli = `x^3 ${fmtTerm(c2, "x^2")} ${fmtTerm(c1, "x")} ${fmtTerm(c0, "")}`.replace(/\s+/g, " ").trim();
+        const fattR = r > 0 ? `(x-${r})` : `(x+${Math.abs(r)})`;
+        return {
+            metodo: "ruffini",
+            polinomio: poli,
+            soluzione: `${fattR}(x+${p})(x+${q})`,
+            indizio: `Cerca uno zero tra i divisori di \\(${c0}\\): prova con \\(x = ${r}\\).`
+        };
+    }
+
+    // 10. M.C.D. tra polinomi
     if (m === "mcd_polinomi") {
         const a = randInt(1, difficolta === "base" ? 3 : 6);
         return {
             metodo: "mcd_polinomi",
             polinomio: `\\text{M.C.D.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
             soluzione: `(x-${a})`,
-            indizio: `Scomponi x^2-${a * a} = (x-${a})(x+${a}) e prendi solo i fattori comuni col minimo esponente.`
+            indizio: `Scomponi \\(x^2-${a * a} = (x-${a})(x+${a})\\) e prendi solo i fattori comuni col minimo esponente.`
         };
     }
 
-    // mcm_polinomi
+    // 11. m.c.m. tra polinomi
     const a = randInt(1, difficolta === "base" ? 3 : 6);
     return {
         metodo: "mcm_polinomi",
         polinomio: `\\text{m.c.m.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
         soluzione: `(x-${a})^2(x+${a})`,
-        indizio: `Scomponi x^2-${a * a} = (x-${a})(x+${a}) e prendi fattori comuni e non comuni col massimo esponente.`
+        indizio: `Scomponi \\(x^2-${a * a} = (x-${a})(x+${a})\\) e prendi fattori comuni e non comuni col massimo esponente.`
     };
 }
 
