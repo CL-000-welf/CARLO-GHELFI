@@ -85,6 +85,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("form-dati-studente")?.addEventListener("submit", avviaTest);
     document.getElementById("btn-test-avanti")?.addEventListener("click", avantiTest);
     document.getElementById("btn-test-ripeti")?.addEventListener("click", resetTest);
+    document.getElementById("btn-test-csv")?.addEventListener("click", scaricaCsvTest);
+    document.getElementById("btn-test-stampa")?.addEventListener("click", () => window.print());
 });
 
 /* ==================== SEZIONE TEORIA ==================== */
@@ -962,15 +964,42 @@ function initMicrofono() {
 /* ==================== MODALITÀ TEST ==================== */
 function avviaTest(e) {
     e.preventDefault();
-    const classe = document.getElementById("stud-classe").value;
-    const sezione = document.getElementById("stud-sezione").value.toUpperCase();
-    const id = document.getElementById("stud-id").value.trim();
+    const classe = document.getElementById("stud-classe")?.value.trim() || "";
+    const sezione = document.getElementById("stud-sezione")?.value.trim().toUpperCase() || "";
+    const id = document.getElementById("stud-id")?.value.trim() || "";
     const numDomande = parseInt(document.getElementById("test-num-domande")?.value || "5", 10);
+    const diffTest = document.getElementById("test-difficolta")?.value || difficoltaCorrente;
 
-    testStudente = `Classe ${classe}${sezione} — ${id}`;
+    const classeCompleta = (classe || sezione) ? `Classe ${classe}${sezione}` : "";
+    const partiIdentita = [classeCompleta, id].filter(Boolean);
+    testStudente = partiIdentita.length > 0
+        ? `${partiIdentita.join(" — ")} (Difficoltà: ${diffTest.toUpperCase()})`
+        : `Sessione libera (Difficoltà: ${diffTest.toUpperCase()})`;
+
+    const poolMetodi = [
+        "totale",
+        "parziale",
+        "differenza_quadrati",
+        "quadrato_binomio",
+        "cubo_binomio",
+        "somma_diff_cubi",
+        "trinomio_caratteristico",
+        "trinomio_generalizzato",
+        "ruffini",
+        "mcd_polinomi",
+        "mcm_polinomi"
+    ];
+
+    // Mescola gli argomenti (Fisher-Yates) per evitare doppioni nel test
+    for (let i = poolMetodi.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [poolMetodi[i], poolMetodi[j]] = [poolMetodi[j], poolMetodi[i]];
+    }
+
     testDomande = [];
     for (let i = 0; i < numDomande; i++) {
-        testDomande.push(generaEsercizioCasuale("tutti", difficoltaCorrente));
+        const metodoScelto = poolMetodi[i % poolMetodi.length];
+        testDomande.push(generaEsercizioCasuale(metodoScelto, diffTest));
     }
 
     testIndice = 0;
@@ -1104,4 +1133,40 @@ function mostraEsitoTest() {
 function resetTest() {
     document.getElementById("test-risultato").classList.add("d-none");
     document.getElementById("test-intro").classList.remove("d-none");
+}
+
+function scaricaCsvTest() {
+    if (!testDettagli.length) return;
+    const dataOggi = new Date().toLocaleDateString("it-IT");
+    const righe = [
+        ["Data", dataOggi],
+        ["Sessione", testStudente],
+        ["Punteggio", `${testCorretti} / ${testDomande.length}`],
+        [],
+        ["#", "Polinomio", "Tua risposta", "Soluzione attesa", "Esito"]
+    ];
+
+    testDettagli.forEach((item, i) => {
+        righe.push([
+            i + 1,
+            item.polinomio.replace(/;/g, ","),
+            (item.utente || "(vuoto)").replace(/;/g, ","),
+            item.attesa.replace(/;/g, ","),
+            item.ok ? "Corretto" : "Errato"
+        ]);
+    });
+
+    const csvContent = "\uFEFF" + righe
+        .map(r => r.map(campo => `"${String(campo).replace(/"/g, '""')}"`).join(";"))
+        .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `riepilogo-test-polinomi-${dataOggi.replace(/\//g, "-")}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }
