@@ -1341,13 +1341,34 @@ function condividiTestWhatsApp() {
     window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
 }
 
+function formattaMatematicaPerWhatsApp(latex) {
+    const mappaApici = {
+        "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+        "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+        "+": "⁺", "-": "⁻", "(": "⁽", ")": "⁾",
+        "a": "ᵃ", "b": "ᵇ", "n": "ⁿ", "x": "ˣ", "y": "ʸ"
+    };
+
+    const convertiApice = (str) =>
+        str.split("").map((c) => mappaApici[c] || c).join("");
+
+    return String(latex || "")
+        .replace(/\\text\{([^}]+)\}/g, "$1")
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
+        .replace(/\\cdot/g, "·")
+        .replace(/\\times/g, "×")
+        .replace(/\\big|\\;/g, "")
+        .replace(/\^\{([^}]+)\}/g, (_, exp) => convertiApice(exp))
+        .replace(/\^([0-9+\-()abnxy])/g, (_, exp) => convertiApice(exp))
+        .replace(/-/g, "−")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
 function condividiEsercizioWhatsApp() {
     if (!esercizioCorrente) return;
     const urlPagina = "https://carloghelfi.it/scomposizione.html";
-    const polinomioPulito = String(esercizioCorrente.polinomio || "")
-        .replace(/\\text\{([^}]+)\}/g, "$1")
-        .replace(/\\big/g, "")
-        .replace(/\\;/g, " ");
+    const polinomioPulito = formattaMatematicaPerWhatsApp(esercizioCorrente.polinomio);
     const messaggio = `Riesci a scomporre questo polinomio o mi dai una mano? 🤔\n\n${polinomioPulito}\n\nLaboratorio: ${urlPagina}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
 }
