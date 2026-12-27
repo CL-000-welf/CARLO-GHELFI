@@ -32,20 +32,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Errore nel caricamento di data.json:", err);
     }
 
-    // Accessibilità: interruttore Audio automatico
-    const toggleAudio = document.getElementById("toggle-audio-auto");
-    if (toggleAudio) {
-        audioAutoAttivo = localStorage.getItem("audioAutoPolinomi") === "true";
-        toggleAudio.checked = audioAutoAttivo;
-        toggleAudio.addEventListener("change", () => {
-            audioAutoAttivo = toggleAudio.checked;
-            localStorage.setItem("audioAutoPolinomi", audioAutoAttivo);
-            if (audioAutoAttivo) {
-                leggiTesto("Lettura vocale automatica attivata.", true);
-            } else {
-                window.speechSynthesis?.cancel();
-            }
-        });
+    // Accessibilità: interruttore Audio automatico (dal modulo condiviso accessibilita.js)
+    if (typeof inizializzaToggleAudio === "function") {
+        inizializzaToggleAudio("toggle-audio-auto", "audioAutoPolinomi");
     }
 
     // Eventi Esercizi
@@ -92,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
-    // Inizializza lavagnette (ora sempre visibili)
+    // Inizializza lavagnette e microfono
     initLavagna();
     initTestLavagna();
     initMicrofono();
@@ -128,22 +117,45 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("btn-test-stampa")?.addEventListener("click", () => window.print());
 });
 
-/* ==================== SEZIONE TEORIA ==================== */
+/* ==================== SEZIONE TEORIA (CON ZOOM E AUDIO) ==================== */
 function renderTeoria() {
     const container = document.getElementById("teoria-container");
     if (!container) return;
-    container.innerHTML = db.teoria.map(item => `
+
+    container.innerHTML = db.teoria.map(item => {
+        const testoCompletoCard = `${item.titolo}. ${item.descrizione}. Formula: ${item.formula}. Esempio: ${item.esempio}`;
+        const formulaPulita = String(item.formula || "").replace(/^\$\$|\$\$$/g, "").trim();
+
+        return `
         <div class="col-12 col-md-6">
             <div class="card h-100 shadow-sm border-0 teoria-card">
                 <div class="card-body">
-                    <h5 class="card-title text-navy fw-bold">${item.titolo}</h5>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="card-title text-navy fw-bold mb-0">${item.titolo}</h5>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0"
+                                onclick="leggiTesto(this.dataset.testo, true)"
+                                data-testo="${testoCompletoCard.replace(/"/g, '&quot;')}"
+                                aria-label="Ascolta ${item.titolo}">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
                     <p class="card-text text-muted small">${item.descrizione}</p>
-                    <div class="formula-badge">${item.formula}</div>
+                    <div class="formula-badge formula-zoomable"
+                         role="button"
+                         tabindex="0"
+                         title="Clicca per ingrandire la formula"
+                         data-formula="${formulaPulita.replace(/"/g, '&quot;')}"
+                         data-titolo="${String(item.titolo || "").replace(/"/g, '&quot;')}"
+                         onclick="apriZoomFormula(this.dataset.formula, this.dataset.titolo)">
+                        ${item.formula}
+                    </div>
                     <p class="mb-0 small"><strong>Esempio:</strong> ${item.esempio}</p>
                 </div>
             </div>
         </div>
-    `).join("");
+        `;
+    }).join("");
 
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
@@ -200,7 +212,7 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
             metodo: "totale",
             polinomio: `${coef1}x^2 ${segno} ${k * b}x`,
             soluzione: `${k}x(${inner1}${segno}${b})`,
-            indizio: `Raccogli il fattore comune \\(${k}x\\).`
+            indizio: `Calcola il M.C.D. tra i numeri e le lettere: raccogli \\(${k}x\\).`
         };
     }
 
@@ -212,7 +224,6 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const c1 = k === 1 ? "" : k;
         const kx = k === 1 ? "x" : `${k}x`;
-        // (kx + a)(x +/- b) = kx^2 +/- kbx + ax +/- ab -> raccogli x(kx + a) +/- b(kx + a)
         return {
             metodo: "parziale",
             polinomio: `${c1}x^2 + ${a}x ${segno} ${k * b}x ${segno} ${a * b}`,
@@ -289,7 +300,7 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         };
     }
 
-   // 6. Somma e differenza di cubi (con raccoglimento totale prioritario se presente)
+    // 6. Somma e differenza di cubi (con raccoglimento totale prioritario se presente)
     if (m === "somma_diff_cubi") {
         const a = difficolta === "avanzato" ? randInt(2, 3) : 1;
         const b = randInt(1, difficolta === "base" ? 3 : 5);
@@ -382,7 +393,6 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
 
     // 9. Regola di Ruffini (con raccoglimento totale prioritario se presente)
     if (m === "ruffini") {
-        // Esempio: k * (x - r1)(x^2 + bx + c) con radice intera r1
         const k = difficolta === "avanzato" ? randInt(1, 3) : 1;
         const r1 = randChoice([-3, -2, -1, 1, 2, 3]);
         const b = randChoice([-2, -1, 1, 2]);
@@ -453,6 +463,9 @@ function mostraEsercizio(ex) {
     pulisciCanvas(canvas);
     resizeCanvas(canvas);
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
+    if (typeof leggiTesto === "function") {
+        leggiTesto(`Scomponi il polinomio: ${ex.polinomio}`);
+    }
 }
 
 /* ==================== CONFRONTO RISPOSTE & OCR ==================== */
@@ -469,7 +482,6 @@ function pulisciOutputOCR(str) {
         .replace(/³/g, "^3")
         .replace(/\s+/g, "");
 
-    // Se lo studente ha scritto i passaggi con "=", considera solo l'ultimo risultato dopo "="
     if (s.includes("=")) {
         const parti = s.split("=").filter(p => p.length > 0);
         if (parti.length > 0) {
@@ -514,7 +526,6 @@ function togliParentesiEsterne(s) {
 }
 
 function risposteUguali(utente, attesa) {
-    // Corregge l'errore tipico dell'OCR che inserisce "/" tra due parentesi: )( -> )/(
     const pulisciUtente = String(utente || "").replace(/\)\s*\/\s*\(/g, ")(");
     const u = togliParentesiEsterne(normalizza(pulisciUtente));
     const a = togliParentesiEsterne(normalizza(attesa));
@@ -529,7 +540,6 @@ function aggiornaPreviewRisposta(valore) {
 
     if (box && text) {
         if (valore) {
-            // Mostra la formula in LaTeX (es. \( 2x(x+3) \))
             text.innerHTML = `\\(${valore}\\)`;
             box.classList.remove("d-none");
             if (window.MathJax?.typesetPromise) {
@@ -592,7 +602,6 @@ function pulisciCanvas(el) {
     context.clearRect(0, 0, el.width / dpr, el.height / dpr);
     context.restore();
 
-    // Nasconde e svuota l'overlay LaTeX quando si pulisce o si cambia esercizio
     const overlayId = el.id === "test-lavagna-canvas"
         ? "test-lavagna-latex-overlay"
         : "lavagna-latex-overlay";
@@ -613,7 +622,6 @@ function impostaModalitaLavagna(gomma) {
     });
 }
 
-// Disegna ogni singolo pezzetto una sola volta con curve morbide, gestisce anche i punti e i tratti corti, e mantiene il filtro anti-tremore
 function setupDisegno(el) {
     const context = el.getContext("2d");
     let disegnando = false;
@@ -645,7 +653,6 @@ function setupDisegno(el) {
         ultimoMid = p;
         applicaStile();
 
-        // Disegna subito un puntino (utile per segni brevi o punti)
         context.beginPath();
         context.arc(p.x, p.y, (modalitaGomma ? 11 : 1.4), 0, Math.PI * 2);
         context.fillStyle = modalitaGomma ? "#000" : "#163a52";
@@ -657,7 +664,6 @@ function setupDisegno(el) {
         const p = getCoords(e);
         const ultimo = punti[punti.length - 1];
 
-        // Filtro anti-tremore leggero (ignora micro-scatti sotto i 2px)
         if (Math.hypot(p.x - ultimo.x, p.y - ultimo.y) < 2) return;
 
         punti.push(p);
@@ -668,7 +674,6 @@ function setupDisegno(el) {
             y: (ultimo.y + p.y) / 2
         };
 
-        // Disegna SOLO il nuovo segmento curvo (senza ridisegnare tutto il tratto)
         context.beginPath();
         context.moveTo(ultimoMid.x, ultimoMid.y);
         context.quadraticCurveTo(ultimo.x, ultimo.y, mid.x, mid.y);
@@ -681,7 +686,6 @@ function setupDisegno(el) {
         if (!disegnando) return;
         disegnando = false;
 
-        // Chiude l'ultimo pezzetto fino al punto finale reale
         if (punti.length >= 2 && ultimoMid) {
             const fine = punti[punti.length - 1];
             applicaStile();
@@ -702,6 +706,7 @@ function setupDisegno(el) {
 
     return context;
 }
+
 function initLavagna() {
     canvas = document.getElementById("lavagna-canvas");
     if (!canvas) return;
@@ -715,7 +720,6 @@ function initLavagna() {
     const btnOcr = document.getElementById("btn-ocr-verifica");
     if (btnOcr) {
         btnOcr.addEventListener("click", () => {
-            // Se c'è già una risposta dettata a voce, verifica subito senza rilanciare OCR
             const valVoce = document.getElementById("risposta-utente")?.value || "";
             if (valVoce.trim().length > 0 && isCanvasVuoto(canvas)) {
                 verificaRisposta();
@@ -851,39 +855,30 @@ async function leggiTestoDaLavagna(targetCanvas, btn, inputId, verificaSubito = 
     }
 }
 
-/* ==================== DETTATURA VOCALE MATEMATICA (WEB SPEECH API) ==================== */
+/* ==================== DETTATURA VOCALE MATEMATICA ==================== */
 function convertiVoceInMatematica(frase) {
     let s = (frase || "").toLowerCase().trim();
 
-    // 0. Rimuove punteggiatura di Whisper e riempitivi vocali ("eeh", "eh", "ehm", "mmm")
     s = s.replace(/[.,;:!?]/g, " ");
     s = s.replace(/\b(e+h+m*|m+h*|a+h+)\b/g, " ");
-
-    // 1. Converte "più"/"piu" e "meno" anche se attaccati (es. "2xpiù6")
     s = s.replace(/più|piu/g, " + ");
     s = s.replace(/\bmeno\b|\bmen\b/g, " - ");
     s = s.replace(/\s+/g, " ").trim();
 
-    // 2. Gestisce "tutto al quadrato / tutto alla seconda / tutto al cubo" e "... tra parentesi"
     s = s.replace(/^(.+?)\s+tutto\s+(al\s+quadrato|alla\s+seconda)\b/g, "($1)^2");
     s = s.replace(/^(.+?)\s+tutto\s+(al\s+cubo|alla\s+terza)\b/g, "($1)^3");
     s = s.replace(/\b(per|\*)\s*([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($2)");
     s = s.replace(/([0-9a-z\s+\-^]+?)\s+tra\s+parentesi\b/g, "($1)");
-    
-    // 3. Parentesi esplicite (dalla più lunga alla più corta, inclusa "chiuse"/"chiuso")
+
     s = s
         .replace(/aperta\s+la\s+parentesi\s+tonda|aperta\s+parentesi\s+tonda|aperta\s+la\s+tonda|apri\s+la\s+tonda|aperta\s+parentesi|apri\s+parentesi|aperta\s+tonda|apri\s+tonda/g, "(")
         .replace(/chius[aeo]\s+la\s+parentesi\s+tonda|chius[aeo]\s+parentesi\s+tonda|chius[aeo]\s+la\s+tonda|chiudi\s+la\s+tonda|chius[aeo]\s+parentesi|chiudi\s+parentesi|chius[aeo]\s+tonda|chiudi\s+tonda/g, ")")
         .replace(/\baperta\b|\bapri\b|\baperte\b|\baperto\b/g, "(")
         .replace(/\bchiusa\b|\bchiudi\b|\bchiuse\b|\bchiuso\b/g, ")")
-        // Potenze
         .replace(/alla\s+seconda|al\s+quadrato/g, "^2")
         .replace(/alla\s+terza|al\s+cubo/g, "^3")
-        // Operatori
         .replace(/per|\*|×|·/g, "")
-        // Variabile x
         .replace(/\bics\b|\bix\b/g, "x")
-        // Numeri in lettere
         .replace(/\bzero\b/g, "0")
         .replace(/\buno\b|\buna\b/g, "1")
         .replace(/\bdue\b/g, "2")
@@ -899,9 +894,7 @@ function convertiVoceInMatematica(frase) {
     return pulisciOutputOCR(s);
 }
 
- // MICROFONO PER ESERCIZI E TEST
 let micTimer = null;
-let micTargetBtnId = "btn-tool-mic";
 
 function fermaMicrofonoUI() {
     micAttivo = false;
@@ -956,7 +949,6 @@ function collegaMicrofono(config) {
     };
 
     btnMic.addEventListener("click", async () => {
-        // 1. Se sta già registrando -> FERMA e invia a Whisper
         if (micAttivo && mediaRecorder && mediaRecorder.state === "recording") {
             mediaRecorder.stop();
             btnMic.disabled = true;
@@ -964,7 +956,6 @@ function collegaMicrofono(config) {
             return;
         }
 
-        // 2. Avvia registrazione continua stile WhatsApp
         try {
             streamAttivo = await navigator.mediaDevices.getUserMedia({ audio: true });
             audioChunks = [];
@@ -980,7 +971,6 @@ function collegaMicrofono(config) {
             };
 
             mediaRecorder.onstop = async () => {
-                // Rilascia subito il microfono su iOS
                 if (streamAttivo) {
                     streamAttivo.getTracks().forEach(t => t.stop());
                     streamAttivo = null;
@@ -1005,7 +995,6 @@ function collegaMicrofono(config) {
                         return;
                     }
 
-                    // Pulisce il canvas prima di mostrare il LaTeX
                     const targetCanvas = config.getCanvas();
                     if (targetCanvas) {
                         const context = targetCanvas.getContext("2d");
@@ -1044,7 +1033,7 @@ function collegaMicrofono(config) {
             btnMic.classList.add("listening");
             btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
             if (status) {
-                status.textContent = "Sto ascoltando... parla pure e premi Stop quando hai finito.";
+                status.innerHTML = `Ti sto ascoltando... <strong>premi Stop quando hai finito</strong> <span class="fw-normal text-muted d-block d-sm-inline">(es: <em>"20 x aperta parentesi x meno 1 chiusa parentesi"</em>)</span>`;
                 status.classList.remove("d-none");
             }
         } catch (err) {
@@ -1105,7 +1094,6 @@ function avviaTest(e) {
         "mcm_polinomi"
     ];
 
-    // Mescola gli argomenti (Fisher-Yates) per evitare doppioni nel test
     for (let i = poolMetodi.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [poolMetodi[i], poolMetodi[j]] = [poolMetodi[j], poolMetodi[i]];
@@ -1143,12 +1131,10 @@ function mostraDomandaTest() {
     setTimeout(() => resizeCanvas(testCanvas), 80);
 
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
-    // Riporta sempre la pagina in cima quando si carica una domanda
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function avantiTest() {
-    // Disattiva subito le callback così un ultimo evento vocale non riscrive sulla domanda nuova
     if (recognition) {
         try {
             recognition.onresult = null;
@@ -1163,7 +1149,6 @@ async function avantiTest() {
     const btnAvanti = document.getElementById("btn-test-avanti");
     const inputEl = document.getElementById("test-risposta");
 
-    // Se ha scritto a mano sulla lavagna (e non ha già dettato a voce), legge in automatico via OCR
     if (!isCanvasVuoto(testCanvas) && !inputEl.value.trim()) {
         await leggiTestoDaLavagna(testCanvas, btnAvanti, "test-risposta", false);
     }
@@ -1180,7 +1165,6 @@ async function avantiTest() {
         ok
     });
 
-    // Pulisce subito lavagna, overlay e anteprima prima di passare avanti
     pulisciCanvas(testCanvas);
     inputEl.value = "";
     document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
@@ -1285,40 +1269,3 @@ function scaricaCsvTest() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
-
-/* ==================== ACCESSIBILITÀ / LETTURA VOCALE ==================== */
-let audioAutoAttivo = false;
-
-function latexToVoce(testo) {
-    return String(testo)
-        .replace(/\\\(|\\\)|\$\$/g, " ")
-        .replace(/\\text\{([^}]+)\}/g, "$1")
-        .replace(/\\big/g, " ")
-        .replace(/\\;/g, ", ")
-        .replace(/\\cdot/g, " per ")
-        .replace(/\\pm/g, " più o meno ")
-        .replace(/\^2/g, " alla seconda ")
-        .replace(/\^3/g, " alla terza ")
-        .replace(/\^(\d+)/g, " alla $1 ")
-        .replace(/\(/g, " aperta parentesi ")
-        .replace(/\)/g, " chiusa parentesi ")
-        .replace(/-/g, " meno ")
-        .replace(/\+/g, " più ")
-        .replace(/=/g, " uguale ")
-        .replace(/\\/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-}
-
-function leggiTesto(testo, forza = false) {
-    if (!("speechSynthesis" in window)) return;
-    if (!forza && !audioAutoAttivo) return;
-    window.speechSynthesis.cancel(); // interrompe eventuali letture in corso
-    const msg = new SpeechSynthesisUtterance(latexToVoce(testo));
-    msg.lang = "it-IT";
-    msg.rate = 0.92;
-    window.speechSynthesis.speak(msg);
-}
-
-<script src="assets/js/accessibilita.js?v=1"></script>
-<script src="app.js?v=2"></script>
