@@ -1285,37 +1285,3 @@ function scaricaCsvTest() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
-
-/* ==================== ACCESSIBILITÀ / LETTURA VOCALE ==================== */
-let audioAutoAttivo = false;
-
-function latexToVoce(testo) {
-    return String(testo)
-        .replace(/\\\(|\\\)|\$\$/g, " ")
-        .replace(/\\text\{([^}]+)\}/g, "$1")
-        .replace(/\\big/g, " ")
-        .replace(/\\;/g, ", ")
-        .replace(/\\cdot/g, " per ")
-        .replace(/\\pm/g, " più o meno ")
-        .replace(/\^2/g, " alla seconda ")
-        .replace(/\^3/g, " alla terza ")
-        .replace(/\^(\d+)/g, " alla $1 ")
-        .replace(/\(/g, " aperta parentesi ")
-        .replace(/\)/g, " chiusa parentesi ")
-        .replace(/-/g, " meno ")
-        .replace(/\+/g, " più ")
-        .replace(/=/g, " uguale ")
-        .replace(/\\/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-}
-
-function leggiTesto(testo, forza = false) {
-    if (!("speechSynthesis" in window)) return;
-    if (!forza && !audioAutoAttivo) return;
-    window.speechSynthesis.cancel(); // interrompe eventuali letture in corso
-    const msg = new SpeechSynthesisUtterance(latexToVoce(testo));
-    msg.lang = "it-IT";
-    msg.rate = 0.92;
-    window.speechSynthesis.speak(msg);
-}
