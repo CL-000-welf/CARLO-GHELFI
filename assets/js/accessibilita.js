@@ -63,12 +63,12 @@ function latexToVoce(testo) {
         .replace(/(\d)([a-zA-Z])/g, "$1 $2")
         .replace(/\b([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2")
         .replace(/\b([abcxyzkmn])([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2 $3")
-        // 6. Parentesi e operatori matematici
-        .replace(/\(/g, " aperta parentesi ")
-        .replace(/\)/g, " chiusa parentesi ")
+        // 6. Parentesi e operatori matematici (con virgole per pause naturali TTS)
+        .replace(/\(/g, ", aperta parentesi, ")
+        .replace(/\)/g, ", chiusa parentesi, ")
         .replace(/-/g, " meno ")
         .replace(/\+/g, " più ")
-        .replace(/=/g, " uguale ")
+        .replace(/=/g, ", uguale, ")
         // 7. Pulizia finale
         .replace(/\\/g, " ")
         .replace(/\s+([,.;:])/g, "$1")
