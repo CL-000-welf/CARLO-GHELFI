@@ -214,14 +214,26 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
     const maxK = difficolta === "base" ? 3 : difficolta === "medio" ? 6 : 9;
     const maxB = difficolta === "base" ? 4 : difficolta === "medio" ? 7 : 10;
 
-    // 1. Raccoglimento totale
+ // 1. Raccoglimento totale
     if (m === "totale") {
-        const k = randInt(2, maxK);
-        const a = difficolta === "avanzato" ? randInt(2, 5) : (difficolta === "medio" ? randInt(1, 3) : 1);
-        const b = randInt(1, maxB);
+        const mcd = (x, y) => (y === 0 ? Math.abs(x) : mcd(y, x % y));
+
+        let k = randInt(2, maxK);
+        let a = difficolta === "avanzato" ? randInt(2, 5) : (difficolta === "medio" ? randInt(1, 3) : 1);
+        let b = randInt(1, maxB);
+
+        // Garantisce che il M.C.D. raccolto sia sempre quello completo (a e b coprimi)
+        const d = mcd(a, b);
+        if (d > 1) {
+            k *= d;
+            a /= d;
+            b /= d;
+        }
+
         const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const coef1 = k * a === 1 ? "" : k * a;
         const inner1 = a === 1 ? "x" : `${a}x`;
+
         return {
             metodo: "totale",
             polinomio: `${coef1}x^2 ${segno} ${k * b}x`,
@@ -232,18 +244,30 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
 
     // 2. Raccoglimento parziale
     if (m === "parziale") {
-        const a = randInt(1, difficolta === "base" ? 3 : 5);
+        const mcd = (x, y) => (y === 0 ? Math.abs(x) : mcd(y, x % y));
+
+        let a = randInt(1, difficolta === "base" ? 3 : 5);
         const b = randInt(1, difficolta === "base" ? 3 : 5);
-        const k = difficolta === "avanzato" ? randInt(2, 4) : 1;
+        let k = difficolta === "avanzato" ? randInt(2, 4) : 1;
+
+        // Garantisce che (kx + a) sia irriducibile (k e a coprimi)
+        const d = mcd(k, a);
+        if (d > 1) {
+            k /= d;
+            a /= d;
+        }
+
         const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const c1 = k === 1 ? "" : k;
         const kx = k === 1 ? "x" : `${k}x`;
-        // (kx + a)(x +/- b) = kx^2 +/- kbx + ax +/- ab -> raccogli x(kx + a) +/- b(kx + a)
+        const bIndizio = segno === "+" ? `${b}` : `-${b}`;
+
+        // (kx + a)(x +/- b) = kx^2 + ax +/- kbx +/- ab
         return {
             metodo: "parziale",
             polinomio: `${c1}x^2 + ${a}x ${segno} ${k * b}x ${segno} ${a * b}`,
             soluzione: `(${kx}+${a})(x${segno}${b})`,
-            indizio: `Raggruppa a due a due: raccogli \\(x\\) nei primi due termini e \\(${segno}${b}\\) negli ultimi due.`
+            indizio: `Raggruppa a due a due: raccogli \\(x\\) nei primi due termini e \\(${bIndizio}\\) negli ultimi due.`
         };
     }
 
@@ -412,7 +436,7 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         const k = difficolta === "avanzato" ? randInt(1, 3) : 1;
         const r1 = randChoice([-3, -2, -1, 1, 2, 3]);
         const b = randChoice([-2, -1, 1, 2]);
-        const c = randInt(1, 4);
+        const c = randInt(2, 4);
 
         const c3 = k;
         const c2 = k * (b - r1);
