@@ -126,6 +126,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("btn-test-ripeti")?.addEventListener("click", resetTest);
     document.getElementById("btn-test-csv")?.addEventListener("click", scaricaCsvTest);
     document.getElementById("btn-test-stampa")?.addEventListener("click", () => window.print());
+    // Per condivisione su WhatsApp
+    document.getElementById("btn-test-whatsapp")?.addEventListener("click", condividiTestWhatsApp);
+    document.getElementById("btn-esercizio-whatsapp")?.addEventListener("click", condividiEsercizioWhatsApp);
 });
 
 /* ==================== SEZIONE TEORIA (CON ZOOM E AUDIO) ==================== */
@@ -1321,4 +1324,23 @@ function scaricaCsvTest() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+}
+
+/* ==================== CONDIVISIONE WHATSAPP ==================== */
+function condividiTestWhatsApp() {
+    if (!testDomande.length) return;
+    const urlPagina = "https://carloghelfi.it/scomposizione.html";
+    const messaggio = `Ho completato il test di Scomposizione di Polinomi su carloghelfi.it! 📊\nPunteggio: ${testCorretti}/${testDomande.length}\n${testStudente}\n\nProva anche tu: ${urlPagina}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
+}
+
+function condividiEsercizioWhatsApp() {
+    if (!esercizioCorrente) return;
+    const urlPagina = "https://carloghelfi.it/scomposizione.html";
+    const polinomioPulito = String(esercizioCorrente.polinomio || "")
+        .replace(/\\text\{([^}]+)\}/g, "$1")
+        .replace(/\\big/g, "")
+        .replace(/\\;/g, " ");
+    const messaggio = `Mi puoi aiutare a scomporre questo polinomio?\n\n${polinomioPulito}\n\nLaboratorio: ${urlPagina}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
 }
