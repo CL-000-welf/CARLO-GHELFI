@@ -1,24 +1,73 @@
 /* ==================== ACCESSIBILITÀ CONDIVISA (carloghelfi.it) ==================== */
 let audioAutoAttivo = false;
+let voceItalianaScelta = null;
 
+/**
+ * Sceglie automaticamente la voce italiana più naturale disponibile nel browser/dispositivo.
+ */
+function scegliVoceMigliore() {
+    if (!("speechSynthesis" in window)) return null;
+    const voci = window.speechSynthesis.getVoices() || [];
+    const italiane = voci.filter(v => v.lang && v.lang.toLowerCase().startsWith("it"));
+    if (!italiane.length) return null;
+
+    // Ordine di preferenza: voci neurali / naturali / potenziate rispetto a quelle robotiche base
+    const priorita = [
+        /google italiano/i,
+        /natural|neural|online/i,
+        /elsa|isabella|diego|federica|luca|paola|alice/i,
+        /enhanced|premium|migliorat/i
+    ];
+
+    for (const regex of priorita) {
+        const trovata = italiane.find(v => regex.test(v.name));
+        if (trovata) return trovata;
+    }
+    return italiane[0];
+}
+
+// Le voci vengono caricate in modo asincrono da Chrome/Safari
+if ("speechSynthesis" in window) {
+    voceItalianaScelta = scegliVoceMigliore();
+    window.speechSynthesis.onvoiceschanged = () => {
+        voceItalianaScelta = scegliVoceMigliore();
+    };
+}
+
+/**
+ * Converte testo + formule LaTeX in una lettura italiana naturale.
+ */
 function latexToVoce(testo) {
     return String(testo || "")
-        .replace(/\\\(|\\\)|\$\$/g, " ")
+        // 1. Rimuove delimitatori LaTeX (inclusi i singoli "$", che altrimenti vengono letti "dollari"!)
+        .replace(/\\\(|\\\)|\$\$|\$/g, " ")
+        // 2. Pulisce parentesi descrittive ridondanti nella teoria (es. "(M.C.D.)" -> "")
+        .replace(/\(\s*M\.?C\.?D\.?\s*\)/gi, "")
+        .replace(/\(\s*m\.?c\.?m\.?\s*\)/gi, "")
+        // 3. Comandi LaTeX comuni
         .replace(/\\text\{([^}]+)\}/g, "$1")
         .replace(/\\big/g, " ")
         .replace(/\\;/g, ", ")
-        .replace(/\\cdot/g, " per ")
+        .replace(/\\cdot|\\times/g, " per ")
         .replace(/\\pm/g, " più o meno ")
         .replace(/\\mp/g, " meno o più ")
+        // 4. Potenze
         .replace(/\^2/g, " alla seconda ")
         .replace(/\^3/g, " alla terza ")
         .replace(/\^(\d+)/g, " alla $1 ")
+        // 5. Separa le variabili nei prodotti impliciti (es. "ab" -> "a b", "2xy" -> "2 x y", "3ax" -> "3 a x")
+        .replace(/(\d)([a-zA-Z])/g, "$1 $2")
+        .replace(/\b([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2")
+        .replace(/\b([abcxyzkmn])([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2 $3")
+        // 6. Parentesi e operatori matematici
         .replace(/\(/g, " aperta parentesi ")
         .replace(/\)/g, " chiusa parentesi ")
         .replace(/-/g, " meno ")
         .replace(/\+/g, " più ")
         .replace(/=/g, " uguale ")
+        // 7. Pulizia finale
         .replace(/\\/g, " ")
+        .replace(/\s+([,.;:])/g, "$1")
         .replace(/\s+/g, " ")
         .trim();
 }
@@ -26,10 +75,19 @@ function latexToVoce(testo) {
 function leggiTesto(testo, forza = false) {
     if (!("speechSynthesis" in window)) return;
     if (!forza && !audioAutoAttivo) return;
-    window.speechSynthesis.cancel();
-    const msg = new SpeechSynthesisUtterance(latexToVoce(testo));
+
+    window.speechSynthesis.cancel(); // ferma eventuali letture precedenti
+
+    const pulito = latexToVoce(testo);
+    if (!pulito) return;
+
+    const msg = new SpeechSynthesisUtterance(pulito);
     msg.lang = "it-IT";
-    msg.rate = 0.92;
+    if (!voceItalianaScelta) voceItalianaScelta = scegliVoceMigliore();
+    if (voceItalianaScelta) msg.voice = voceItalianaScelta;
+
+    msg.rate = 0.95;   // ritmo naturale e comprensibile
+    msg.pitch = 1.0;   // tono naturale
     window.speechSynthesis.speak(msg);
 }
 
