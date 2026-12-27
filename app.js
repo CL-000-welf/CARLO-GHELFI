@@ -1329,8 +1329,15 @@ function scaricaCsvTest() {
 /* ==================== CONDIVISIONE WHATSAPP ==================== */
 function condividiTestWhatsApp() {
     if (!testDomande.length) return;
-    const urlPagina = "https://carloghelfi.it/scomposizione.html";
-    const messaggio = `Ho completato il test di Scomposizione di Polinomi su carloghelfi.it! 📊\nPunteggio: ${testCorretti}/${testDomande.length}\n${testStudente}\n\nProva anche tu: ${urlPagina}`;
+    const diff = document.getElementById("test-difficolta")?.value || "medio";
+    const urlSfida = `https://carloghelfi.it/scomposizione.html?tab=test&diff=${encodeURIComponent(diff)}`;
+
+    const percentuale = Math.round((testCorretti / testDomande.length) * 100);
+    const fraseSfida = percentuale >= 80
+        ? "Riesci a battermi? Accetta la sfida qui:"
+        : "Proviamo a fare di meglio! Ecco la sfida:";
+
+    const messaggio = `Ho fatto ${testCorretti}/${testDomande.length} nel test di Scomposizione di Polinomi (livello ${diff}) su carloghelfi.it! 🎯\n${fraseSfida}\n${urlSfida}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
 }
 
