@@ -1,0 +1,12 @@
+.formula-zoomable {
+    cursor: zoom-in;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.formula-zoomable:hover,
+.formula-zoomable:focus {
+    background-color: #e9eef5 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+    outline: none;
+}
