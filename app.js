@@ -1319,6 +1319,3 @@ function leggiTesto(testo, forza = false) {
     msg.rate = 0.92;
     window.speechSynthesis.speak(msg);
 }
-
-<script src="assets/js/accessibilita.js?v=1"></script>
-<script src="app.js?v=2"></script>
