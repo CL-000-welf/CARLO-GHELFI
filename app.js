@@ -114,6 +114,12 @@ function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    return b === 0 ? a : gcd(b, a % b);
+}
+
 function randChoice(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -176,77 +182,105 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         };
     }
 
-    // 3. Differenza di quadrati
+    // 3. Differenza di quadrati (con raccoglimento totale prioritario se presente)
     if (m === "differenza_quadrati") {
         const a = difficolta === "avanzato" ? randInt(2, 5) : (difficolta === "medio" ? randInt(1, 3) : 1);
         const b = randInt(1, maxB);
+        const g = gcd(a, b);
+        const aRed = a / g;
+        const bRed = b / g;
         const a2 = a === 1 ? "" : a * a;
-        const ax = a === 1 ? "x" : `${a}x`;
+        const ax = aRed === 1 ? "x" : `${aRed}x`;
+        const fattore = g === 1 ? "" : `${g * g}`;
         return {
             metodo: "differenza_quadrati",
             polinomio: `${a2}x^2 - ${b * b}`,
-            soluzione: `(${ax}-${b})(${ax}+${b})`,
-            indizio: `Applica la formula \\(A^2 - B^2 = (A-B)(A+B)\\).`
+            soluzione: `${fattore}(${ax}-${bRed})(${ax}+${bRed})`,
+            indizio: g > 1
+                ? `Prima fai un raccoglimento totale di \\(${g * g}\\), poi applica \\(A^2 - B^2 = (A-B)(A+B)\\).`
+                : `Applica la formula \\(A^2 - B^2 = (A-B)(A+B)\\).`
         };
     }
 
-    // 4. Quadrato di binomio
+    // 4. Quadrato di binomio (con raccoglimento totale prioritario se presente)
     if (m === "quadrato_binomio") {
         const a = difficolta === "avanzato" ? randInt(2, 5) : 1;
         const b = randInt(difficolta === "base" ? 1 : 2, difficolta === "base" ? 4 : (difficolta === "medio" ? 7 : 9));
         const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
+        const g = gcd(a, b);
+        const aRed = a / g;
+        const bRed = b / g;
         const a2 = a === 1 ? "" : a * a;
-        const ax = a === 1 ? "x" : `${a}x`;
+        const ax = aRed === 1 ? "x" : `${aRed}x`;
         const doppio = 2 * a * b;
+        const fattore = g === 1 ? "" : `${g * g}`;
         return {
             metodo: "quadrato_binomio",
             polinomio: `${a2}x^2 ${segno} ${doppio}x + ${b * b}`,
-            soluzione: `(${ax}${segno}${b})^2`,
-            indizio: `Controlla se il termine centrale è il doppio prodotto \\(2 \\cdot ${ax} \\cdot ${b}\\).`
+            soluzione: `${fattore}(${ax}${segno}${bRed})^2`,
+            indizio: g > 1
+                ? `Prima fai un raccoglimento totale di \\(${g * g}\\), poi riconosci il quadrato di binomio.`
+                : `Controlla se il termine centrale è il doppio prodotto \\(2 \\cdot ${ax} \\cdot ${bRed}\\).`
         };
     }
 
-    // 5. Cubo di binomio
+    // 5. Cubo di binomio (con raccoglimento totale prioritario se presente)
     if (m === "cubo_binomio") {
         const a = difficolta === "avanzato" ? randInt(2, 3) : 1;
         const b = randInt(1, difficolta === "base" ? 2 : 4);
         const isPiu = difficolta === "base" ? true : randChoice([true, false]);
         const s = isPiu ? "+" : "-";
+        const g = gcd(a, b);
+        const aRed = a / g;
+        const bRed = b / g;
         const c3 = a * a * a;
         const c2 = 3 * a * a * b;
         const c1 = 3 * a * b * b;
         const c0 = b * b * b;
-        const ax = a === 1 ? "x" : `${a}x`;
+        const ax = aRed === 1 ? "x" : `${aRed}x`;
         const p3 = c3 === 1 ? "x^3" : `${c3}x^3`;
+        const fattore = g === 1 ? "" : `${g * g * g}`;
         return {
             metodo: "cubo_binomio",
             polinomio: `${p3} ${s} ${c2}x^2 + ${c1}x ${s} ${c0}`,
-            soluzione: `(${ax}${s}${b})^3`,
-            indizio: `Riconosci lo sviluppo del cubo di un binomio: \\((A \\pm B)^3 = A^3 \\pm 3A^2B + 3AB^2 \\pm B^3\\).`
+            soluzione: `${fattore}(${ax}${s}${bRed})^3`,
+            indizio: g > 1
+                ? `Prima fai un raccoglimento totale di \\(${g * g * g}\\), poi riconosci il cubo di binomio.`
+                : `Riconosci lo sviluppo del cubo di un binomio: \\((A \\pm B)^3 = A^3 \\pm 3A^2B + 3AB^2 \\pm B^3\\).`
         };
     }
 
-    // 6. Somma e differenza di cubi
+   // 6. Somma e differenza di cubi (con raccoglimento totale prioritario se presente)
     if (m === "somma_diff_cubi") {
+        const a = difficolta === "avanzato" ? randInt(2, 3) : 1;
         const b = randInt(1, difficolta === "base" ? 3 : 5);
+        const isSomma = randChoice([true, false]);
+        const s1 = isSomma ? "+" : "-";
+        const s2 = isSomma ? "-" : "+";
+
+        const g = gcd(a, b);
+        const aRed = a / g;
+        const bRed = b / g;
+
+        const c3 = a * a * a;
         const b3 = b * b * b;
-        const bx = b === 1 ? "x" : `${b}x`;
-        const isSomma = difficolta === "base" ? true : randChoice([true, false]);
-        if (isSomma) {
-            return {
-                metodo: "somma_diff_cubi",
-                polinomio: `x^3 + ${b3}`,
-                soluzione: `(x+${b})(x^2-${bx}+${b * b})`,
-                indizio: `Somma di cubi: \\(a^3 + b^3 = (a+b)(a^2-ab+b^2)\\).`
-            };
-        } else {
-            return {
-                metodo: "somma_diff_cubi",
-                polinomio: `x^3 - ${b3}`,
-                soluzione: `(x-${b})(x^2+${bx}+${b * b})`,
-                indizio: `Differenza di cubi: \\(a^3 - b^3 = (a-b)(a^2+ab+b^2)\\).`
-            };
-        }
+        const p3 = c3 === 1 ? "x^3" : `${c3}x^3`;
+
+        const ax = aRed === 1 ? "x" : `${aRed}x`;
+        const a2x2 = aRed === 1 ? "x^2" : `${aRed * aRed}x^2`;
+        const ab = aRed * bRed;
+        const abx = ab === 1 ? "x" : `${ab}x`;
+        const b2 = bRed * bRed;
+        const fattore = g === 1 ? "" : `${g * g * g}`;
+
+        return {
+            metodo: "somma_diff_cubi",
+            polinomio: `${p3} ${s1} ${b3}`,
+            soluzione: `${fattore}(${ax}${s1}${bRed})(${a2x2}${s2}${abx}+${b2})`,
+            indizio: g > 1
+                ? `Prima fai un raccoglimento totale di \\(${g * g * g}\\), poi applica \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`
+                : `Riconosci ${isSomma ? "la somma" : "la differenza"} di cubi: \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`
+        };
     }
 
     // 7. Trinomio caratteristico
@@ -269,42 +303,78 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         };
     }
 
-    // 8. Trinomio generalizzato (ax^2 + bx + c, con a > 1)
+    // 8. Trinomio generalizzato (px + q)(rx + s) con raccoglimento totale prioritario
     if (m === "trinomio_generalizzato") {
-        const a = randInt(2, difficolta === "base" ? 2 : (difficolta === "medio" ? 3 : 5));
-        const p = randInt(1, difficolta === "base" ? 3 : 5);
-        const q = difficolta === "base" ? randInt(1, 3) : randChoice([-1, 1]) * randInt(1, 4);
-        // (ax + q)(x + p) = ax^2 + (ap + q)x + pq
-        const b = a * p + q;
-        const c = p * q;
-        const bStr = b === 0 ? "" : (b > 0 ? `+ ${b === 1 ? "" : b}x` : `- ${Math.abs(b) === 1 ? "" : Math.abs(b)}x`);
-        const cStr = c > 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
-        const fmtQ = q > 0 ? `(${a}x+${q})` : `(${a}x${q})`;
+        const p = randInt(2, difficolta === "avanzato" ? 4 : 3);
+        const r = randInt(1, difficolta === "avanzato" ? 3 : 2);
+        const q = randChoice([-1, 1]) * randInt(1, 5);
+        const s = randChoice([-1, 1]) * randInt(1, 5);
+
+        const g1 = gcd(p, q);
+        const g2 = gcd(r, s);
+        const gTot = g1 * g2;
+
+        const pRed = p / g1;
+        const qRed = q / g1;
+        const rRed = r / g2;
+        const sRed = s / g2;
+
+        const A = p * r;
+        const B = p * s + q * r;
+        const C = q * s;
+
+        const termA = A === 1 ? "x^2" : `${A}x^2`;
+        const termB = B === 0 ? "" : (B > 0 ? `+ ${B === 1 ? "" : B}x` : `- ${Math.abs(B) === 1 ? "" : Math.abs(B)}x`);
+        const termC = C > 0 ? `+ ${C}` : `- ${Math.abs(C)}`;
+
+        const f1 = `(${pRed === 1 ? "x" : `${pRed}x`}${qRed > 0 ? `+${qRed}` : qRed})`;
+        const f2 = `(${rRed === 1 ? "x" : `${rRed}x`}${sRed > 0 ? `+${sRed}` : sRed})`;
+        const fattore = gTot === 1 ? "" : `${gTot}`;
+
         return {
             metodo: "trinomio_generalizzato",
-            polinomio: `${a}x^2 ${bStr} ${cStr}`.replace(/\s+/g, " ").trim(),
-            soluzione: `${fmtQ}(x+${p})`,
-            indizio: `Cerca due numeri con somma \\(${b}\\) e prodotto \\(${a} \\cdot (${c}) = ${a * c}\\).`
+            polinomio: `${termA} ${termB} ${termC}`.replace(/\s+/g, " ").trim(),
+            soluzione: `${fattore}${f1}${f2}`,
+            indizio: gTot > 1
+                ? `Prima fai un raccoglimento totale di \\(${gTot}\\), poi scomponi il trinomio cercando due numeri con prodotto \\(A \\cdot C\\) e somma \\(B\\).`
+                : `Cerca due numeri con prodotto \\(${A * C}\\) e somma \\(${B}\\) per spezzare il termine in \\(x\\) e raccogliere parzialmente.`
         };
     }
 
-    // 9. Regola di Ruffini (polinomio di 3° grado)
+    // 9. Regola di Ruffini (con raccoglimento totale prioritario se presente)
     if (m === "ruffini") {
-        const r = difficolta === "base" ? randInt(1, 2) : randChoice([-1, 1]) * randInt(1, 3);
-        const p = difficolta === "base" ? randInt(1, 2) : randInt(1, 4);
-        const q = difficolta === "base" ? randInt(1, 3) : randInt(1, 5);
-        // (x - r)(x + p)(x + q) = x^3 + (p+q-r)x^2 + (pq - r(p+q))x - rpq
-        const c2 = p + q - r;
-        const c1 = p * q - r * (p + q);
-        const c0 = -r * p * q;
-        const fmtTerm = (coef, v) => coef === 0 ? "" : (coef > 0 ? `+ ${coef === 1 && v ? "" : coef}${v}` : `- ${Math.abs(coef) === 1 && v ? "" : Math.abs(coef)}${v}`);
-        const poli = `x^3 ${fmtTerm(c2, "x^2")} ${fmtTerm(c1, "x")} ${fmtTerm(c0, "")}`.replace(/\s+/g, " ").trim();
-        const fattR = r > 0 ? `(x-${r})` : `(x+${Math.abs(r)})`;
+        // Esempio: k * (x - r1)(x^2 + bx + c) con radice intera r1
+        const k = difficolta === "avanzato" ? randInt(1, 3) : 1;
+        const r1 = randChoice([-3, -2, -1, 1, 2, 3]);
+        const b = randChoice([-2, -1, 1, 2]);
+        const c = randInt(1, 4);
+
+        const c3 = k;
+        const c2 = k * (b - r1);
+        const c1 = k * (c - b * r1);
+        const c0 = k * (-c * r1);
+
+        const fmtTerm = (coeff, pow, first = false) => {
+            if (coeff === 0) return "";
+            const absC = Math.abs(coeff);
+            const sign = first ? (coeff < 0 ? "-" : "") : (coeff > 0 ? " + " : " - ");
+            const num = (absC === 1 && pow > 0) ? "" : `${absC}`;
+            const varPart = pow === 0 ? "" : (pow === 1 ? "x" : `x^${pow}`);
+            return `${sign}${num}${varPart}`;
+        };
+
+        const poli = `${fmtTerm(c3, 3, true)}${fmtTerm(c2, 2)}${fmtTerm(c1, 1)}${fmtTerm(c0, 0)}`;
+        const fattore = k === 1 ? "" : `${k}`;
+        const lin = `(x${-r1 > 0 ? `+${-r1}` : -r1})`;
+        const quad = `(x^2${b > 0 ? `+${b === 1 ? "" : b}x` : `${b === -1 ? "-" : b}x`}+${c})`;
+
         return {
             metodo: "ruffini",
             polinomio: poli,
-            soluzione: `${fattR}(x+${p})(x+${q})`,
-            indizio: `Cerca uno zero tra i divisori di \\(${c0}\\): prova con \\(x = ${r}\\).`
+            soluzione: `${fattore}${lin}${quad}`,
+            indizio: k > 1
+                ? `Prima fai un raccoglimento totale di \\(${k}\\), poi cerca una radice tra i divisori del termine noto con la regola di Ruffini.`
+                : `Cerca uno zero del polinomio tra i divisori di \\(${Math.abs(c0)}\\) e applica la regola di Ruffini.`
         };
     }
 
