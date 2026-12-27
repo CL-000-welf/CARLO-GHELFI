@@ -1348,6 +1348,6 @@ function condividiEsercizioWhatsApp() {
         .replace(/\\text\{([^}]+)\}/g, "$1")
         .replace(/\\big/g, "")
         .replace(/\\;/g, " ");
-    const messaggio = `Mi puoi aiutare a scomporre questo polinomio?\n\n${polinomioPulito}\n\nLaboratorio: ${urlPagina}`;
+    const messaggio = `Riesci a scomporre questo polinomio o mi dai una mano? 🤔\n\n${polinomioPulito}\n\nLaboratorio: ${urlPagina}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
 }
