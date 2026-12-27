@@ -573,11 +573,18 @@ function verificaRisposta() {
     if (risposteUguali(input, attesa)) {
         scoreOk++;
         document.getElementById("score-ok").textContent = scoreOk;
+        const testoVoceOk = `Esatto! Ottimo lavoro: ${input}`;
         mostraFeedback(
-            `<i class="fa-solid fa-circle-check me-2"></i>Esatto! Ottimo lavoro: \\(${input}\\)`,
+            `<i class="fa-solid fa-circle-check me-2"></i>Esatto! Ottimo lavoro: \\(${input}\\)
+             <button type="button" class="btn btn-sm btn-outline-success rounded-pill ms-2 mt-2 mt-sm-0"
+                     onclick="leggiTesto(this.dataset.testo, true)"
+                     data-testo="${testoVoceOk.replace(/"/g, '&quot;')}"
+                     aria-label="Ascolta esito ad alta voce">
+                 <i class="fa-solid fa-volume-high"></i> Ascolta
+             </button>`,
             "alert-success"
         );
-        leggiTesto(`Esatto! Ottimo lavoro: ${input}`);
+        leggiTesto(testoVoceOk);
     } else {
         scoreKo++;
         document.getElementById("score-ko").textContent = scoreKo;
@@ -585,12 +592,19 @@ function verificaRisposta() {
         const extraSuggerimento = esercizioCorrente.metodo === "totale"
             ? " Controlla segni, esponenti e assicurati di aver raccolto il <strong>M.C.D. completo</strong> (sia i numeri che le lettere)."
             : " Controlla segni, numeri, esponenti o fattori.";
+        const testoVoceKo = `Non proprio. Hai scritto ${input || "niente"}.${extraSuggerimento.replace(/<[^>]+>/g, "")}`;
 
         mostraFeedback(
-            `<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto ${msgUtente}.${extraSuggerimento}`,
+            `<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto ${msgUtente}.${extraSuggerimento}
+             <button type="button" class="btn btn-sm btn-outline-danger rounded-pill ms-2 mt-2 mt-sm-0"
+                     onclick="leggiTesto(this.dataset.testo, true)"
+                     data-testo="${testoVoceKo.replace(/"/g, '&quot;')}"
+                     aria-label="Ascolta errore ad alta voce">
+                 <i class="fa-solid fa-volume-high"></i> Ascolta
+             </button>`,
             "alert-danger"
         );
-        leggiTesto(`Non proprio. Hai scritto ${input || "niente"}.${extraSuggerimento.replace(/<[^>]+>/g, "")}`);
+        leggiTesto(testoVoceKo);
     }
 }
 
