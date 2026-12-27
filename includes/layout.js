@@ -13,21 +13,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await loadPartial("#site-header", "includes/header.html");
     await loadPartial("#site-footer", "includes/footer.html");
-document.addEventListener("DOMContentLoaded", async () => {
-    const loadPartial = async (selector, url) => {
-        const el = document.querySelector(selector);
-        if (!el) return;
-        try {
-            const res = await fetch(url);
-            if (!res.ok) return;
-            el.innerHTML = await res.text();
-        } catch (err) {
-            console.error(`Errore nel caricamento di ${url}:`, err);
-        }
-    };
-
-    await loadPartial("#site-header", "includes/header.html");
-    await loadPartial("#site-footer", "includes/footer.html");
 
     // Aggiornamento automatico Copyright (2026 -> 2026-2027...) e data ultima modifica
     const startYear = 2026;
