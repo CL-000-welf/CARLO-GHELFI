@@ -1,6 +1,20 @@
 .formula-zoomable {
+    position: relative;
     cursor: zoom-in;
     transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.formula-zoomable::after {
+    content: "\f00e"; /* icona lente Font Awesome */
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 0.8rem;
+    color: var(--cg-navy, #163a52);
+    opacity: 0.45;
+    pointer-events: none;
 }
 
 .formula-zoomable:hover,
@@ -9,6 +23,10 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     transform: translateY(-1px);
     outline: none;
+}
+
+.formula-zoomable:hover::after {
+    opacity: 0.85;
 }
 
 /* === Stile dedicato alla stampa, nel PDF si vede solo il riepilogo pulito (niente navbar, niente tab, niente footer) === */
