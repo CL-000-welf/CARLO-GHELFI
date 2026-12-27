@@ -32,15 +32,54 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Errore nel caricamento di data.json:", err);
     }
 
+    // Accessibilità: interruttore Audio automatico
+    const toggleAudio = document.getElementById("toggle-audio-auto");
+    if (toggleAudio) {
+        audioAutoAttivo = localStorage.getItem("audioAutoPolinomi") === "true";
+        toggleAudio.checked = audioAutoAttivo;
+        toggleAudio.addEventListener("change", () => {
+            audioAutoAttivo = toggleAudio.checked;
+            localStorage.setItem("audioAutoPolinomi", audioAutoAttivo);
+            if (audioAutoAttivo) {
+                leggiTesto("Lettura vocale automatica attivata.", true);
+            } else {
+                window.speechSynthesis?.cancel();
+            }
+        });
+    }
+
     // Eventi Esercizi
     document.getElementById("filtro-metodo")?.addEventListener("change", caricaEsercizioLocale);
     document.getElementById("btn-nuovo-esercizio")?.addEventListener("click", caricaEsercizioLocale);
+
     document.getElementById("btn-indizio")?.addEventListener("click", () => {
-        mostraFeedback(esercizioCorrente?.indizio || "Nessun indizio.", "alert-warning");
+        const testoIndizio = esercizioCorrente?.indizio || "Nessun indizio.";
+        mostraFeedback(
+            `<i class="fa-solid fa-lightbulb me-2"></i><strong>Indizio:</strong> ${testoIndizio}
+             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill ms-2"
+                     onclick="leggiTesto(this.dataset.testo, true)"
+                     data-testo="${testoIndizio.replace(/"/g, '&quot;')}"
+                     aria-label="Ascolta indizio ad alta voce">
+                 <i class="fa-solid fa-volume-high"></i> Ascolta
+             </button>`,
+            "alert-warning"
+        );
+        leggiTesto(`Indizio: ${testoIndizio}`);
     });
-   document.getElementById("btn-soluzione")?.addEventListener("click", () => {
+
+    document.getElementById("btn-soluzione")?.addEventListener("click", () => {
         const sol = esercizioCorrente?.soluzione || "";
-        mostraFeedback(`Soluzione corretta: <strong>\\(${sol}\\)</strong>`, "alert-info");
+        mostraFeedback(
+            `<i class="fa-solid fa-eye me-2"></i>Soluzione corretta: <strong>\\(${sol}\\)</strong>
+             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill ms-2"
+                     onclick="leggiTesto(this.dataset.testo, true)"
+                     data-testo="La soluzione corretta è ${sol.replace(/"/g, '&quot;')}"
+                     aria-label="Ascolta soluzione ad alta voce">
+                 <i class="fa-solid fa-volume-high"></i> Ascolta
+             </button>`,
+            "alert-info"
+        );
+        leggiTesto(`La soluzione corretta è: ${sol}`);
     });
 
     // Selettore Difficoltà (Base / Medio / Avanzato)
@@ -515,14 +554,20 @@ function verificaRisposta() {
             `<i class="fa-solid fa-circle-check me-2"></i>Esatto! Ottimo lavoro: \\(${input}\\)`,
             "alert-success"
         );
+        leggiTesto(`Esatto! Ottimo lavoro: ${input}`);
     } else {
         scoreKo++;
         document.getElementById("score-ko").textContent = scoreKo;
         const msgUtente = input ? `\\(${input}\\)` : `<em>(vuoto)</em>`;
+        const extraSuggerimento = esercizioCorrente.metodo === "totale"
+            ? " Controlla segni, esponenti e assicurati di aver raccolto il <strong>M.C.D. completo</strong> (sia i numeri che le lettere)."
+            : " Controlla segni, numeri, esponenti o fattori.";
+
         mostraFeedback(
-            `<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto ${msgUtente}. Controlla segni, esponenti o fattori.`,
+            `<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto ${msgUtente}.${extraSuggerimento}`,
             "alert-danger"
         );
+        leggiTesto(`Non proprio. Hai scritto ${input || "niente"}.${extraSuggerimento.replace(/<[^>]+>/g, "")}`);
     }
 }
 
@@ -1239,4 +1284,38 @@ function scaricaCsvTest() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+}
+
+/* ==================== ACCESSIBILITÀ / LETTURA VOCALE ==================== */
+let audioAutoAttivo = false;
+
+function latexToVoce(testo) {
+    return String(testo)
+        .replace(/\\\(|\\\)|\$\$/g, " ")
+        .replace(/\\text\{([^}]+)\}/g, "$1")
+        .replace(/\\big/g, " ")
+        .replace(/\\;/g, ", ")
+        .replace(/\\cdot/g, " per ")
+        .replace(/\\pm/g, " più o meno ")
+        .replace(/\^2/g, " alla seconda ")
+        .replace(/\^3/g, " alla terza ")
+        .replace(/\^(\d+)/g, " alla $1 ")
+        .replace(/\(/g, " aperta parentesi ")
+        .replace(/\)/g, " chiusa parentesi ")
+        .replace(/-/g, " meno ")
+        .replace(/\+/g, " più ")
+        .replace(/=/g, " uguale ")
+        .replace(/\\/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function leggiTesto(testo, forza = false) {
+    if (!("speechSynthesis" in window)) return;
+    if (!forza && !audioAutoAttivo) return;
+    window.speechSynthesis.cancel(); // interrompe eventuali letture in corso
+    const msg = new SpeechSynthesisUtterance(latexToVoce(testo));
+    msg.lang = "it-IT";
+    msg.rate = 0.92;
+    window.speechSynthesis.speak(msg);
 }
