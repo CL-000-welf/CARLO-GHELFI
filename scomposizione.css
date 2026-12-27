@@ -154,25 +154,35 @@ mjx-container {
 /* === Stile dedicato alla stampa, nel PDF si vede solo il riepilogo pulito (niente navbar, niente tab, niente footer) === */
 .mega-menu-dropdown {
 @media print {
-    header,
-    nav,
-    footer,
-    .nav-tabs,
-    .d-print-none {
+    #site-header,
+    #site-footer,
+    #mainTab,
+    .d-print-none,
+    main > .d-flex {
         display: none !important;
     }
 
-    body {
+    body,
+    .bg-light {
         background: #ffffff !important;
         padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    main {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    #test .card {
+        border: none !important;
+        box-shadow: none !important;
     }
 
     #test-risultato {
-        box-shadow: none !important;
-        border: none !important;
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
     }
 }
-
