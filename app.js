@@ -128,22 +128,45 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("btn-test-stampa")?.addEventListener("click", () => window.print());
 });
 
-/* ==================== SEZIONE TEORIA ==================== */
+/* ==================== SEZIONE TEORIA (CON ZOOM E AUDIO) ==================== */
 function renderTeoria() {
     const container = document.getElementById("teoria-container");
     if (!container) return;
-    container.innerHTML = db.teoria.map(item => `
+
+    container.innerHTML = db.teoria.map(item => {
+        const testoCompletoCard = `${item.titolo}. ${item.descrizione}. Formula: ${item.formula}. Esempio: ${item.esempio}`;
+        const formulaPulita = String(item.formula || "").replace(/^\$\$|\$\$$/g, "").trim();
+
+        return `
         <div class="col-12 col-md-6">
             <div class="card h-100 shadow-sm border-0 teoria-card">
                 <div class="card-body">
-                    <h5 class="card-title text-navy fw-bold">${item.titolo}</h5>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="card-title text-navy fw-bold mb-0">${item.titolo}</h5>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0"
+                                onclick="leggiTesto(this.dataset.testo, true)"
+                                data-testo="${testoCompletoCard.replace(/"/g, '&quot;')}"
+                                aria-label="Ascolta ${item.titolo}">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
                     <p class="card-text text-muted small">${item.descrizione}</p>
-                    <div class="formula-badge">${item.formula}</div>
+                    <div class="formula-badge formula-zoomable"
+                         role="button"
+                         tabindex="0"
+                         title="Clicca per ingrandire la formula"
+                         data-formula="${formulaPulita.replace(/"/g, '&quot;')}"
+                         data-titolo="${String(item.titolo || "").replace(/"/g, '&quot;')}"
+                         onclick="apriZoomFormula(this.dataset.formula, this.dataset.titolo)">
+                        ${item.formula}
+                    </div>
                     <p class="mb-0 small"><strong>Esempio:</strong> ${item.esempio}</p>
                 </div>
             </div>
         </div>
-    `).join("");
+        `;
+    }).join("");
 
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
 }
@@ -1044,7 +1067,7 @@ function collegaMicrofono(config) {
             btnMic.classList.add("listening");
             btnMic.innerHTML = `<i class="fa-solid fa-stop"></i><span class="d-none d-sm-inline ms-1">Stop</span>`;
             if (status) {
-                status.textContent = "Sto ascoltando... parla pure e premi Stop quando hai finito.";
+                status.innerHTML = `<i class="fa-solid fa-circle-dot fa-fade me-1"></i>Ti sto ascoltando... <strong>premi Stop quando hai finito</strong> <span class="fw-normal text-muted d-block d-sm-inline">(es: <em>"20 x aperta parentesi x meno 1 chiusa parentesi"</em> oppure <em>"x alla seconda meno 4"</em>)</span>`;
                 status.classList.remove("d-none");
             }
         } catch (err) {
