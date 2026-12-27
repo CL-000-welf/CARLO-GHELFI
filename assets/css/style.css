@@ -132,30 +132,41 @@ body {
   color: var(--brand-navy) !important;
 }
 
-/* Footer istituzionale */
-.site-footer {
-  background-color: #ffffff;
-  border-top: 1px solid var(--border-color);
+/* Footer istituzionale scuro, separato nettamente dal corpo della pagina */
+.wiki-footer {
+    background-color: var(--brand-navy-dark);
+    color: rgba(255, 255, 255, 0.82);
+    border-top: 3px solid var(--brand-gold);
+    margin-top: 4rem;
 }
 
-/* Footer stile accademico / Wikipedia */
-.wiki-footer {
-    background-color: #f4f5f6;
-    border-top: 1px solid #d9dde2;
-    color: #333a42;
+.wiki-footer .text-navy {
+    color: #ffffff !important;
+}
+
+.wiki-footer .text-muted {
+    color: rgba(255, 255, 255, 0.68) !important;
 }
 
 .wiki-footer-links li {
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.4rem;
 }
 
-.wiki-footer-links a {
-    color: #163a52;
+.wiki-footer-links a,
+.wiki-footer a {
+    color: rgba(255, 255, 255, 0.88);
     text-decoration: none;
 }
 
-.wiki-footer-links a:hover {
+.wiki-footer-links a:hover,
+.wiki-footer a:hover {
+    color: #ffffff;
     text-decoration: underline;
+}
+
+.wiki-footer hr {
+    border-color: rgba(255, 255, 255, 0.18);
+    opacity: 1;
 }
 
 /* Contenuto pagine legali in stile editoriale/accademico */
