@@ -63,6 +63,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Salva sempre il profilo attivo
     localStorage.setItem("profiloDidattico", profilo);
+    // Colore automatico in base alla modalità (Standard / BES / Sostegno)
+    document.body.classList.add(`tema-${profilo}`);
 
     // Espone una variabile globale comoda per app.js e i futuri laboratori
     window.PROFILO_DIDATTICO = profilo;
