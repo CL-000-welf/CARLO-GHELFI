@@ -355,7 +355,7 @@ body[data-profilo="tutor"] {
 /* Elementi che cambiano colore automaticamente in base al profilo */
 .topic-active,
 .teoria-card {
-    border-left: 4px solid var(--accent-color);
+    border-left: 4px solid var(--accent-color) !important;
 }
 
 .text-navy {
