@@ -269,3 +269,25 @@ body.tema-tutor .form-check-input:checked {
     background-color: #0d6efd !important;
     border-color: #0d6efd !important;
 }
+
+/* Protezione colori fissi nella pagina di scelta modalita.html */
+.card-standard {
+    border-left: 4px solid #163a52 !important;
+}
+.card-standard .badge-standard {
+    background-color: #e9eff4 !important;
+    color: #163a52 !important;
+}
+.card-standard .icona-standard,
+.card-standard .titolo-standard {
+    color: #163a52 !important;
+}
+.card-standard .btn-standard {
+    color: #163a52 !important;
+    border-color: #163a52 !important;
+    background-color: transparent !important;
+}
+.card-standard .btn-standard:hover {
+    background-color: #163a52 !important;
+    color: #ffffff !important;
+}
