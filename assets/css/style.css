@@ -291,3 +291,46 @@ body.tema-tutor .form-check-input:checked {
     background-color: #163a52 !important;
     color: #ffffff !important;
 }
+
+/* ==================== HEADER ARDESIA (A) + FOOTER CHIARO (C) ==================== */
+/* Header scuro in ardesia accademica */
+header,
+.navbar,
+nav.navbar {
+    background-color: #2c353d !important;
+    border-bottom: 1px solid #3f4b56 !important;
+}
+header .navbar-brand,
+header .nav-link,
+.navbar .navbar-brand,
+.navbar .nav-link {
+    color: #f8f9fa !important;
+}
+header .nav-link:hover,
+.navbar .nav-link:hover {
+    color: #cbd5e1 !important;
+}
+
+/* Footer chiaro editoriale */
+footer,
+.wiki-footer {
+    background-color: #f1f3f5 !important;
+    color: #495057 !important;
+    border-top: 2px solid #dee2e6 !important;
+}
+footer h5,
+footer h6,
+footer .text-navy,
+footer strong,
+footer .footer-brand {
+    color: #212529 !important;
+}
+footer a {
+    color: #495057 !important;
+}
+footer a:hover {
+    color: #163a52 !important;
+    text-decoration: underline !important;
+}
+
+
