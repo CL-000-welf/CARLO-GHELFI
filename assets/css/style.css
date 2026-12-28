@@ -316,22 +316,35 @@ header .nav-link:hover,
 /* --------------------------------------------------------------------------
    6. TEMI DINAMICI PER PROFILO DIDATTICO
    -------------------------------------------------------------------------- */
-body.tema-standard {
-    --accent-color: #163a52;
-    --accent-hover: #0f293a;
-    --accent-soft: #e9eff4;
+:root,
+body.tema-standard,
+body[data-profilo="standard"] {
+    --accent-color: #1E3A5F;
+    --accent-hover: #152B47;
+    --accent-soft: #EEF2F6;
+    --accent-border: #C7D4E2;
+    --accent-text: #1E3A5F;
+    --accent: var(--accent-color);
 }
 
-body.tema-bes {
-    --accent-color: #198754;
-    --accent-hover: #157347;
-    --accent-soft: #e8f5ee;
+body.tema-bes,
+body[data-profilo="bes"] {
+    --accent-color: #1B8A5A;
+    --accent-hover: #146E47;
+    --accent-soft: #EAF6F0;
+    --accent-border: #BCE2D0;
+    --accent-text: #146E47;
+    --accent: var(--accent-color);
 }
 
-body.tema-tutor {
-    --accent-color: #0d6efd;
-    --accent-hover: #0b5ed7;
-    --accent-soft: #e7f1ff;
+body.tema-tutor,
+body[data-profilo="tutor"] {
+    --accent-color: #1D6FD6;
+    --accent-hover: #1558AD;
+    --accent-soft: #EAF2FD;
+    --accent-border: #BCD5F7;
+    --accent-text: #1558AD;
+    --accent: var(--accent-color);
 }
 
 /* Barra di avanzamento del Test */
@@ -442,7 +455,7 @@ body.tema-tutor .form-check-input:checked {
 
 /* DA SISTEMARE Se Test e Conferma → sono ancora blu
 Probabilmente hanno una classe Bootstrap come bg-navy oppure un colore inline nel file scomposizione.html */
-.card-standard {
+
 .bg-navy {
     background-color: var(--accent-color) !important;
 }
