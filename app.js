@@ -1607,14 +1607,15 @@ function scaricaCsvTest() {
 function condividiTestWhatsApp() {
     if (!testDomande.length) return;
     const diff = document.getElementById("test-difficolta")?.value || "medio";
-    const urlSfida = `https://carloghelfi.it/scomposizione.html?tab=test&diff=${encodeURIComponent(diff)}`;
+    const num = testDomande.length;
+    const urlSfida = `https://carloghelfi.it/scomposizione.html?tab=test&diff=${encodeURIComponent(diff)}&n=${num}`;
 
     const percentuale = Math.round((testCorretti / testDomande.length) * 100);
     const fraseSfida = percentuale >= 80
         ? "Riesci a battermi? Accetta la sfida qui:"
         : "Proviamo a fare di meglio! Ecco la sfida:";
 
-    const messaggio = `Ho fatto ${testCorretti}/${testDomande.length} nel test di Scomposizione di Polinomi (livello ${diff}) su carloghelfi.it! 🎯\n${fraseSfida}\n${urlSfida}`;
+    const messaggio = `Ho fatto ${testCorretti}/${testDomande.length} nel test di Scomposizione di Polinomi (livello ${diff}) su carloghelfi.it!\n${fraseSfida}\n${urlSfida}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
 }
 
@@ -1644,8 +1645,61 @@ function formattaMatematicaPerWhatsApp(latex) {
 
 function condividiEsercizioWhatsApp() {
     if (!esercizioCorrente) return;
-    const urlPagina = "https://carloghelfi.it/scomposizione.html";
+    const params = new URLSearchParams({
+        tab: "esercizi",
+        metodo: esercizioCorrente.metodo || "",
+        poli: esercizioCorrente.polinomio || "",
+        sol: esercizioCorrente.soluzione || "",
+        indizio: esercizioCorrente.indizio || ""
+    });
+    const urlEsercizio = `https://carloghelfi.it/scomposizione.html?${params.toString()}`;
     const polinomioPulito = formattaMatematicaPerWhatsApp(esercizioCorrente.polinomio);
-    const messaggio = `Riesci a scomporre questo polinomio o mi dai una mano? 🤔\n\n${polinomioPulito}\n\nLaboratorio: ${urlPagina}`;
+    const messaggio = `Riesci a scomporre questo polinomio o mi dai una mano?\n\n${polinomioPulito}\n\nApri questo esercizio:\n${urlEsercizio}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
+}
+
+function apriDaUrlCondiviso() {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+
+    // 1. Se arriva da un link "Condividi / Sfida" di fine Test
+    if (tab === "test") {
+        const diff = params.get("diff");
+        const num = params.get("n");
+        if (diff) {
+            const selDiff = document.getElementById("test-difficolta");
+            if (selDiff) selDiff.value = diff;
+        }
+        if (num) {
+            const selNum = document.getElementById("test-num-domande");
+            if (selNum) selNum.value = num;
+        }
+        const testTabBtn = document.getElementById("test-tab");
+        if (testTabBtn && window.bootstrap?.Tab) {
+            new bootstrap.Tab(testTabBtn).show();
+        }
+        caricaEsercizioLocale();
+        return;
+    }
+
+    // 2. Se arriva da un link "Aiuto / Sfida" di un singolo esercizio
+    const poliCondiviso = params.get("poli");
+    const solCondivisa = params.get("sol");
+    if (poliCondiviso && solCondivisa) {
+        esercizioCorrente = {
+            metodo: params.get("metodo") || "esercizio_condiviso",
+            polinomio: poliCondiviso,
+            soluzione: solCondivisa,
+            indizio: params.get("indizio") || "Prova a riconoscere il metodo di scomposizione adatto."
+        };
+        const esTabBtn = document.getElementById("esercizi-tab");
+        if (esTabBtn && window.bootstrap?.Tab) {
+            new bootstrap.Tab(esTabBtn).show();
+        }
+        mostraEsercizio(esercizioCorrente);
+        return;
+    }
+
+    // 3. Apertura normale
+    caricaEsercizioLocale();
 }
