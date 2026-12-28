@@ -1699,30 +1699,39 @@ function formattaMatematicaPerWhatsApp(latex) {
 async function condividiEsercizioWhatsApp() {
     if (!esercizioCorrente) return;
 
-    const profiloAttivo = document.body.dataset.profilo || "standard";
-    const params = new URLSearchParams({
-        profilo: profiloAttivo,
-        tab: "esercizi",
-        metodo: esercizioCorrente.metodo || "",
-        poli: esercizioCorrente.polinomio || "",
-        sol: esercizioCorrente.soluzione || "",
-        indizio: esercizioCorrente.indizio || ""
-    });
-
-    let urlEsercizio = `https://carloghelfi.it/scomposizione.html?${params.toString()}`;
+    let urlEsercizio = "";
 
     try {
-        const res = await fetch("https://api.carloghelfi.it/shorten", {
+        const res = await fetch("https://api.carloghelfi.it/short", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url: urlEsercizio })
+            body: JSON.stringify({
+                metodo: esercizioCorrente.metodo || "",
+                polinomio: esercizioCorrente.polinomio || "",
+                soluzione: esercizioCorrente.soluzione || "",
+                indizio: esercizioCorrente.indizio || ""
+            })
         });
         if (res.ok) {
             const data = await res.json();
-            if (data.shortUrl) urlEsercizio = data.shortUrl;
+            if (data.id) {
+                urlEsercizio = `https://carloghelfi.it/s/${encodeURIComponent(data.id)}`;
+            }
         }
     } catch (err) {
-        console.warn("Shortener non disponibile, uso link completo:", err);
+        console.warn("Errore creazione short-link:", err);
+    }
+
+    // Fallback all'URL completo solo se lo short-link non risponde
+    if (!urlEsercizio) {
+        const params = new URLSearchParams({
+            tab: "esercizi",
+            metodo: esercizioCorrente.metodo || "",
+            poli: esercizioCorrente.polinomio || "",
+            sol: esercizioCorrente.soluzione || "",
+            indizio: esercizioCorrente.indizio || ""
+        });
+        urlEsercizio = `https://carloghelfi.it/scomposizione.html?${params.toString()}`;
     }
 
     const polinomioPulito = formattaMatematicaPerWhatsApp(esercizioCorrente.polinomio);
@@ -1740,11 +1749,33 @@ function attivaTabSicura(tabId) {
     }
 }
 
-function apriDaUrlCondiviso() {
+async function apriDaUrlCondiviso() {
     const params = new URLSearchParams(window.location.search);
+    const shortId = params.get("s");
     const tab = params.get("tab");
 
-    // 1. Se arriva da un link "Condividi / Sfida" di fine Test
+    // 1. Se arriva da uno short-link WhatsApp (?s=XXXXX)
+    if (shortId) {
+        try {
+            const res = await fetch(`https://api.carloghelfi.it/s/${encodeURIComponent(shortId)}?json=1`);
+            if (res.ok) {
+                const data = await res.json();
+                esercizioCorrente = {
+                    metodo: data.metodo || "esercizio_condiviso",
+                    polinomio: data.polinomio || "",
+                    soluzione: data.soluzione || "",
+                    indizio: data.indizio || "Prova a riconoscere il metodo di scomposizione adatto."
+                };
+                attivaTabSicura("esercizi-tab");
+                mostraEsercizio(esercizioCorrente);
+                return;
+            }
+        } catch (err) {
+            console.warn("Errore recupero short-link:", err);
+        }
+    }
+
+    // 2. Se arriva da un link "Condividi / Sfida" di fine Test
     if (tab === "test") {
         const diff = params.get("diff");
         const num = params.get("n");
@@ -1761,7 +1792,7 @@ function apriDaUrlCondiviso() {
         return;
     }
 
-    // 2. Se arriva da un link "Aiuto / Sfida" di un singolo esercizio
+    // 3. Fallback: se arriva da un vecchio link lungo (?poli=...&sol=...)
     const poliCondiviso = params.get("poli");
     const solCondivisa = params.get("sol");
     if (poliCondiviso && solCondivisa) {
@@ -1774,11 +1805,6 @@ function apriDaUrlCondiviso() {
         attivaTabSicura("esercizi-tab");
         mostraEsercizio(esercizioCorrente);
         return;
-    }
-
-    // 3. Se c'è solo ?tab=esercizi senza polinomio specifico
-    if (tab === "esercizi") {
-        attivaTabSicura("esercizi-tab");
     }
 
     // 4. Apertura normale
