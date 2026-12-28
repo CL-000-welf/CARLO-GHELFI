@@ -3,6 +3,87 @@
    Mobile-First | Architettura temi: Standard (Navy) / BES (Verde) / Tutor (Azzurro)
    ========================================================================== */
 
+/* === VARIABILI PROFILO (Default: Standard) === */
+:root,
+body[data-profilo="standard"] {
+  --accent: #1E3A5F;
+  --accent-hover: #152B47;
+  --accent-soft: #EEF2F6;
+  --accent-border: #C7D4E2;
+  --accent-text: #1E3A5F;
+}
+
+body[data-profilo="bes"] {
+  --accent: #1B8A5A;
+  --accent-hover: #146E47;
+  --accent-soft: #EAF6F0;
+  --accent-border: #BCE2D0;
+  --accent-text: #146E47;
+}
+
+body[data-profilo="tutor"] {
+  --accent: #1D6FD6;
+  --accent-hover: #1558AD;
+  --accent-soft: #EAF2FD;
+  --accent-border: #BCD5F7;
+  --accent-text: #1558AD;
+}
+
+/* === 1. CARD ARGOMENTI (studenti.html) === */
+.argomento-card.disponibile,
+.card-argomento:not(.in-arrivo) {
+  border-left: 4px solid var(--accent) !important;
+}
+
+/* === 2. CARD DI TEORIA === */
+.teoria-card,
+.card-teoria {
+  border-left: 4px solid var(--accent) !important;
+}
+
+/* === 3. TABS (Teoria / Esercizi / Test) E BOTTONI PRINCIPALI === */
+.tab-btn.active,
+.btn-tab.active,
+.nav-pill.active,
+.btn-primary-lab,
+#btnNuovoEsercizio,
+#btnVerifica,
+#btnIniziaTest,
+#btnConfermaTest,
+.btn-difficolta.active {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+.tab-btn.active:hover,
+.btn-primary-lab:hover,
+#btnNuovoEsercizio:hover,
+#btnVerifica:hover,
+#btnIniziaTest:hover,
+#btnConfermaTest:hover {
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+
+/* === 4. ICONE AUDIO, BADGE PROFILO E BARRA PROGRESSO TEST === */
+.btn-audio-inline,
+.icon-audio {
+  color: var(--accent) !important;
+}
+
+.badge-profilo-attivo {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+  border: 1px solid var(--accent-border) !important;
+}
+
+.progress-bar-test,
+#testProgressBar {
+  background-color: var(--accent) !important;
+}
+
+
 /* --------------------------------------------------------------------------
    1. VARIABILI GLOBALI & PALETTE
    -------------------------------------------------------------------------- */
