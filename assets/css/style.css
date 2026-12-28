@@ -1,151 +1,171 @@
 /* ==========================================================================
-   CARLOGHELFI.IT - Foglio di stile istituzionale & corporate (Mobile-First)
+   CARLOGHELFI.IT - Foglio di stile istituzionale & piattaforma inclusiva
+   Mobile-First | Architettura temi: Standard (Navy) / BES (Verde) / Tutor (Azzurro)
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. VARIABILI GLOBALI & PALETTE
+   -------------------------------------------------------------------------- */
 :root {
-  --bg-page: #f8f9fa;
-  --surface-white: #ffffff;
-  --text-primary: #1a202c;
-  --text-secondary: #4a5568;
-  --brand-navy: #163a52;
-  --brand-navy-dark: #0f293a;
-  --brand-accent: #1e4e68;
-  --brand-gold: #8c6d3f;
-  --border-color: #e2e8f0;
+    /* Superfici e tipografia */
+    --bg-page: #f8f9fa;
+    --surface-white: #ffffff;
+    --text-primary: #1a202c;
+    --text-secondary: #4a5568;
+    --border-color: #e2e8f0;
+
+    /* Colori istituzionali fissi */
+    --brand-navy: #163a52;
+    --brand-navy-dark: #0f293a;
+    --brand-accent: #1e4e68;
+    --brand-gold: #8c6d3f;
+
+    /* Cornice neutra accademica (Proposta A: Ardesia) */
+    --chrome-header-bg: #2c353d;
+    --chrome-header-border: #3f4b56;
+    --chrome-footer-bg: #232a31;
+    --chrome-footer-border: #64748b;
+    --chrome-text: rgba(255, 255, 255, 0.85);
+    --chrome-text-muted: rgba(255, 255, 255, 0.65);
+
+    /* Accent dinamico di default (Profilo Standard) */
+    --accent-color: #163a52;
+    --accent-hover: #0f293a;
+    --accent-soft: #e9eff4;
 }
 
+/* --------------------------------------------------------------------------
+   2. BASE & TIPOGRAFIA
+   -------------------------------------------------------------------------- */
 body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
 }
 
 .font-editorial {
-  font-family: 'Newsreader', Georgia, serif;
+    font-family: 'Newsreader', Georgia, serif;
 }
 
 .font-mono-label {
-  font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', monospace;
 }
 
 .main-wrapper {
-  max-width: 920px;
+    max-width: 920px;
 }
 
 /* Foto profilo istituzionale */
 .profile-avatar {
-  width: 118px;
-  height: 118px;
-  object-fit: cover;
-  border: 3px solid #ffffff;
-  box-shadow: 0 4px 14px rgba(22, 58, 82, 0.12);
+    width: 118px;
+    height: 118px;
+    object-fit: cover;
+    border: 3px solid #ffffff;
+    box-shadow: 0 4px 14px rgba(22, 58, 82, 0.12);
 }
 
 /* Intestazioni di sezione */
 .section-eyebrow {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--brand-navy);
-  display: block;
-  margin-bottom: 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--brand-navy);
+    display: block;
+    margin-bottom: 0.4rem;
 }
 
 .section-title {
-  font-family: 'Newsreader', Georgia, serif;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 1.25rem;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1.25rem;
 }
 
-/* Card istituzionali */
+/* --------------------------------------------------------------------------
+   3. CARD, BOX & LINK
+   -------------------------------------------------------------------------- */
 .corp-card {
-  background-color: var(--surface-white);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    background-color: var(--surface-white);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .corp-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -8px rgba(22, 58, 82, 0.08);
-  border-color: rgba(22, 58, 82, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -8px rgba(22, 58, 82, 0.08);
+    border-color: rgba(22, 58, 82, 0.3);
 }
 
-/* Box vantaggio consulenza */
 .value-box {
-  background-color: #ffffff;
-  border-left: 4px solid var(--brand-navy);
-  border-top: 1px solid var(--border-color);
-  border-right: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
-  border-radius: 0 12px 12px 0;
+    background-color: #ffffff;
+    border-left: 4px solid var(--brand-navy);
+    border-top: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 0 12px 12px 0;
 }
 
-/* Link portfolio */
 .portfolio-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--brand-navy);
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 0.9rem;
-  padding: 0.25rem 0;
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.15s ease, color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--brand-navy);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .portfolio-link:hover {
-  color: var(--brand-navy-dark);
-  border-bottom-color: var(--brand-navy);
+    color: var(--brand-navy-dark);
+    border-bottom-color: var(--brand-navy);
 }
 
-/* Pulsanti brand */
-.btn-navy {
-  background-color: var(--brand-navy);
-  color: #ffffff;
-  border-color: var(--brand-navy);
+/* --------------------------------------------------------------------------
+   4. HEADER & FOOTER ACCADEMICI (Proposta A: Ardesia neutra)
+   -------------------------------------------------------------------------- */
+header .navbar,
+nav.navbar {
+    background-color: var(--chrome-header-bg);
+    border-bottom: 1px solid var(--chrome-header-border);
 }
 
-.btn-navy:hover {
-  background-color: var(--brand-navy-dark);
-  color: #ffffff;
-  border-color: var(--brand-navy-dark);
+header .navbar-brand,
+header .nav-link,
+.navbar .navbar-brand,
+.navbar .nav-link {
+    color: #f8f9fa;
 }
 
-.btn-outline-navy {
-  color: var(--brand-navy);
-  border-color: var(--brand-navy);
+header .nav-link:hover,
+.navbar .nav-link:hover {
+    color: #cbd5e1;
 }
 
-.btn-outline-navy:hover {
-  background-color: var(--brand-navy);
-  color: #ffffff;
-}
-
-.text-navy {
-  color: var(--brand-navy) !important;
-}
-
-/* Footer istituzionale scuro, separato nettamente dal corpo della pagina */
 .wiki-footer {
-    background-color: var(--brand-navy-dark);
-    color: rgba(255, 255, 255, 0.82);
-    border-top: 3px solid var(--brand-gold);
+    background-color: var(--chrome-footer-bg);
+    color: var(--chrome-text);
+    border-top: 3px solid var(--chrome-footer-border);
     margin-top: 4rem;
 }
 
-.wiki-footer .text-navy {
-    color: #ffffff !important;
+.wiki-footer .text-navy,
+.wiki-footer h5,
+.wiki-footer h6,
+.wiki-footer strong {
+    color: #f1f5f9 !important;
 }
 
-.wiki-footer .text-muted {
-    color: rgba(255, 255, 255, 0.68) !important;
+.wiki-footer .text-muted,
+.wiki-footer small {
+    color: var(--chrome-text-muted) !important;
 }
 
 .wiki-footer-links li {
@@ -169,7 +189,17 @@ body {
     opacity: 1;
 }
 
-/* Contenuto pagine legali in stile editoriale/accademico */
+/* Mega Menu */
+.mega-menu-dropdown {
+    left: 0 !important;
+    right: 0 !important;
+    margin-top: 0 !important;
+    border-top: 2px solid var(--chrome-header-bg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. CONTENUTO PAGINE LEGALI
+   -------------------------------------------------------------------------- */
 .legal-article {
     max-width: 820px;
     line-height: 1.7;
@@ -179,158 +209,128 @@ body {
 .legal-article h2 {
     font-size: 1.15rem;
     font-weight: 700;
-    color: #163a52;
+    color: var(--brand-navy);
     margin-top: 1.75rem;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid #e2e6ea;
 }
 
-/* Mega Menu */
-.mega-menu-dropdown {
-    left: 0 !important;
-    right: 0 !important;
-    margin-top: 0 !important;
-    border-top: 2px solid #163a52 !important;
+/* --------------------------------------------------------------------------
+   6. TEMI DINAMICI PER PROFILO DIDATTICO
+   -------------------------------------------------------------------------- */
+body.tema-standard {
+    --accent-color: #163a52;
+    --accent-hover: #0f293a;
+    --accent-soft: #e9eff4;
 }
 
-/* ==================== TEMI PER PROFILO DIDATTICO ==================== */
-/* Standard: rimane com'è (navy #163a52) */
-
-/* BES / DSA: Verde */
 body.tema-bes {
-    --bs-primary: #198754;
-    --bs-primary-rgb: 25, 135, 84;
-}
-body.tema-bes .topic-active,
-body.tema-bes .teoria-card {
-    border-left-color: #198754 !important;
-}
-body.tema-bes .text-navy {
-    color: #146c43 !important;
-}
-body.tema-bes .btn-navy,
-body.tema-bes .nav-pills .nav-link.active,
-body.tema-bes .btn-group .btn.active {
-    background-color: #198754 !important;
-    border-color: #198754 !important;
-    color: #ffffff !important;
-}
-body.tema-bes .btn-navy:hover,
-body.tema-bes .nav-pills .nav-link.active:hover {
-    background-color: #157347 !important;
-    border-color: #146c43 !important;
-}
-body.tema-bes .btn-outline-navy {
-    color: #198754 !important;
-    border-color: #198754 !important;
-}
-body.tema-bes .btn-outline-navy:hover {
-    background-color: #198754 !important;
-    color: #ffffff !important;
-}
-body.tema-bes .form-check-input:checked {
-    background-color: #198754 !important;
-    border-color: #198754 !important;
+    --accent-color: #198754;
+    --accent-hover: #157347;
+    --accent-soft: #e8f5ee;
 }
 
-/* Tutor / Sostegno: Azzurro */
 body.tema-tutor {
-    --bs-primary: #0d6efd;
-    --bs-primary-rgb: 13, 110, 253;
-}
-body.tema-tutor .topic-active,
-body.tema-tutor .teoria-card {
-    border-left-color: #0d6efd !important;
-}
-body.tema-tutor .text-navy {
-    color: #0a58ca !important;
-}
-body.tema-tutor .btn-navy,
-body.tema-tutor .nav-pills .nav-link.active,
-body.tema-tutor .btn-group .btn.active {
-    background-color: #0d6efd !important;
-    border-color: #0d6efd !important;
-    color: #ffffff !important;
-}
-body.tema-tutor .btn-navy:hover,
-body.tema-tutor .nav-pills .nav-link.active:hover {
-    background-color: #0b5ed7 !important;
-    border-color: #0a58ca !important;
-}
-body.tema-tutor .btn-outline-navy {
-    color: #0d6efd !important;
-    border-color: #0d6efd !important;
-}
-body.tema-tutor .btn-outline-navy:hover {
-    background-color: #0d6efd !important;
-    color: #ffffff !important;
-}
-body.tema-tutor .form-check-input:checked {
-    background-color: #0d6efd !important;
-    border-color: #0d6efd !important;
+    --accent-color: #0d6efd;
+    --accent-hover: #0b5ed7;
+    --accent-soft: #e7f1ff;
 }
 
-/* Protezione colori fissi nella pagina di scelta modalita.html */
+/* Elementi che cambiano colore automaticamente in base al profilo */
+.topic-active,
+.teoria-card {
+    border-left: 4px solid var(--accent-color);
+}
+
+.text-navy {
+    color: var(--accent-color) !important;
+}
+
+.btn-navy,
+.nav-pills .nav-link.active,
+.btn-group .btn.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+}
+
+.btn-navy:hover,
+.nav-pills .nav-link.active:hover,
+.btn-group .btn.active:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #ffffff;
+}
+
+.btn-outline-navy {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+    background-color: transparent;
+}
+
+.btn-outline-navy:hover {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+}
+
+body.tema-bes .form-check-input:checked,
+body.tema-tutor .form-check-input:checked {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+/* --------------------------------------------------------------------------
+   7. CLASSI FISSE (Indipendenti dal profilo attivo)
+   -------------------------------------------------------------------------- */
+/* Home: Profilo LinkedIn blu navy */
+.btn-linkedin-navy {
+    background-color: var(--brand-navy);
+    border-color: var(--brand-navy);
+    color: #ffffff;
+}
+
+.btn-linkedin-navy:hover {
+    background-color: var(--brand-navy-dark);
+    border-color: var(--brand-navy-dark);
+    color: #ffffff;
+}
+
+/* Home: grafichello.it grigio sobrio */
+.btn-grafichello {
+    color: #495057;
+    border-color: #adb5bd;
+    background-color: transparent;
+}
+
+.btn-grafichello:hover {
+    background-color: #495057;
+    border-color: #495057;
+    color: #ffffff;
+}
+
+/* Pagina modalita.html: card Standard sempre blu navy */
 .card-standard {
-    border-left: 4px solid #163a52 !important;
+    border-left: 4px solid var(--brand-navy);
 }
+
 .card-standard .badge-standard {
-    background-color: #e9eff4 !important;
-    color: #163a52 !important;
+    background-color: #e9eff4;
+    color: var(--brand-navy);
 }
+
 .card-standard .icona-standard,
 .card-standard .titolo-standard {
-    color: #163a52 !important;
+    color: var(--brand-navy);
 }
+
 .card-standard .btn-standard {
-    color: #163a52 !important;
-    border-color: #163a52 !important;
-    background-color: transparent !important;
+    color: var(--brand-navy);
+    border: 1px solid var(--brand-navy);
+    background-color: transparent;
 }
+
 .card-standard .btn-standard:hover {
-    background-color: #163a52 !important;
-    color: #ffffff !important;
+    background-color: var(--brand-navy);
+    color: #ffffff;
 }
-
-/* ==================== HEADER ARDESIA (A) + FOOTER CHIARO (C) ==================== */
-/* Header scuro in ardesia accademica */
-header,
-.navbar,
-nav.navbar {
-    background-color: #2c353d !important;
-    border-bottom: 1px solid #3f4b56 !important;
-}
-header .navbar-brand,
-header .nav-link,
-.navbar .navbar-brand,
-.navbar .nav-link {
-    color: #f8f9fa !important;
-}
-header .nav-link:hover,
-.navbar .nav-link:hover {
-    color: #cbd5e1 !important;
-}
-
-/* Footer chiaro editoriale */
-footer,
-.wiki-footer {
-    background-color: #f1f3f5 !important;
-    color: #495057 !important;
-    border-top: 2px solid #dee2e6 !important;
-}
-footer h5,
-footer h6,
-footer .text-navy,
-footer strong,
-footer .footer-brand {
-    color: #212529 !important;
-}
-footer a {
-    color: #495057 !important;
-}
-footer a:hover {
-    color: #163a52 !important;
-    text-decoration: underline !important;
-}
-
-
