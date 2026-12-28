@@ -362,6 +362,30 @@
                                         Conferma <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </button>
                                 </div>
+                                <!-- Toggle lettura vocale automatica anche nel Test -->
+                                <div class="d-flex align-items-center justify-content-end gap-2 mb-2">
+                                  <label class="form-check-label small" for="toggleLetturaTest">
+                                    <i class="fa-solid fa-volume-high"></i> Lettura automatica
+                                  </label>
+                                  <input class="form-check-input" type="checkbox" id="toggleLetturaTest">
+                                </div>
+                                
+                                <!-- Box di conferma risposta interpretata -->
+                                <div id="boxConfermaRispostaTest" class="card p-3 mt-3 d-none" style="border-left: 4px solid var(--accent); background: var(--accent-soft);">
+                                  <p class="mb-2 fw-semibold">
+                                    Vuoi inviare questa risposta oppure modificarla?
+                                  </p>
+                                  <div id="previewLatexTest" class="p-2 mb-2 bg-white border rounded text-center fs-5"></div>
+                                  <input type="text" id="inputModificaLatexTest" class="form-control mb-3" placeholder="Es: (x+2)^3">
+                                  <div class="d-flex gap-2 justify-content-end">
+                                    <button type="button" id="btnTornaLavagnaTest" class="btn btn-outline-secondary">
+                                      Modifica / Riscrivi
+                                    </button>
+                                    <button type="button" id="btnInviaDefinitivoTest" class="btn btn-primary-lab">
+                                      Invia questa risposta →
+                                    </button>
+                                  </div>
+                                </div>
                             </div>
 
                             <div id="test-ocr-feedback" class="mt-2 small text-danger d-none"></div>
@@ -375,9 +399,9 @@
                             <h2 class="display-5 fw-bold text-navy mb-3" id="test-punteggio-finale">0 / 5</h2>
                             <div id="test-dettaglio-risposte" class="text-start mx-auto mb-4" style="max-width: 600px;"></div>
                            <div class="d-flex flex-wrap justify-content-center gap-2 d-print-none">
-                                <button type="button" class="btn btn-outline-success rounded-pill px-4" id="btn-test-csv">
+                              <!--  <button type="button" class="btn btn-outline-success rounded-pill px-4" id="btn-test-csv">
                                     <i class="fa-solid fa-file-csv me-2"></i>Scarica CSV
-                                </button>
+                                </button> -->
                                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" id="btn-test-stampa">
                                     <i class="fa-solid fa-print me-2"></i>Stampa / Salva PDF
                                 </button>
