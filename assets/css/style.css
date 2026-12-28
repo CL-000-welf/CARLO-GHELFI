@@ -133,8 +133,8 @@ body {
    -------------------------------------------------------------------------- */
 header .navbar,
 nav.navbar {
-    background-color: var(--chrome-header-bg);
-    border-bottom: 1px solid var(--chrome-header-border);
+    background-color: var(--chrome-header-bg) !important; /* vince su eventuali bg-dark/bg-navy di Bootstrap */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 header .navbar-brand,
@@ -152,7 +152,7 @@ header .nav-link:hover,
 .wiki-footer {
     background-color: var(--chrome-footer-bg);
     color: var(--chrome-text);
-    border-top: 3px solid var(--chrome-footer-border);
+    border-top: 1px solid rgba(255, 255, 255, 0.14); /* linea sottile ed elegante */
     margin-top: 4rem;
 }
 
@@ -187,6 +187,23 @@ header .nav-link:hover,
 .wiki-footer hr {
     border-color: rgba(255, 255, 255, 0.18);
     opacity: 1;
+}
+
+/* Separatori sottili nel footer (orizzontali su mobile, verticali su desktop) */
+.wiki-footer-col + .wiki-footer-col {
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .wiki-footer-col + .wiki-footer-col {
+        border-top: none;
+        padding-top: 0;
+        margin-top: 0;
+        border-left: 1px solid rgba(255, 255, 255, 0.10);
+        padding-left: 2rem;
+    }
 }
 
 /* Mega Menu */
@@ -234,6 +251,11 @@ body.tema-tutor {
     --accent-color: #0d6efd;
     --accent-hover: #0b5ed7;
     --accent-soft: #e7f1ff;
+}
+
+/* Barra di avanzamento del Test */
+.progress-bar {
+    background-color: var(--accent-color);
 }
 
 /* Elementi che cambiano colore automaticamente in base al profilo */
