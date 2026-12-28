@@ -1696,19 +1696,48 @@ function formattaMatematicaPerWhatsApp(latex) {
         .trim();
 }
 
-function condividiEsercizioWhatsApp() {
+async function condividiEsercizioWhatsApp() {
     if (!esercizioCorrente) return;
+
+    const profiloAttivo = document.body.dataset.profilo || "standard";
     const params = new URLSearchParams({
+        profilo: profiloAttivo,
         tab: "esercizi",
         metodo: esercizioCorrente.metodo || "",
         poli: esercizioCorrente.polinomio || "",
         sol: esercizioCorrente.soluzione || "",
         indizio: esercizioCorrente.indizio || ""
     });
-    const urlEsercizio = `https://carloghelfi.it/scomposizione.html?${params.toString()}`;
+
+    let urlEsercizio = `https://carloghelfi.it/scomposizione.html?${params.toString()}`;
+
+    try {
+        const res = await fetch("https://api.carloghelfi.it/shorten", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: urlEsercizio })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data.shortUrl) urlEsercizio = data.shortUrl;
+        }
+    } catch (err) {
+        console.warn("Shortener non disponibile, uso link completo:", err);
+    }
+
     const polinomioPulito = formattaMatematicaPerWhatsApp(esercizioCorrente.polinomio);
     const messaggio = `Riesci a scomporre questo polinomio o mi dai una mano?\n\n${polinomioPulito}\n\nApri questo esercizio:\n${urlEsercizio}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(messaggio)}`, "_blank", "noopener,noreferrer");
+}
+
+function attivaTabSicura(tabId) {
+    const tabBtn = document.getElementById(tabId);
+    if (!tabBtn) return;
+    if (window.bootstrap?.Tab) {
+        new bootstrap.Tab(tabBtn).show();
+    } else {
+        tabBtn.click();
+    }
 }
 
 function apriDaUrlCondiviso() {
@@ -1727,10 +1756,7 @@ function apriDaUrlCondiviso() {
             const selNum = document.getElementById("test-num-domande");
             if (selNum) selNum.value = num;
         }
-        const testTabBtn = document.getElementById("test-tab");
-        if (testTabBtn && window.bootstrap?.Tab) {
-            new bootstrap.Tab(testTabBtn).show();
-        }
+        attivaTabSicura("test-tab");
         caricaEsercizioLocale();
         return;
     }
@@ -1745,14 +1771,16 @@ function apriDaUrlCondiviso() {
             soluzione: solCondivisa,
             indizio: params.get("indizio") || "Prova a riconoscere il metodo di scomposizione adatto."
         };
-        const esTabBtn = document.getElementById("esercizi-tab");
-        if (esTabBtn && window.bootstrap?.Tab) {
-            new bootstrap.Tab(esTabBtn).show();
-        }
+        attivaTabSicura("esercizi-tab");
         mostraEsercizio(esercizioCorrente);
         return;
     }
 
-    // 3. Apertura normale
+    // 3. Se c'è solo ?tab=esercizi senza polinomio specifico
+    if (tab === "esercizi") {
+        attivaTabSicura("esercizi-tab");
+    }
+
+    // 4. Apertura normale
     caricaEsercizioLocale();
 }
