@@ -32,14 +32,16 @@ let micAttivo = false;
 
 /* ==================== INIZIALIZZAZIONE ==================== */
 document.addEventListener("DOMContentLoaded", async () => {
-    try {
-        const res = await fetch("data.json");
-        db = await res.json();
-        renderTeoria();
-        caricaEsercizioLocale();
-    } catch (err) {
-        console.error("Errore nel caricamento di data.json:", err);
-    }
+  document.body.setAttribute("data-profilo", PROFILO_ATTIVO);
+
+  try {
+    const res = await fetch("data.json");
+    db = await res.json();
+    renderTeoria();
+    caricaEsercizioLocale();
+  } catch (err) {
+    console.error("Errore nel caricamento di data.json:", err);
+  }
 
     // Accessibilità: interruttore Audio automatico
     const toggleAudio = document.getElementById("toggle-audio-auto");
