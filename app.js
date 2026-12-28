@@ -511,7 +511,166 @@ function mostraEsercizio(ex) {
     document.getElementById("feedback-box")?.classList.add("d-none");
     pulisciCanvas(canvas);
     resizeCanvas(canvas);
+    
+    // Richiama function aggiornaBoxTutor(ex)
+    aggiornaBoxTutor(ex);
+    
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
+}
+
+/* ==================== SUPPORTO DIDATTICO: PROFILO TUTOR / SOSTEGNO ==================== */
+const GUIDE_TUTOR = {
+    totale: {
+        regola: "Cerca il numero e la lettera con l'esponente più piccolo che dividono TUTTI i termini.",
+        passi: [
+            "1. Guarda i numeri davanti alla x e trova il loro M.C.D. (il divisore più grande comune).",
+            "2. Guarda le lettere: prendi quelle presenti in tutti i termini con l'esponente più piccolo.",
+            "3. Scrivi questo fattore davanti alla parentesi aperta.",
+            "4. Dentro la parentesi scrivi il risultato della divisione di ogni termine per il fattore raccolto."
+        ]
+    },
+    parziale: {
+        regola: "Dividi il polinomio in due coppie e raccogli qualcosa dentro ciascuna coppia.",
+        passi: [
+            "1. Fai un primo gruppo con i primi due termini e un secondo gruppo con gli altri due.",
+            "2. Raccogli il fattore comune nel primo gruppo e nel secondo gruppo.",
+            "3. Controlla che le due parentesi ottenute siano IDENTICHE.",
+            "4. Raccogli quella parentesi comune e metti nell'altra ciò che era rimasto fuori."
+        ]
+    },
+    differenza_quadrati: {
+        regola: "\\(A^2 - B^2 = (A - B)(A + B)\\)",
+        passi: [
+            "1. Controlla che ci siano solo due termini con il segno MENO in mezzo.",
+            "2. Fai la radice quadrata del primo termine (ottieni A) e del secondo (ottieni B).",
+            "3. Scrivi due parentesi: nella prima metti A - B, nella seconda metti A + B."
+        ]
+    },
+    quadrato_binomio: {
+        regola: "\\(A^2 \\pm 2AB + B^2 = (A \\pm B)^2\\)",
+        passi: [
+            "1. Trova i due termini che sono quadrati perfetti e fanne la radice quadrata (ottieni A e B).",
+            "2. Verifica che il termine centrale sia uguale al doppio del loro prodotto (2 · A · B).",
+            "3. Scrivi (A + B)² se il termine centrale è positivo, oppure (A - B)² se è negativo."
+        ]
+    },
+    cubo_binomio: {
+        regola: "\\(A^3 \\pm 3A^2B + 3AB^2 \\pm B^3 = (A \\pm B)^3\\)",
+        passi: [
+            "1. Conta i termini: devono essere 4.",
+            "2. Trova i due termini che sono cubi perfetti e fanne la radice cubica (ottieni A e B).",
+            "3. Guarda il segno del secondo e quarto termine: se sono entrambi meno, usa il meno.",
+            "4. Scrivi (A ± B)³."
+        ]
+    },
+    somma_diff_cubi: {
+        regola: "\\(A^3 \\pm B^3 = (A \\pm B)(A^2 \\mp AB + B^2)\\)",
+        passi: [
+            "1. Fai la radice cubica dei due termini (ottieni A e B).",
+            "2. Prima parentesi: scrivi A e B con lo stesso segno della traccia.",
+            "3. Seconda parentesi (falso quadrato): quadrato del primo, prodotto cambiato di segno, quadrato del secondo."
+        ]
+    },
+    trinomio_caratteristico: {
+        regola: "\\(x^2 + (p+q)x + (p \\cdot q) = (x+p)(x+q)\\)",
+        passi: [
+            "1. Guarda il numero senza x (il termine noto): è il PRODOTTO.",
+            "2. Guarda il numero davanti alla x: è la SOMMA.",
+            "3. Trova due numeri che moltiplicati diano il prodotto e sommati diano la somma.",
+            "4. Scrivi (x + primo numero)(x + secondo numero) rispettando i segni."
+        ]
+    },
+    trinomio_generalizzato: {
+        regola: "Spezza il termine in x usando due numeri con prodotto \\(A \\cdot C\\) e somma \\(B\\).",
+        passi: [
+            "1. Moltiplica il primo numero (A) per l'ultimo (C): questo è il prodotto.",
+            "2. Trova due numeri che moltiplicati diano A · C e sommati diano il numero centrale B.",
+            "3. Riscrivi il polinomio in 4 termini spezzando Bx con quei due numeri.",
+            "4. Esegui un raccoglimento parziale a due a due."
+        ]
+    },
+    ruffini: {
+        regola: "Trova un numero \\(r\\) che annulla il polinomio, poi dividi per \\((x - r)\\).",
+        passi: [
+            "1. Elenca i divisori del termine noto (sia positivi che negativi).",
+            "2. Sostituiscili uno alla volta al posto della x finché il risultato fa 0.",
+            "3. Costruisci la griglia di Ruffini con quel numero in basso a sinistra.",
+            "4. Il risultato è (x - numero trovato) moltiplicato per il polinomio abbassato di un grado."
+        ]
+    },
+    mcd_polinomi: {
+        regola: "Scomponi entrambi i polinomi e prendi solo i fattori COMUNI con l'esponente PIÙ PICCOLO.",
+        passi: [
+            "1. Scomponi in fattori il primo e il secondo polinomio.",
+            "2. Cerchia solo le parentesi che compaiono in ENTRAMBI.",
+            "3. Di ciascuna parentesi comune scegli quella con l'esponente minore."
+        ]
+    },
+    mcm_polinomi: {
+        regola: "Scomponi entrambi i polinomi e prendi fattori COMUNI e NON COMUNI con l'esponente PIÙ GRANDE.",
+        passi: [
+            "1. Scomponi in fattori il primo e il secondo polinomio.",
+            "2. Prendi tutte le parentesi diverse (sia comuni che non comuni), una sola volta.",
+            "3. Di ogni parentesi scegli quella con l'esponente maggiore."
+        ]
+    }
+};
+
+// Crea automaticamente il pannello azzurro sotto la traccia solo quando il profilo attivo è tutor
+function aggiornaBoxTutor(ex) {
+    // Mostra il supporto solo nel profilo Tutor / Sostegno
+    if (PROFILO_ATTIVO !== "tutor" || !ex) return;
+
+    const guida = GUIDE_TUTOR[ex.metodo];
+    if (!guida) return;
+
+    let box = document.getElementById("tutor-helper-box");
+    if (!box) {
+        const target = document.getElementById("polinomio-testo");
+        if (!target) return;
+        box = document.createElement("div");
+        box.id = "tutor-helper-box";
+        box.className = "alert alert-primary text-start mt-3 mb-3 border-0 shadow-sm";
+        target.insertAdjacentElement("afterend", box);
+    }
+
+    const passiHtml = guida.passi
+        .map(p => `<li class="mb-1">${p}</li>`)
+        .join("");
+
+    const testoVoce = `Regola: ${guida.regola.replace(/\\\(|\\\)/g, "").replace(/\\/g, "")}. Passaggi: ${guida.passi.join(" ")}`;
+
+    box.innerHTML = `
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div class="small">
+                <span class="badge bg-primary me-1"><i class="fa-solid fa-chalkboard-user me-1"></i>Guida Tutor</span>
+                <strong>Regola sempre visibile:</strong> ${guida.regola}
+            </div>
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0"
+                    onclick="leggiTesto(this.dataset.testo, true)"
+                    data-testo="${testoVoce.replace(/"/g, '&quot;')}"
+                    aria-label="Ascolta la regola e i passaggi">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+        <button type="button"
+                class="btn btn-sm btn-primary rounded-pill"
+                data-bs-toggle="collapse"
+                data-bs-target="#tutor-passi-collapse"
+                aria-expanded="false">
+            <i class="fa-solid fa-list-ol me-1"></i>Mostra / nascondi guida passo-passo
+        </button>
+        <div class="collapse mt-2" id="tutor-passi-collapse">
+            <div class="bg-white rounded p-2 px-3 small text-dark border">
+                <ul class="list-unstyled mb-0">${passiHtml}</ul>
+            </div>
+        </div>
+    `;
+
+    if (window.MathJax?.typesetPromise) {
+        MathJax.typesetPromise([box]).catch(err => console.warn(err));
+    }
 }
 
 /* ==================== CONFRONTO RISPOSTE & OCR ==================== */
