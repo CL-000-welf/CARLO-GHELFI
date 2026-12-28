@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scegli la modalità — Area Studenti | carloghelfi.it</title>
+    <meta name="theme-color" content="#163a52" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="scomposizione.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <!-- Header dinamico caricato da includes/layout.js -->
+    <div id="site-header"></div>
+
+    <main class="container my-4 my-md-5 flex-grow-1">
+        <div class="mb-3">
+            <a href="index.html" class="small text-decoration-none text-muted d-inline-block">
+                <i class="fa-solid fa-chevron-left me-1" style="font-size: 0.7rem;"></i>Home
+            </a>
+        </div>
+
+        <div class="text-center mb-4 mb-md-5">
+            <h1 class="h3 fw-bold text-navy mb-2">Come vuoi usare il laboratorio?</h1>
+            <p class="text-muted mb-0">
+                Scegli il profilo più adatto: potrai cambiarlo in qualsiasi momento con un clic.
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- 1. STANDARD -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 shadow-sm border-0 teoria-card">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-navy-soft text-navy">Autonomia</span>
+                            <i class="fa-solid fa-graduation-cap text-navy fs-3"></i>
+                        </div>
+                        <h2 class="h5 fw-bold text-navy mb-2">Percorso Standard</h2>
+                        <p class="text-muted small mb-3">
+                            Per studenti che lavorano in autonomia con verifica formale della scrittura matematica.
+                        </p>
+                        <ul class="small text-muted ps-3 mb-4 flex-grow-1">
+                            <li>Equivalenza algebrica (ordine dei fattori)</li>
+                            <li>Valutazione rigorosa di parentesi e segni</li>
+                            <li>Indizi e soluzioni su richiesta</li>
+                        </ul>
+                        <button type="button" class="btn btn-outline-navy rounded-pill w-100 fw-semibold"
+                                onclick="selezionaProfilo('standard')">
+                            Entra in Standard <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. BES / DSA -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 shadow-sm border-0 teoria-card" style="border-left-color: #198754 !important;">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-success-subtle text-success">Inclusivo</span>
+                            <i class="fa-solid fa-universal-access text-success fs-3"></i>
+                        </div>
+                        <h2 class="h5 fw-bold text-navy mb-2">Percorso BES / DSA</h2>
+                        <p class="text-muted small mb-2">
+                            Valorizza il procedimento e la comprensione rispetto alle sviste formali o di trascrizione.
+                        </p>
+                        <p class="small text-muted fst-italic mb-3">
+                            Rif.: Legge 170/2010 · D.M. 27/12/2012 (PDP)
+                        </p>
+                        <ul class="small text-muted ps-3 mb-4 flex-grow-1">
+                            <li>Tolleranza formale (es. parentesi dimenticate)</li>
+                            <li>Lettura vocale naturale e zoom formule</li>
+                            <li>Feedback costruttivo e non punitivo</li>
+                        </ul>
+                        <button type="button" class="btn btn-success rounded-pill w-100 fw-semibold"
+                                onclick="selezionaProfilo('bes')">
+                            Entra in BES / DSA <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. TUTOR / DOCENTE DI SOSTEGNO -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 shadow-sm border-0 teoria-card" style="border-left-color: #0d6efd !important;">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-primary-subtle text-primary">Guidato</span>
+                            <i class="fa-solid fa-chalkboard-user text-primary fs-3"></i>
+                        </div>
+                        <h2 class="h5 fw-bold text-navy mb-2">Tutor / Sostegno</h2>
+                        <p class="text-muted small mb-2">
+                            Pensato per docenti di sostegno (anche non specialisti di matematica) e tutor che affiancano lo studente.
+                        </p>
+                        <p class="small text-muted fst-italic mb-3">
+                            Rif.: Legge 104/1992 (PEI)
+                        </p>
+                        <ul class="small text-muted ps-3 mb-4 flex-grow-1">
+                            <li>Regola del metodo sempre visibile</li>
+                            <li>Guida passo-passo in italiano semplice</li>
+                            <li>Percorso graduale degli argomenti</li>
+                        </ul>
+                        <button type="button" class="btn btn-primary rounded-pill w-100 fw-semibold"
+                                onclick="selezionaProfilo('tutor')">
+                            Entra in Tutor <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer dinamico caricato da includes/layout.js -->
+    <div id="site-footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="includes/layout.js"></script>
+    <script>
+        function selezionaProfilo(profilo) {
+            localStorage.setItem("profiloDidattico", profilo);
+            if (profilo === "bes") {
+                localStorage.setItem("modalitaBesPolinomi", "true");
+            } else if (profilo === "standard") {
+                localStorage.setItem("modalitaBesPolinomi", "false");
+            }
+            window.location.href = "studenti.html?profilo=" + encodeURIComponent(profilo);
+        }
+    </script>
+</body>
+</html>
