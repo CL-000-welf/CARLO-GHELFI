@@ -347,13 +347,14 @@ body.tema-tutor .form-check-input:checked {
 }
 
 .card-standard .btn-standard {
-    color: var(--brand-navy);
+    background-color: var(--brand-navy);
     border: 1px solid var(--brand-navy);
-    background-color: transparent;
+    color: #ffffff;
 }
 
 .card-standard .btn-standard:hover {
-    background-color: var(--brand-navy);
+    background-color: var(--brand-navy-dark);
+    border-color: var(--brand-navy-dark);
     color: #ffffff;
 }
 
