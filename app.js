@@ -1,5 +1,5 @@
 /* ==================== CONFIGURAZIONE GLOBALE ==================== */
-const CLOUDFLARE_WORKER_URL = "https://scomposizione-ai.viacavallotti3.workers.dev";
+const CLOUDFLARE_WORKER_URL = "https://api.carloghelfi.it";
 
 let db = { teoria: [], esercizi: [] };
 let esercizioCorrente = null;
@@ -1252,7 +1252,7 @@ function collegaMicrofono(config) {
     const status = document.getElementById(config.statusId);
     if (!btnMic) return;
 
-    const WORKER_TRASCRIVI_URL = "https://scomposizione-ai.viacavallotti3.workers.dev/trascrivi";
+    const WORKER_TRASCRIVI_URL = `${CLOUDFLARE_WORKER_URL}/trascrivi`;
 
     const resetUI = () => {
         micAttivo = false;
