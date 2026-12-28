@@ -48,3 +48,46 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 });
+
+/* ==================== GESTIONE PROFILO DIDATTICO (SCALABILE) ==================== */
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const daUrl = params.get("profilo");
+    const validi = ["standard", "bes", "tutor"];
+
+    const profilo = validi.includes(daUrl)
+        ? daUrl
+        : (validi.includes(localStorage.getItem("profiloDidattico"))
+            ? localStorage.getItem("profiloDidattico")
+            : "standard");
+
+    // Salva sempre il profilo attivo
+    localStorage.setItem("profiloDidattico", profilo);
+
+    // Espone una variabile globale comoda per app.js e i futuri laboratori
+    window.PROFILO_DIDATTICO = profilo;
+
+    // 1. Mostra il badge "Modalità attiva" dove presente (#profilo-badge-container)
+    const container = document.getElementById("profilo-badge-container");
+    if (container) {
+        const etichette = {
+            standard: { testo: "Standard", classe: "bg-navy-soft text-navy" },
+            bes: { testo: "BES / DSA", classe: "bg-success-subtle text-success" },
+            tutor: { testo: "Tutor / Sostegno", classe: "bg-primary-subtle text-primary" }
+        };
+        const info = etichette[profilo];
+        container.innerHTML = `
+            <span class="badge ${info.classe} rounded-pill px-3 py-2 fw-semibold">
+                Modalità attiva: ${info.testo}
+                <a href="modalita.html" class="ms-2 text-decoration-underline text-reset fw-normal">Cambia</a>
+            </span>
+        `;
+    }
+
+    // 2. Propaga ?profilo=... a TUTTI i link dei laboratori (oggi scomposizione, domani retta, coniche, ecc.)
+    document.querySelectorAll("a.link-laboratorio").forEach(link => {
+        const url = new URL(link.getAttribute("href"), window.location.href);
+        url.searchParams.set("profilo", profilo);
+        link.setAttribute("href", url.pathname + url.search);
+    });
+})();
