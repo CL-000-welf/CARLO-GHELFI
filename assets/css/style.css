@@ -208,13 +208,29 @@ body.tema-bes .teoria-card {
 body.tema-bes .text-navy {
     color: #146c43 !important;
 }
+body.tema-bes .btn-navy,
+body.tema-bes .nav-pills .nav-link.active,
+body.tema-bes .btn-group .btn.active {
+    background-color: #198754 !important;
+    border-color: #198754 !important;
+    color: #ffffff !important;
+}
+body.tema-bes .btn-navy:hover,
+body.tema-bes .nav-pills .nav-link.active:hover {
+    background-color: #157347 !important;
+    border-color: #146c43 !important;
+}
 body.tema-bes .btn-outline-navy {
-    color: #198754;
-    border-color: #198754;
+    color: #198754 !important;
+    border-color: #198754 !important;
 }
 body.tema-bes .btn-outline-navy:hover {
-    background-color: #198754;
-    color: #fff;
+    background-color: #198754 !important;
+    color: #ffffff !important;
+}
+body.tema-bes .form-check-input:checked {
+    background-color: #198754 !important;
+    border-color: #198754 !important;
 }
 
 /* Tutor / Sostegno: Azzurro */
@@ -229,11 +245,27 @@ body.tema-tutor .teoria-card {
 body.tema-tutor .text-navy {
     color: #0a58ca !important;
 }
+body.tema-tutor .btn-navy,
+body.tema-tutor .nav-pills .nav-link.active,
+body.tema-tutor .btn-group .btn.active {
+    background-color: #0d6efd !important;
+    border-color: #0d6efd !important;
+    color: #ffffff !important;
+}
+body.tema-tutor .btn-navy:hover,
+body.tema-tutor .nav-pills .nav-link.active:hover {
+    background-color: #0b5ed7 !important;
+    border-color: #0a58ca !important;
+}
 body.tema-tutor .btn-outline-navy {
-    color: #0d6efd;
-    border-color: #0d6efd;
+    color: #0d6efd !important;
+    border-color: #0d6efd !important;
 }
 body.tema-tutor .btn-outline-navy:hover {
-    background-color: #0d6efd;
-    color: #fff;
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+}
+body.tema-tutor .form-check-input:checked {
+    background-color: #0d6efd !important;
+    border-color: #0d6efd !important;
 }
