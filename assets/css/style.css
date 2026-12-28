@@ -192,3 +192,48 @@ body {
     margin-top: 0 !important;
     border-top: 2px solid #163a52 !important;
 }
+
+/* ==================== TEMI PER PROFILO DIDATTICO ==================== */
+/* Standard: rimane com'è (navy #163a52) */
+
+/* BES / DSA: Verde */
+body.tema-bes {
+    --bs-primary: #198754;
+    --bs-primary-rgb: 25, 135, 84;
+}
+body.tema-bes .topic-active,
+body.tema-bes .teoria-card {
+    border-left-color: #198754 !important;
+}
+body.tema-bes .text-navy {
+    color: #146c43 !important;
+}
+body.tema-bes .btn-outline-navy {
+    color: #198754;
+    border-color: #198754;
+}
+body.tema-bes .btn-outline-navy:hover {
+    background-color: #198754;
+    color: #fff;
+}
+
+/* Tutor / Sostegno: Azzurro */
+body.tema-tutor {
+    --bs-primary: #0d6efd;
+    --bs-primary-rgb: 13, 110, 253;
+}
+body.tema-tutor .topic-active,
+body.tema-tutor .teoria-card {
+    border-left-color: #0d6efd !important;
+}
+body.tema-tutor .text-navy {
+    color: #0a58ca !important;
+}
+body.tema-tutor .btn-outline-navy {
+    color: #0d6efd;
+    border-color: #0d6efd;
+}
+body.tema-tutor .btn-outline-navy:hover {
+    background-color: #0d6efd;
+    color: #fff;
+}
