@@ -4,6 +4,15 @@ const CLOUDFLARE_WORKER_URL = "https://scomposizione-ai.viacavallotti3.workers.d
 let db = { teoria: [], esercizi: [] };
 let esercizioCorrente = null;
 let difficoltaCorrente = "medio"; // "base" | "medio" | "avanzato"
+
+// Profilo didattico globale (letto da includes/layout.js)
+const PROFILO_ATTIVO = window.PROFILO_DIDATTICO
+    || new URLSearchParams(window.location.search).get("profilo")
+    || localStorage.getItem("profiloDidattico")
+    || "standard";
+
+let modalitaBES = PROFILO_ATTIVO === "bes" || PROFILO_ATTIVO === "tutor";
+
 let scoreOk = 0;
 let scoreKo = 0;
 
@@ -563,12 +572,63 @@ function togliParentesiEsterne(s) {
     return str;
 }
 
+function chiudiParentesiMancanti(str) {
+    let s = String(str || "");
+    const aperte = (s.match(/\(/g) || []).length;
+    const chiuse = (s.match(/\)/g) || []).length;
+    if (aperte > chiuse) s += ")".repeat(aperte - chiuse);
+    return s;
+}
+
+function firmaAlgebrica(str) {
+    let s = normalizza(str).replace(/\)\s*\/\s*\(/g, ")(");
+    s = togliParentesiEsterne(s);
+
+    const matchPrefisso = s.match(/^([0-9a-z^]+)(\(.+)$/i);
+    if (matchPrefisso) {
+        const resto = matchPrefisso[2].match(/\([^()]+\)(\^\d+)?/g);
+        if (resto && resto.join("") === matchPrefisso[2]) {
+            return `${matchPrefisso[1]}|${resto.sort().join("*")}`;
+        }
+    }
+
+    const matchSuffisso = s.match(/^(.+\))([0-9a-z^]+)$/i);
+    if (matchSuffisso) {
+        const resto = matchSuffisso[1].match(/\([^()]+\)(\^\d+)?/g);
+        if (resto && resto.join("") === matchSuffisso[1]) {
+            return `${matchSuffisso[2]}|${resto.sort().join("*")}`;
+        }
+    }
+
+    if (/^(\([^()]+\)(\^\d+)?)+$/.test(s)) {
+        return s.match(/\([^()]+\)(\^\d+)?/g).sort().join("*");
+    }
+    return s;
+}
+
+function valutaRisposta(utente, attesa, profilo = PROFILO_ATTIVO) {
+    const rawU = String(utente || "").trim();
+    const rawA = String(attesa || "").trim();
+    if (!rawU) return { stato: "ko", ok: false, motivo: "vuoto" };
+
+    // 1. Esatta o algebricamente equivalente (commutatività)
+    if (firmaAlgebrica(rawU) === firmaAlgebrica(rawA)) {
+        return { stato: "ok", ok: true, motivo: "esatto" };
+    }
+
+    // 2. Tolleranza formale per BES / DSA e Tutor / Sostegno
+    if (profilo === "bes" || profilo === "tutor") {
+        const corretta = chiudiParentesiMancanti(rawU);
+        if (corretta !== rawU && firmaAlgebrica(corretta) === firmaAlgebrica(rawA)) {
+            return { stato: "quasi", ok: true, motivo: "parentesi", corretta };
+        }
+    }
+
+    return { stato: "ko", ok: false, motivo: "contenuto" };
+}
+
 function risposteUguali(utente, attesa) {
-    // Corregge l'errore tipico dell'OCR che inserisce "/" tra due parentesi: )( -> )/(
-    const pulisciUtente = String(utente || "").replace(/\)\s*\/\s*\(/g, ")(");
-    const u = togliParentesiEsterne(normalizza(pulisciUtente));
-    const a = togliParentesiEsterne(normalizza(attesa));
-    return u === a || estraiFattori(u) === estraiFattori(a);
+    return valutaRisposta(utente, attesa, PROFILO_ATTIVO).ok;
 }
 
 function aggiornaPreviewRisposta(valore) {
@@ -596,8 +656,10 @@ function verificaRisposta() {
     if (!esercizioCorrente) return;
     const input = document.getElementById("risposta-utente").value;
     const attesa = esercizioCorrente.soluzione;
+    const esito = valutaRisposta(input, attesa, PROFILO_ATTIVO);
+    const isInclusivo = PROFILO_ATTIVO === "bes" || PROFILO_ATTIVO === "tutor";
 
-    if (risposteUguali(input, attesa)) {
+    if (esito.stato === "ok") {
         scoreOk++;
         document.getElementById("score-ok").textContent = scoreOk;
         const testoVoceOk = `Esatto! Ottimo lavoro: ${input}`;
@@ -612,17 +674,38 @@ function verificaRisposta() {
             "alert-success"
         );
         leggiTesto(testoVoceOk);
+
+    } else if (esito.stato === "quasi") {
+        // Svista formale (es. parentesi chiusa mancante) in modalità BES/DSA o Tutor
+        scoreOk++;
+        document.getElementById("score-ok").textContent = scoreOk;
+        const testoVoceQuasi = `Il ragionamento è giusto! Hai solo dimenticato di chiudere una parentesi: ${esito.corretta}`;
+        mostraFeedback(
+            `<i class="fa-solid fa-circle-exclamation me-2"></i><strong>Il ragionamento è giusto!</strong> Hai solo dimenticato di chiudere una parentesi: \\(${esito.corretta}\\)
+             <button type="button" class="btn btn-sm btn-outline-warning rounded-pill ms-2 mt-2 mt-sm-0"
+                     onclick="leggiTesto(this.dataset.testo, true)"
+                     data-testo="${testoVoceQuasi.replace(/"/g, '&quot;')}"
+                     aria-label="Ascolta feedback ad alta voce">
+                 <i class="fa-solid fa-volume-high"></i> Ascolta
+             </button>`,
+            "alert-warning"
+        );
+        leggiTesto(testoVoceQuasi);
+
     } else {
         scoreKo++;
         document.getElementById("score-ko").textContent = scoreKo;
         const msgUtente = input ? `\\(${input}\\)` : `<em>(vuoto)</em>`;
         const extraSuggerimento = esercizioCorrente.metodo === "totale"
-            ? " Controlla segni, esponenti e assicurati di aver raccolto il <strong>M.C.D. completo</strong> (sia i numeri che le lettere)."
-            : " Controlla segni, numeri, esponenti o fattori.";
-        const testoVoceKo = `Non proprio. Hai scritto ${input || "niente"}.${extraSuggerimento.replace(/<[^>]+>/g, "")}`;
+            ? " Controlla i segni, gli esponenti e assicurati di aver raccolto il <strong>M.C.D. completo</strong> (sia i numeri che le lettere)."
+            : " Rivedi con calma i segni, i numeri, gli esponenti o i fattori.";
+
+        const intestazioneKo = isInclusivo ? "Ci sei vicino, riproviamo!" : "Non proprio.";
+        const iconaKo = isInclusivo ? "fa-seedling" : "fa-circle-xmark";
+        const testoVoceKo = `${intestazioneKo} Hai scritto ${input || "niente"}.${extraSuggerimento.replace(/<[^>]+>/g, "")}`;
 
         mostraFeedback(
-            `<i class="fa-solid fa-circle-xmark me-2"></i>Non proprio. Hai scritto ${msgUtente}.${extraSuggerimento}
+            `<i class="fa-solid ${iconaKo} me-2"></i>${intestazioneKo} Hai scritto ${msgUtente}.${extraSuggerimento}
              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill ms-2 mt-2 mt-sm-0"
                      onclick="leggiTesto(this.dataset.testo, true)"
                      data-testo="${testoVoceKo.replace(/"/g, '&quot;')}"
@@ -1234,14 +1317,16 @@ async function avantiTest() {
 
     const inputGrezzo = inputEl.value.trim();
     const attesaGrezza = testDomande[testIndice].soluzione;
-    const ok = risposteUguali(inputGrezzo, attesaGrezza);
-    if (ok) testCorretti++;
-
+    const esito = valutaRisposta(inputGrezzo, attesaGrezza, PROFILO_ATTIVO);
+    if (esito.ok) testCorretti++;
+    
     testDettagli.push({
         polinomio: testDomande[testIndice].polinomio,
         utente: inputGrezzo,
         attesa: attesaGrezza,
-        ok
+        ok: esito.ok,
+        stato: esito.stato,
+        corretta: esito.corretta || attesaGrezza
     });
 
     // Pulisce subito lavagna, overlay e anteprima prima di passare avanti
@@ -1286,20 +1371,29 @@ function mostraEsitoTest() {
     const boxDettaglio = document.getElementById("test-dettaglio-risposte");
     if (boxDettaglio) {
         boxDettaglio.innerHTML = testDettagli.map((item, i) => {
-            const coloreTua = item.ok ? "text-success" : "text-danger";
+            const isQuasi = item.stato === "quasi";
+            const coloreTua = isQuasi ? "text-warning" : (item.ok ? "text-success" : "text-danger");
+            const iconaEsito = isQuasi
+                ? "fa-circle-exclamation text-warning"
+                : (item.ok ? "fa-circle-check text-success" : "fa-circle-xmark text-danger");
+            const notaFormale = isQuasi
+                ? ` <span class="badge bg-warning-subtle text-warning-emphasis ms-1">Svista formale</span>`
+                : "";
+
             const tuaHtml = item.utente
-                ? `<span class="${coloreTua} fw-semibold">\\(${item.utente}\\)</span>`
+                ? `<span class="${coloreTua} fw-semibold">\\(${item.utente}\\)</span>${notaFormale}`
                 : `<em class="text-danger">(vuoto)</em>`;
-            const attesaHtml = item.ok
+            const attesaHtml = item.ok && !isQuasi
                 ? ""
-                : ` — <span class="text-success fw-semibold">Attesa: \\(${item.attesa}\\)</span>`;
+                : ` — <span class="text-success fw-semibold">Attesa: \\(${item.corretta || item.attesa}\\)</span>`;
+
             return `
             <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
                 <div>
                     <strong>${i + 1}.</strong> \\(${item.polinomio}\\)<br>
                     <span class="text-muted">Tua:</span> ${tuaHtml}${attesaHtml}
                 </div>
-                <i class="fa-solid ${item.ok ? "fa-circle-check text-success" : "fa-circle-xmark text-danger"} fs-5"></i>
+                <i class="fa-solid ${iconaEsito} fs-5"></i>
             </div>
         `;
         }).join("");
@@ -1331,7 +1425,7 @@ function scaricaCsvTest() {
             item.polinomio.replace(/;/g, ","),
             (item.utente || "(vuoto)").replace(/;/g, ","),
             item.attesa.replace(/;/g, ","),
-            item.ok ? "Corretto" : "Errato"
+            item.stato === "quasi" ? "Corretto (svista formale)" : (item.ok ? "Corretto" : "Da rivedere")
         ]);
     });
 
