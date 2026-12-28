@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("form-dati-studente")?.addEventListener("submit", avviaTest);
     document.getElementById("btn-test-avanti")?.addEventListener("click", avantiTest);
     document.getElementById("btn-test-ripeti")?.addEventListener("click", resetTest);
-    document.getElementById("btn-test-csv")?.addEventListener("click", scaricaCsvTest);
+   // document.getElementById("btn-test-csv")?.addEventListener("click", scaricaCsvTest);
     document.getElementById("btn-test-stampa")?.addEventListener("click", () => window.print());
     // Per condivisione su WhatsApp
     document.getElementById("btn-test-whatsapp")?.addEventListener("click", condividiTestWhatsApp);
@@ -1445,6 +1445,7 @@ function mostraDomandaTest() {
     document.getElementById("test-risposta").value = "";
 
     document.getElementById("test-ocr-feedback")?.classList.add("d-none");
+    document.getElementById("boxConfermaRispostaTest")?.classList.add("d-none");
     document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
     document.getElementById("test-risposta-preview-text").innerHTML = "";
     pulisciCanvas(testCanvas);
@@ -1453,6 +1454,52 @@ function mostraDomandaTest() {
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
     // Riporta sempre la pagina in cima quando si carica una domanda
     window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function mostraConfermaRispostaTest(latexRiconosciuto, onConfermaDefinitiva) {
+    const box = document.getElementById("boxConfermaRispostaTest");
+    const preview = document.getElementById("previewLatexTest");
+    const input = document.getElementById("inputModificaLatexTest");
+    const btnTorna = document.getElementById("btnTornaLavagnaTest");
+    const btnInvia = document.getElementById("btnInviaDefinitivoTest");
+    const letturaAttiva = document.getElementById("toggleLetturaTest")?.checked;
+
+    input.value = latexRiconosciuto;
+    preview.innerHTML = `\\(${latexRiconosciuto}\\)`;
+    box.classList.remove("d-none");
+
+    if (window.MathJax?.typesetPromise) {
+        MathJax.typesetPromise([preview]).catch(err => console.warn(err));
+    }
+
+    // Aggiorna l'anteprima LaTeX in tempo reale se lo studente corregge il testo
+    input.oninput = () => {
+        const val = input.value.trim();
+        preview.innerHTML = val ? `\\(${val}\\)` : `<em>(vuoto)</em>`;
+        if (window.MathJax?.typesetPromise) {
+            MathJax.typesetPromise([preview]).catch(() => {});
+        }
+    };
+
+    // Se è attiva la lettura automatica, legge cosa sta per essere inviato
+    if (letturaAttiva && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const testoLetto = latexRiconosciuto
+            ? `Vuoi inviare questa risposta: ${latexRiconosciuto.replace(/\^/g, " alla ")}`
+            : "La risposta è vuota. Vuoi inviarla comunque o modificarla?";
+        const u = new SpeechSynthesisUtterance(testoLetto);
+        u.lang = "it-IT";
+        window.speechSynthesis.speak(u);
+    }
+
+    btnTorna.onclick = () => {
+        box.classList.add("d-none");
+    };
+
+    btnInvia.onclick = () => {
+        box.classList.add("d-none");
+        onConfermaDefinitiva(input.value.trim());
+    };
 }
 
 async function avantiTest() {
@@ -1477,32 +1524,36 @@ async function avantiTest() {
     }
 
     const inputGrezzo = inputEl.value.trim();
-    const attesaGrezza = testDomande[testIndice].soluzione;
-    const esito = valutaRisposta(inputGrezzo, attesaGrezza, PROFILO_ATTIVO);
-    if (esito.ok) testCorretti++;
-    
-    testDettagli.push({
-        polinomio: testDomande[testIndice].polinomio,
-        utente: inputGrezzo,
-        attesa: attesaGrezza,
-        ok: esito.ok,
-        stato: esito.stato,
-        corretta: esito.corretta || attesaGrezza
+
+    // Mostra il box di conferma in LaTeX prima di passare alla domanda successiva
+    mostraConfermaRispostaTest(inputGrezzo, (rispostaFinale) => {
+        const attesaGrezza = testDomande[testIndice].soluzione;
+        const esito = valutaRisposta(rispostaFinale, attesaGrezza, PROFILO_ATTIVO);
+        if (esito.ok) testCorretti++;
+
+        testDettagli.push({
+            polinomio: testDomande[testIndice].polinomio,
+            utente: rispostaFinale,
+            attesa: attesaGrezza,
+            ok: esito.ok,
+            stato: esito.stato,
+            corretta: esito.corretta || attesaGrezza
+        });
+
+        // Pulisce subito lavagna, overlay e anteprima prima di passare avanti
+        pulisciCanvas(testCanvas);
+        inputEl.value = "";
+        document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
+        const previewText = document.getElementById("test-risposta-preview-text");
+        if (previewText) previewText.innerHTML = "";
+
+        testIndice++;
+        if (testIndice < testDomande.length) {
+            mostraDomandaTest();
+        } else {
+            mostraEsitoTest();
+        }
     });
-
-    // Pulisce subito lavagna, overlay e anteprima prima di passare avanti
-    pulisciCanvas(testCanvas);
-    inputEl.value = "";
-    document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
-    const previewText = document.getElementById("test-risposta-preview-text");
-    if (previewText) previewText.innerHTML = "";
-
-    testIndice++;
-    if (testIndice < testDomande.length) {
-        mostraDomandaTest();
-    } else {
-        mostraEsitoTest();
-    }
 }
 
 function mostraEsitoTest() {
