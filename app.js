@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const res = await fetch("data.json");
     db = await res.json();
     renderTeoria();
-    caricaEsercizioLocale();
+    await apriDaUrlCondiviso();
   } catch (err) {
     console.error("Errore nel caricamento di data.json:", err);
   }
