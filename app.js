@@ -787,7 +787,8 @@ function firmaAlgebrica(str) {
         }
     }
 
-    const matchSuffisso = s.match(/^(.+\))([0-9a-z^]+)$/i);
+    // Esclude esponenti come "^2" dopo la parentesi chiusa (devono essere gestiti da espandiPotenzeFattori)
+    const matchSuffisso = s.match(/^(.+\))([0-9a-z][0-9a-z^]*)$/i);
     if (matchSuffisso) {
         const resto = matchSuffisso[1].match(/\([^()]+\)(\^\d+)?/g);
         if (resto && resto.join("") === matchSuffisso[1]) {
