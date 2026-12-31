@@ -733,6 +733,10 @@ function togliParentesiEsterne(s) {
     return str;
 }
 
+/**
+ * Chiude automaticamente eventuali parentesi tonde rimaste aperte alla fine dell'espressione.
+ * Utile per la tolleranza formale nei profili BES / DSA e Tutor / Sostegno.
+ */
 function chiudiParentesiMancanti(str) {
     let s = String(str || "");
     const aperte = (s.match(/\(/g) || []).length;
@@ -741,6 +745,29 @@ function chiudiParentesiMancanti(str) {
     return s;
 }
 
+/**
+ * Espande le potenze di fattori tra parentesi (es. "(x+3)^2" -> "(x+3)*(x+3)")
+ * e li ordina alfabeticamente per consentire un confronto algebrico indipendente dall'ordine.
+ */
+function espandiPotenzeFattori(fattori) {
+    const espansi = [];
+    for (const f of fattori) {
+        const m = f.match(/^(\([^()]+\))\^(\d+)$/);
+        if (m) {
+            const base = m[1];
+            const exp = parseInt(m[2], 10);
+            for (let i = 0; i < exp; i++) espansi.push(base);
+        } else {
+            espansi.push(f);
+        }
+    }
+    return espansi.sort().join("*");
+}
+
+/**
+ * Genera una "firma" canonica dell'espressione algebrica per verificare l'equivalenza
+ * (gestisce commutatività dei fattori, prefissi/suffissi numerici o letterali e potenze).
+ */
 function firmaAlgebrica(str) {
     let s = normalizza(str).replace(/\)\s*\/\s*\(/g, ")(");
     s = togliParentesiEsterne(s);
@@ -749,7 +776,7 @@ function firmaAlgebrica(str) {
     if (matchPrefisso) {
         const resto = matchPrefisso[2].match(/\([^()]+\)(\^\d+)?/g);
         if (resto && resto.join("") === matchPrefisso[2]) {
-            return `${matchPrefisso[1]}|${resto.sort().join("*")}`;
+            return `${matchPrefisso[1]}|${espandiPotenzeFattori(resto)}`;
         }
     }
 
@@ -757,16 +784,32 @@ function firmaAlgebrica(str) {
     if (matchSuffisso) {
         const resto = matchSuffisso[1].match(/\([^()]+\)(\^\d+)?/g);
         if (resto && resto.join("") === matchSuffisso[1]) {
-            return `${matchSuffisso[2]}|${resto.sort().join("*")}`;
+            return `${matchSuffisso[2]}|${espandiPotenzeFattori(resto)}`;
         }
     }
 
     if (/^(\([^()]+\)(\^\d+)?)+$/.test(s)) {
-        return s.match(/\([^()]+\)(\^\d+)?/g).sort().join("*");
+        return espandiPotenzeFattori(s.match(/\([^()]+\)(\^\d+)?/g));
     }
     return s;
 }
 
+/**
+ * Rileva se l'espressione contiene fattori identici ripetuti senza usare la notazione a potenza
+ * (es. restituisce true per "(x+3)(x+3)", false per "(x+3)^2").
+ */
+function hasFattoriRipetuti(str) {
+    const s = normalizza(str).replace(/\)\s*\/\s*\(/g, ")(");
+    const fattori = s.match(/\([^()]+\)(?!\^)/g);
+    if (!fattori || fattori.length < 2) return false;
+    return new Set(fattori).size < fattori.length;
+}
+
+/**
+ * Valuta la risposta dello studente confrontandola con la soluzione attesa.
+ * Gestisce equivalenza algebrica, notazione a potenza canonica (es. "(x+3)^2")
+ * e tolleranza sulle parentesi chiuse per i profili inclusivi (BES / Tutor).
+ */
 function valutaRisposta(utente, attesa, profilo = PROFILO_ATTIVO) {
     const rawU = String(utente || "").trim();
     const rawA = String(attesa || "").trim();
@@ -774,6 +817,15 @@ function valutaRisposta(utente, attesa, profilo = PROFILO_ATTIVO) {
 
     // 1. Esatta o algebricamente equivalente (commutatività)
     if (firmaAlgebrica(rawU) === firmaAlgebrica(rawA)) {
+        // Se la forma attesa usa la potenza (es. (x+3)^2) ma l'utente ha ripetuto i fattori (es. (x+3)(x+3))
+        if (hasFattoriRipetuti(rawU) && /\^/.test(rawA)) {
+            return {
+                stato: "quasi",
+                ok: true,
+                motivo: "potenza",
+                corretta: rawA
+            };
+        }
         return { stato: "ok", ok: true, motivo: "esatto" };
     }
 
@@ -788,6 +840,9 @@ function valutaRisposta(utente, attesa, profilo = PROFILO_ATTIVO) {
     return { stato: "ko", ok: false, motivo: "contenuto" };
 }
 
+/**
+ * Wrapper booleano rapido che restituisce true se la risposta è considerata corretta (o "quasi" corretta).
+ */
 function risposteUguali(utente, attesa) {
     return valutaRisposta(utente, attesa, PROFILO_ATTIVO).ok;
 }
@@ -836,13 +891,25 @@ function verificaRisposta() {
         );
         leggiTesto(testoVoceOk);
 
-    } else if (esito.stato === "quasi") {
-        // Svista formale (es. parentesi chiusa mancante) in modalità BES/DSA o Tutor
+   } else if (esito.stato === "quasi") {
         scoreOk++;
         document.getElementById("score-ok").textContent = scoreOk;
-        const testoVoceQuasi = `Il ragionamento è giusto! Hai solo dimenticato di chiudere una parentesi: ${esito.corretta}`;
+
+        const isPotenza = esito.motivo === "potenza";
+        const testoVoceQuasi = isPotenza
+            ? (isInclusivo
+                ? `Ottimo lavoro! Il ragionamento è giusto. Ricorda solo che i fattori uguali si possono scrivere come potenza: ${esito.corretta}`
+                : `Giusto, ma per completare la scomposizione scrivi i fattori uguali come potenza: ${esito.corretta}`)
+            : `Il ragionamento è giusto! Hai solo dimenticato di chiudere una parentesi: ${esito.corretta}`;
+
+        const htmlMsgQuasi = isPotenza
+            ? (isInclusivo
+                ? `<strong>Ottimo lavoro!</strong> Il ragionamento è giusto. Ricorda solo che i fattori uguali si possono scrivere come potenza: \\(${esito.corretta}\\)`
+                : `<strong>Giusto!</strong> Per completare la scomposizione scrivi i fattori uguali come potenza: \\(${esito.corretta}\\)`)
+            : `<strong>Il ragionamento è giusto!</strong> Hai solo dimenticato di chiudere una parentesi: \\(${esito.corretta}\\)`;
+
         mostraFeedback(
-            `<i class="fa-solid fa-circle-exclamation me-2"></i><strong>Il ragionamento è giusto!</strong> Hai solo dimenticato di chiudere una parentesi: \\(${esito.corretta}\\)
+            `<i class="fa-solid fa-circle-exclamation me-2"></i>${htmlMsgQuasi}
              <button type="button" class="btn btn-sm btn-outline-warning rounded-pill ms-2 mt-2 mt-sm-0"
                      onclick="leggiTesto(this.dataset.testo, true)"
                      data-testo="${testoVoceQuasi.replace(/"/g, '&quot;')}"
