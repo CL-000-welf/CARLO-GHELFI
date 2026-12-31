@@ -1286,18 +1286,23 @@ function convertiVoceInMatematica(frase) {
 let micTimer = null;
 let micTargetBtnId = "btn-tool-mic";
 
+/**
+ * Ripristina lo stato visivo di tutti i pulsanti del microfono ("Detta")
+ * e nasconde sempre i banner azzurri di ascolto ("Ti sto ascoltando..."),
+ * sia nella sezione Esercizi che nella sezione Test.
+ */
 function fermaMicrofonoUI() {
-    micAttivo = false;
-    clearTimeout(micTimer);
     ["btn-tool-mic", "btn-test-tool-mic"].forEach(id => {
-        const b = document.getElementById(id);
-        if (b) {
-            b.classList.remove("listening");
-            b.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
-        }
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.remove("btn-danger", "active");
+        btn.classList.add("btn-outline-primary");
+        btn.innerHTML = `<i class="fa-solid fa-microphone me-1"></i>Detta`;
     });
-    document.getElementById("mic-status")?.classList.add("d-none");
-    document.getElementById("test-mic-status")?.classList.add("d-none");
+
+    ["mic-status", "test-mic-status"].forEach(id => {
+        document.getElementById(id)?.classList.add("d-none");
+    });
 }
 
 function aggiornaPreviewTestRisposta(valore) {
@@ -1441,6 +1446,11 @@ function collegaMicrofono(config) {
     });
 }
 
+/**
+ * Inizializza i controlli vocali collegando i pulsanti microfono,
+ * i banner di stato e gli overlay LaTeX sia per la lavagna Esercizi
+ * che per la lavagna Test.
+ */
 function initMicrofono() {
     collegaMicrofono({
         btnId: "btn-tool-mic",
@@ -1458,7 +1468,6 @@ function initMicrofono() {
         updatePreview: aggiornaPreviewTestRisposta
     });
 }
-
 /* ==================== MODALITÀ TEST ==================== */
 
 /**
