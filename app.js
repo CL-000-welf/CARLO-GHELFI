@@ -1460,6 +1460,13 @@ function initMicrofono() {
 }
 
 /* ==================== MODALITÀ TEST ==================== */
+
+/**
+ * Inizializza e avvia una nuova sessione di Test.
+ * Legge i dati opzionali dello studente (classe, sezione, ID), numero di domande e difficoltà,
+ * mescola gli argomenti disponibili (algoritmo Fisher-Yates) per evitare doppioni
+ * e mostra la prima domanda.
+ */
 function avviaTest(e) {
     e.preventDefault();
     const classe = document.getElementById("stud-classe")?.value.trim() || "";
@@ -1512,6 +1519,11 @@ function avviaTest(e) {
     mostraDomandaTest();
 }
 
+/**
+ * Carica e renderizza la domanda corrente del Test.
+ * Aggiorna la barra di progresso, stampa il polinomio con MathJax,
+ * pulisce lavagna/input/anteprima e riporta lo scroll in cima alla pagina.
+ */
 function mostraDomandaTest() {
     const d = testDomande[testIndice];
     document.getElementById("test-progresso").textContent = `Domanda ${testIndice + 1} di ${testDomande.length}`;
@@ -1522,15 +1534,55 @@ function mostraDomandaTest() {
     document.getElementById("test-ocr-feedback")?.classList.add("d-none");
     document.getElementById("boxConfermaRispostaTest")?.classList.add("d-none");
     document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
-    document.getElementById("test-risposta-preview-text").innerHTML = "";
+    const previewText = document.getElementById("test-risposta-preview-text");
+    if (previewText) previewText.innerHTML = "";
+
     pulisciCanvas(testCanvas);
     setTimeout(() => resizeCanvas(testCanvas), 80);
 
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
-    // Riporta sempre la pagina in cima quando si carica una domanda
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+/**
+ * Registra la risposta finale dello studente, aggiorna il punteggio,
+ * pulisce lavagna e anteprima e passa alla domanda successiva (o all'esito finale).
+ */
+function registraEProseguiTest(rispostaFinale) {
+    const inputEl = document.getElementById("test-risposta");
+    const attesaGrezza = testDomande[testIndice].soluzione;
+    const esito = valutaRisposta(rispostaFinale, attesaGrezza, PROFILO_ATTIVO);
+    if (esito.ok) testCorretti++;
+
+    testDettagli.push({
+        polinomio: testDomande[testIndice].polinomio,
+        utente: rispostaFinale,
+        attesa: attesaGrezza,
+        ok: esito.ok,
+        stato: esito.stato,
+        corretta: esito.corretta || attesaGrezza
+    });
+
+    // Pulisce subito lavagna, overlay e anteprima prima di passare avanti
+    document.getElementById("boxConfermaRispostaTest")?.classList.add("d-none");
+    pulisciCanvas(testCanvas);
+    if (inputEl) inputEl.value = "";
+    document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
+    const previewText = document.getElementById("test-risposta-preview-text");
+    if (previewText) previewText.innerHTML = "";
+
+    testIndice++;
+    if (testIndice < testDomande.length) {
+        mostraDomandaTest();
+    } else {
+        mostraEsitoTest();
+    }
+}
+
+/**
+ * Mostra un pannello di conferma/modifica in LaTeX (usato come sicurezza quando
+ * il testo viene letto via OCR al momento del click senza anteprima già visibile).
+ */
 function mostraConfermaRispostaTest(latexRiconosciuto, onConfermaDefinitiva) {
     const box = document.getElementById("boxConfermaRispostaTest");
     const preview = document.getElementById("previewLatexTest");
@@ -1577,6 +1629,13 @@ function mostraConfermaRispostaTest(latexRiconosciuto, onConfermaDefinitiva) {
     };
 }
 
+/**
+ * Gestisce il click su "Conferma" nel Test.
+ * - Ferma eventuale riconoscimento vocale ancora attivo.
+ * - Se la risposta è già decodificata e visibile (es. dettatura o OCR già fatto), invia subito in 1 solo clic.
+ * - Se lo studente ha scritto a mano sulla lavagna senza averla ancora letta, esegue l'OCR
+ *   e mostra il box di conferma LaTeX per evitare invii alla cieca.
+ */
 async function avantiTest() {
     // Disattiva subito le callback così un ultimo evento vocale non riscrive sulla domanda nuova
     if (recognition) {
@@ -1592,45 +1651,35 @@ async function avantiTest() {
 
     const btnAvanti = document.getElementById("btn-test-avanti");
     const inputEl = document.getElementById("test-risposta");
+    const giaDecodificata = inputEl.value.trim();
 
-    // Se ha scritto a mano sulla lavagna (e non ha già dettato a voce), legge in automatico via OCR
-    if (!isCanvasVuoto(testCanvas) && !inputEl.value.trim()) {
-        await leggiTestoDaLavagna(testCanvas, btnAvanti, "test-risposta", false);
+    // Caso 1 (1 clic secco): la risposta è già presente e visibile in anteprima LaTeX
+    if (giaDecodificata) {
+        registraEProseguiTest(giaDecodificata);
+        return;
     }
 
-    const inputGrezzo = inputEl.value.trim();
-
-    // Mostra il box di conferma in LaTeX prima di passare alla domanda successiva
-    mostraConfermaRispostaTest(inputGrezzo, (rispostaFinale) => {
-        const attesaGrezza = testDomande[testIndice].soluzione;
-        const esito = valutaRisposta(rispostaFinale, attesaGrezza, PROFILO_ATTIVO);
-        if (esito.ok) testCorretti++;
-
-        testDettagli.push({
-            polinomio: testDomande[testIndice].polinomio,
-            utente: rispostaFinale,
-            attesa: attesaGrezza,
-            ok: esito.ok,
-            stato: esito.stato,
-            corretta: esito.corretta || attesaGrezza
+    // Caso 2: ha scritto a mano sulla lavagna ma non l'ha ancora letta -> OCR automatico + conferma visiva
+    if (!isCanvasVuoto(testCanvas)) {
+        await leggiTestoDaLavagna(testCanvas, btnAvanti, "test-risposta", false);
+        const letto = inputEl.value.trim();
+        mostraConfermaRispostaTest(letto, (rispostaFinale) => {
+            registraEProseguiTest(rispostaFinale);
         });
+        return;
+    }
 
-        // Pulisce subito lavagna, overlay e anteprima prima di passare avanti
-        pulisciCanvas(testCanvas);
-        inputEl.value = "";
-        document.getElementById("test-risposta-preview-box")?.classList.add("d-none");
-        const previewText = document.getElementById("test-risposta-preview-text");
-        if (previewText) previewText.innerHTML = "";
-
-        testIndice++;
-        if (testIndice < testDomande.length) {
-            mostraDomandaTest();
-        } else {
-            mostraEsitoTest();
-        }
+    // Caso 3: risposta completamente vuota -> chiede conferma per evitare salti accidentali
+    mostraConfermaRispostaTest("", (rispostaFinale) => {
+        registraEProseguiTest(rispostaFinale);
     });
 }
 
+/**
+ * Mostra la schermata di riepilogo finale del Test con punteggio,
+ * icona/messaggio motivazionale in base alla percentuale e lista dettagliata
+ * di ogni esercizio (evidenziando eventuali sviste formali "quasi").
+ */
 function mostraEsitoTest() {
     document.getElementById("test-run").classList.add("d-none");
     document.getElementById("test-risultato").classList.remove("d-none");
@@ -1690,11 +1739,18 @@ function mostraEsitoTest() {
     }
 }
 
+/**
+ * Riporta la vista alla schermata iniziale del Test per avviare una nuova sessione.
+ */
 function resetTest() {
     document.getElementById("test-risultato").classList.add("d-none");
     document.getElementById("test-intro").classList.remove("d-none");
 }
 
+/**
+ * Genera e scarica un file CSV (UTF-8 con BOM, separatore ';')
+ * con il riepilogo completo della sessione di Test per il docente o lo studente.
+ */
 function scaricaCsvTest() {
     if (!testDettagli.length) return;
     const dataOggi = new Date().toLocaleDateString("it-IT");
@@ -1730,7 +1786,6 @@ function scaricaCsvTest() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
-
 /* ==================== CONDIVISIONE WHATSAPP ==================== */
 function condividiTestWhatsApp() {
     if (!testDomande.length) return;
