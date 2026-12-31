@@ -253,7 +253,7 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
         };
     }
 
-    // 2. Raccoglimento parziale
+   // 2. Raccoglimento parziale
     if (m === "parziale") {
         const mcd = (x, y) => (y === 0 ? Math.abs(x) : mcd(y, x % y));
 
@@ -270,14 +270,21 @@ function generaEsercizioCasuale(metodo = "tutti", difficolta = difficoltaCorrent
 
         const segno = difficolta === "base" ? "+" : randChoice(["+", "-"]);
         const c1 = k === 1 ? "" : k;
+        const c2 = a === 1 ? "" : a;
+        const c3 = k * b === 1 ? "" : k * b;
         const kx = k === 1 ? "x" : `${k}x`;
         const bIndizio = segno === "+" ? `${b}` : `-${b}`;
+
+        // Forma canonica: se i due fattori sono identici usa la potenza (es. (x+2)^2)
+        const f1 = `(${kx}+${a})`;
+        const f2 = `(x${segno}${b})`;
+        const soluzioneCanon = (f1 === f2) ? `${f1}^2` : `${f1}${f2}`;
 
         // (kx + a)(x +/- b) = kx^2 + ax +/- kbx +/- ab
         return {
             metodo: "parziale",
-            polinomio: `${c1}x^2 + ${a}x ${segno} ${k * b}x ${segno} ${a * b}`,
-            soluzione: `(${kx}+${a})(x${segno}${b})`,
+            polinomio: `${c1}x^2 + ${c2}x ${segno} ${c3}x ${segno} ${a * b}`,
+            soluzione: soluzioneCanon,
             indizio: `Raggruppa a due a due: raccogli \\(x\\) nei primi due termini e \\(${bIndizio}\\) negli ultimi due.`
         };
     }
