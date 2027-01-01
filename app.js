@@ -143,6 +143,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 /* ==================== SEZIONE TEORIA (CON ZOOM E AUDIO) ==================== */
+
+/**
+ * Renderizza le card della sezione Teoria leggendo i dati da `db.teoria`.
+ * Ogni card include titolo, descrizione, pulsante audio Play/Stop (via `toggleLetturaVocale`),
+ * box formula cliccabile per lo zoom in modale ed esempio svolto.
+ */
 function renderTeoria() {
     const container = document.getElementById("teoria-container");
     if (!container) return;
@@ -159,7 +165,7 @@ function renderTeoria() {
                         <h5 class="card-title text-navy fw-bold mb-0">${item.titolo}</h5>
                         <button type="button"
                                 class="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0"
-                                onclick="leggiTesto(this.dataset.testo, true)"
+                                onclick="toggleLetturaVocale(this.dataset.testo, this)"
                                 data-testo="${testoCompletoCard.replace(/"/g, '&quot;')}"
                                 aria-label="Ascolta ${item.titolo}">
                             <i class="fa-solid fa-volume-high"></i>
@@ -876,6 +882,11 @@ function aggiornaPreviewRisposta(valore) {
     }
 }
 
+/**
+ * Valuta la risposta dell'utente nella sezione Esercizi, aggiorna il punteggio
+ * e mostra il banner di feedback (esatto, quasi/svista formale o da rivedere)
+ * con pulsante Play/Stop per la lettura vocale e lettura automatica opzionale.
+ */
 function verificaRisposta() {
     if (!esercizioCorrente) return;
     const input = document.getElementById("risposta-utente").value;
@@ -890,7 +901,7 @@ function verificaRisposta() {
         mostraFeedback(
             `<i class="fa-solid fa-circle-check me-2"></i>Esatto! Ottimo lavoro: \\(${input}\\)
              <button type="button" class="btn btn-sm btn-outline-success rounded-pill ms-2 mt-2 mt-sm-0"
-                     onclick="leggiTesto(this.dataset.testo, true)"
+                     onclick="toggleLetturaVocale(this.dataset.testo, this)"
                      data-testo="${testoVoceOk.replace(/"/g, '&quot;')}"
                      aria-label="Ascolta esito ad alta voce">
                  <i class="fa-solid fa-volume-high"></i> Ascolta
@@ -899,7 +910,7 @@ function verificaRisposta() {
         );
         leggiTesto(testoVoceOk);
 
-   } else if (esito.stato === "quasi") {
+    } else if (esito.stato === "quasi") {
         scoreOk++;
         document.getElementById("score-ok").textContent = scoreOk;
 
@@ -918,8 +929,8 @@ function verificaRisposta() {
 
         mostraFeedback(
             `<i class="fa-solid fa-circle-exclamation me-2"></i>${htmlMsgQuasi}
-             <button type="button" class="btn btn-sm btn-outline-warning rounded-pill ms-2 mt-2 mt-sm-0"
-                     onclick="leggiTesto(this.dataset.testo, true)"
+             <button type="button" class="btn btn-sm btn-outline-dark rounded-pill ms-2 mt-2 mt-sm-0"
+                     onclick="toggleLetturaVocale(this.dataset.testo, this)"
                      data-testo="${testoVoceQuasi.replace(/"/g, '&quot;')}"
                      aria-label="Ascolta feedback ad alta voce">
                  <i class="fa-solid fa-volume-high"></i> Ascolta
@@ -943,7 +954,7 @@ function verificaRisposta() {
         mostraFeedback(
             `<i class="fa-solid ${iconaKo} me-2"></i>${intestazioneKo} Hai scritto ${msgUtente}.${extraSuggerimento}
              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill ms-2 mt-2 mt-sm-0"
-                     onclick="leggiTesto(this.dataset.testo, true)"
+                     onclick="toggleLetturaVocale(this.dataset.testo, this)"
                      data-testo="${testoVoceKo.replace(/"/g, '&quot;')}"
                      aria-label="Ascolta errore ad alta voce">
                  <i class="fa-solid fa-volume-high"></i> Ascolta
@@ -954,6 +965,10 @@ function verificaRisposta() {
     }
 }
 
+/**
+ * Mostra il contenitore di feedback negli Esercizi, renderizza le formule LaTeX
+ * con MathJax e scorre dolcemente la vista per renderlo ben visibile.
+ */
 function mostraFeedback(html, classe) {
     const box = document.getElementById("feedback-box");
     if (!box) return;
