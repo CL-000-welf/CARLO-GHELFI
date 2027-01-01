@@ -548,6 +548,7 @@ function setupDisegno(el) {
     let disegnando = false;
     let punti = [];
     let ultimoMid = null;
+    let timerOcr = null;
 
     const getCoords = (e) => {
         const rect = el.getBoundingClientRect();
@@ -568,6 +569,7 @@ function setupDisegno(el) {
     };
 
     const start = (e) => {
+        clearTimeout(timerOcr); // Se riprende a scrivere, annulla la lettura in corso
         disegnando = true;
         const p = getCoords(e);
         punti = [p];
@@ -609,6 +611,33 @@ function setupDisegno(el) {
         }
         punti = [];
         ultimoMid = null;
+
+        // Auto-OCR dopo 1,2 secondi dallo stacco di penna o dito (in Test blocca il tasto finché legge)
+        const isTest = el.id === "test-lavagna-canvas";
+        const btnTest = isTest ? document.getElementById("btn-test-avanti") : null;
+        if (btnTest && !isCanvasVuoto(el)) {
+            btnTest.disabled = true;
+            btnTest.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-2"></i>Leggo la risposta...`;
+        }
+
+        clearTimeout(timerOcr);
+        timerOcr = setTimeout(async () => {
+            if (isCanvasVuoto(el)) {
+                if (btnTest) {
+                    btnTest.disabled = false;
+                    btnTest.innerHTML = `Conferma e invia <i class="fa-solid fa-arrow-right ms-1"></i>`;
+                }
+                return;
+            }
+            const inputId = isTest ? "test-risposta" : "risposta-utente";
+            const btnId = isTest ? "btn-test-avanti" : "btn-ocr-verifica";
+            const btn = document.getElementById(btnId);
+            if (btn) await leggiTestoDaLavagna(el, btn, inputId, false);
+            if (btnTest) {
+                btnTest.disabled = false;
+                btnTest.innerHTML = `Conferma e invia <i class="fa-solid fa-arrow-right ms-1"></i>`;
+            }
+        }, 1200);
     };
 
     el.addEventListener("pointerdown", start);
@@ -1095,11 +1124,11 @@ async function avantiTest() {
 
     if (!isCanvasVuoto(testCanvas)) {
         await leggiTestoDaLavagna(testCanvas, btnAvanti, "test-risposta", false);
-        mostraConfermaRispostaTest(inputEl.value.trim(), (rispostaFinale) => registraEProseguiTest(rispostaFinale));
+        registraEProseguiTest(inputEl.value.trim());
         return;
     }
 
-    mostraConfermaRispostaTest("", (rispostaFinale) => registraEProseguiTest(rispostaFinale));
+    registraEProseguiTest("");
 }
 
 function mostraEsitoTest() {
