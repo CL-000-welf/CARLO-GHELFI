@@ -295,6 +295,25 @@ header .nav-link:hover,
     border-top: 2px solid var(--chrome-header-bg) !important;
 }
 
+/* Selettore lingua attivo: sfondo bianco + colore bandiera */
+.btn-group [data-lang].active {
+    background-color: #ffffff !important;
+    border-color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+.btn-group [data-lang="it"].active {
+    color: #008C45 !important; /* Verde bandiera italiana */
+}
+
+.btn-group [data-lang="en"].active {
+    color: #012169 !important; /* Blu bandiera UK (o #C8102E per il rosso) */
+}
+
+.btn-group [data-lang="es"].active {
+    color: #AA151B !important; /* Rosso bandiera spagnola */
+}
+
 /* --------------------------------------------------------------------------
    5. CONTENUTO PAGINE LEGALI
    -------------------------------------------------------------------------- */
