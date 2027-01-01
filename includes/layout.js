@@ -13,6 +13,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await loadPartial("#site-header", "includes/header.html");
     await loadPartial("#site-footer", "includes/footer.html");
+    
+    // Così i pulsanti della lingua appena caricati si illuminano subito sulla lingua attiva
+    if (typeof applicaTraduzioni === "function") applicaTraduzioni();
 
     // Aggiornamento automatico Copyright (2026 -> 2026-2027...) e data ultima modifica
     const startYear = 2026;
