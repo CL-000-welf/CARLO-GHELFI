@@ -50,17 +50,46 @@ let streamAttivo = null;
 function initLab(config) {
     window.LAB_CONFIG = config;
 
+    // 1. Funzione che carica il file JSON della lingua attiva (con fallback all'italiano)
+    async function caricaDatiLingua() {
+        const lang = (typeof LINGUA_ATTIVA !== "undefined") ? LINGUA_ATTIVA : "it";
+        const base = config.dataDir || config.dataUrl || "data.json";
+        const url = config.dataDir
+            ? `${base}/${lang}.json`
+            : (lang === "it" ? base : base.replace(/\.json$/i, `-${lang}.json`));
+
+        const res = await fetch(url);
+        if (res.ok) return await res.json();
+
+        // Fallback automatico all'italiano se la lingua non esiste ancora
+        const fallbackUrl = config.dataDir ? `${base}/it.json` : base;
+        return await (await fetch(fallbackUrl)).json();
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
         document.body.setAttribute("data-profilo", PROFILO_ATTIVO);
 
+        // 2. Caricamento iniziale usando caricaDatiLingua()
         try {
-            const res = await fetch(config.dataUrl || "data.json");
-            db = await res.json();
+            db = await caricaDatiLingua();
             renderTeoria();
             await apriDaUrlCondiviso();
         } catch (err) {
-            console.error(`Errore nel caricamento di ${config.dataUrl}:`, err);
+            console.error(`Errore nel caricamento dei dati:`, err);
         }
+
+        // 3. Ricarica teoria e formule MathJax quando l'utente clicca IT / EN / ES
+        document.addEventListener("linguaCambiata", async () => {
+            try {
+                db = await caricaDatiLingua();
+                renderTeoria();
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise();
+                }
+            } catch (err) {
+                console.error("Errore nel cambio lingua dei dati:", err);
+            }
+        });
 
         // Toggle lettura vocale automatica (usa funzione centralizzata in accessibilita.js)
         if (typeof inizializzaToggleAudio === "function") {

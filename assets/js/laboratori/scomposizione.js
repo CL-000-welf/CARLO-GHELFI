@@ -331,7 +331,7 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
 
 // Avvia il laboratorio collegando il modulo al motore condiviso
 initLab({
-    dataUrl: "data.json",
+    dataDir: "assets/data/scomposizione",
     storageAudioKey: "audioAutoPolinomi",
     pageUrl: "https://carloghelfi.it/scomposizione.html",
     titoloCondivisione: "Scomposizione di Polinomi",

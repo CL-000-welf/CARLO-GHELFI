@@ -98,11 +98,14 @@ function applicaTraduzioni() {
     });
 }
 
+// Trigger che avvisa il laboratorio di ridisegnarsi quando cambia lingua
 function impostaLingua(lang) {
     if (!DIZIONARIO_I18N[lang]) return;
     LINGUA_ATTIVA = lang;
     localStorage.setItem("linguaLab", lang);
     applicaTraduzioni();
+    // Avvisa il laboratorio attivo di aggiornare i contenuti dinamici (es. card di teoria)
+    document.dispatchEvent(new CustomEvent("linguaCambiata", { detail: { lingua: lang } }));
 }
 
 document.addEventListener("DOMContentLoaded", applicaTraduzioni);

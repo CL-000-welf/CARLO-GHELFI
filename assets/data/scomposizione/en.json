@@ -1,0 +1,149 @@
+{
+  "teoria": [
+    {
+      "id": "totale",
+      "titolo": "Factoring out the GCF",
+      "descrizione": "Find the Greatest Common Factor (GCF) of all terms in the polynomial and factor it out.",
+      "formula": "$$ab + ac = a(b + c)$$",
+      "esempio": "$6x^2 + 9x = 3x(2x + 3)$"
+    },
+    {
+      "id": "parziale",
+      "titolo": "Factoring by grouping",
+      "descrizione": "Group terms in pairs to factor out a common binomial factor, first partially, then completely.",
+      "formula": "$$ax + ay + bx + by = (x+y)(a+b)$$",
+      "esempio": "$2x^2 + 2xy + 3x + 3y = (x+y)(2x+3)$"
+    },
+    {
+      "id": "differenza_quadrati",
+      "titolo": "Difference of squares",
+      "descrizione": "The difference of two squares factors into the product of the sum and difference of their bases.",
+      "formula": "$$a^2 - b^2 = (a - b)(a + b)$$",
+      "esempio": "$4x^2 - 9 = (2x - 3)(2x + 3)$"
+    },
+    {
+      "id": "quadrato_binomio",
+      "titolo": "Perfect square trinomial",
+      "descrizione": "A trinomial consisting of two squares and twice the product of their bases (positive or negative).",
+      "formula": "$$a^2 \\pm 2ab + b^2 = (a \\pm b)^2$$",
+      "esempio": "$x^2 - 6x + 9 = (x - 3)^2$"
+    },
+    {
+      "id": "cubo_binomio",
+      "titolo": "Cube of a binomial",
+      "descrizione": "A four-term polynomial consisting of two cubes and the two triple products.",
+      "formula": "$$a^3 \\pm 3a^2b + 3ab^2 \\pm b^3 = (a \\pm b)^3$$",
+      "esempio": "$x^3 + 3x^2 + 3x + 1 = (x + 1)^3$"
+    },
+    {
+      "id": "somma_diff_cubi",
+      "titolo": "Sum and difference of cubes",
+      "descrizione": "Product of the sum (or difference) of the bases and the quadratic factor (opposite sign in the middle term).",
+      "formula": "$$a^3 \\pm b^3 = (a \\pm b)(a^2 \\mp ab + b^2)$$",
+      "esempio": "$x^3 - 8 = (x - 2)(x^2 + 2x + 4)$"
+    },
+    {
+      "id": "trinomio_caratteristico",
+      "titolo": "Monic quadratic trinomial",
+      "descrizione": "For $x^2 + sx + p$, find two numbers $a$ and $b$ such that $a+b=s$ and $a \\cdot b = p$.",
+      "formula": "$$x^2 + (a+b)x + ab = (x + a)(x + b)$$",
+      "esempio": "$x^2 + 5x + 6 = (x + 2)(x + 3)$"
+    },
+    {
+      "id": "trinomio_generalizzato",
+      "titolo": "General quadratic trinomial",
+      "descrizione": "For $ax^2 + bx + c$ ($a \\neq 1$), find two numbers with sum $b$ and product $a \\cdot c$, then factor by grouping.",
+      "formula": "$$ax^2 + bx + c$$",
+      "esempio": "$2x^2 + 5x + 2 = (x + 2)(2x + 1)$"
+    },
+    {
+      "id": "ruffini",
+      "titolo": "Ruffini's Rule (Synthetic Division)",
+      "descrizione": "Find a root $c$ among the divisors of the constant term (or rational roots) such that $P(c)=0$, then divide $P(x)$ by $(x - c)$.",
+      "formula": "$$P(x) = (x - c) \\cdot Q(x)$$",
+      "esempio": "$x^3 - 2x^2 - x + 2 = (x - 1)(x + 1)(x - 2)$"
+    },
+    {
+      "id": "mcd_polinomi",
+      "titolo": "GCF of polynomials",
+      "descrizione": "Factor all polynomials into irreducible factors and multiply only the COMMON factors taken once with the LOWEST exponent.",
+      "formula": "$$\\text{GCF} = \\text{common factors with lowest exponent}$$",
+      "esempio": "Between $(x-1)^2(x+2)$ and $(x-1)(x+2)^3$, the GCF is $(x-1)(x+2)$."
+    },
+    {
+      "id": "mcm_polinomi",
+      "titolo": "LCM of polynomials",
+      "descrizione": "Factor all polynomials into irreducible factors and multiply all COMMON and UNCOMMON factors taken once with the HIGHEST exponent.",
+      "formula": "$$\\text{LCM} = \\text{all factors with highest exponent}$$",
+      "esempio": "Between $(x-1)^2(x+2)$ and $(x-1)(x+2)^3$, the LCM is $(x-1)^2(x+2)^3$."
+    }
+  ],
+  "esercizi": [
+    {
+      "metodo": "totale",
+      "polinomio": "6x^2 + 9x",
+      "soluzione": "3x(2x+3)",
+      "indizio": "Find the GCF between 6x² and 9x."
+    },
+    {
+      "metodo": "parziale",
+      "polinomio": "ax + ay + bx + by",
+      "soluzione": "(x+y)(a+b)",
+      "indizio": "Factor out 'a' from the first two terms and 'b' from the last two."
+    },
+    {
+      "metodo": "differenza_quadrati",
+      "polinomio": "9x^2 - 16",
+      "soluzione": "(3x-4)(3x+4)",
+      "indizio": "Both terms are perfect squares: 3x and 4."
+    },
+    {
+      "metodo": "quadrato_binomio",
+      "polinomio": "x^2 + 8x + 16",
+      "soluzione": "(x+4)^2",
+      "indizio": "Identify the square of x, the square of 4, and twice their product."
+    },
+    {
+      "metodo": "cubo_binomio",
+      "polinomio": "x^3 - 3x^2 + 3x - 1",
+      "soluzione": "(x-1)^3",
+      "indizio": "The signs alternate: cube of the difference between x and 1."
+    },
+    {
+      "metodo": "somma_diff_cubi",
+      "polinomio": "x^3 + 8",
+      "soluzione": "(x+2)(x^2-2x+4)",
+      "indizio": "Sum of cubes: use the quadratic factor with a minus sign."
+    },
+    {
+      "metodo": "trinomio_caratteristico",
+      "polinomio": "x^2 - 5x + 6",
+      "soluzione": "(x-2)(x-3)",
+      "indizio": "Find two numbers whose sum is -5 and product is +6."
+    },
+    {
+      "metodo": "trinomio_generalizzato",
+      "polinomio": "2x^2 + 5x + 2",
+      "soluzione": "(x+2)(2x+1)",
+      "indizio": "Find two numbers with sum 5 and product 2·2 = 4 (they are 4 and 1)."
+    },
+    {
+      "metodo": "ruffini",
+      "polinomio": "x^3 - 2x^2 - x + 2",
+      "soluzione": "(x-1)(x+1)(x-2)",
+      "indizio": "Try x = 1: 1 - 2 - 1 + 2 = 0. Divide by (x - 1) using Ruffini's rule."
+    },
+    {
+      "metodo": "mcd_polinomi",
+      "polinomio": "\\text{GCF}\\big((x-2)^2,\\; x^2-4\\big)",
+      "soluzione": "(x-2)",
+      "indizio": "Factor x^2-4 = (x-2)(x+2) and take only the common factors with the lowest exponent."
+    },
+    {
+      "metodo": "mcm_polinomi",
+      "polinomio": "\\text{LCM}\\big((x-2)^2,\\; x^2-4\\big)",
+      "soluzione": "(x-2)^2(x+2)",
+      "indizio": "Factor x^2-4 = (x-2)(x+2) and take all factors (common and uncommon) with the highest exponent."
+    }
+  ]
+}
