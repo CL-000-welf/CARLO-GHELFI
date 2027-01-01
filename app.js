@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         mostraFeedback(
             `<i class="fa-solid fa-lightbulb me-2"></i><strong>Indizio:</strong> ${testoIndizio}
              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill ms-2"
-                     onclick="leggiTesto(this.dataset.testo, true)"
+                     onclick="toggleLetturaVocale(this.dataset.testo, this)"
                      data-testo="${testoIndizio.replace(/"/g, '&quot;')}"
                      aria-label="Ascolta indizio ad alta voce">
                  <i class="fa-solid fa-volume-high"></i> Ascolta
@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         mostraFeedback(
             `<i class="fa-solid fa-eye me-2"></i>Soluzione corretta: <strong>\\(${sol}\\)</strong>
              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill ms-2"
-                     onclick="leggiTesto(this.dataset.testo, true)"
+                     onclick="toggleLetturaVocale(this.dataset.testo, this)"
                      data-testo="La soluzione corretta è ${sol.replace(/"/g, '&quot;')}"
                      aria-label="Ascolta soluzione ad alta voce">
                  <i class="fa-solid fa-volume-high"></i> Ascolta
@@ -663,7 +663,7 @@ function aggiornaBoxTutor(ex) {
             </div>
             <button type="button"
                     class="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0"
-                    onclick="leggiTesto(this.dataset.testo, true)"
+                    onclick="toggleLetturaVocale(this.dataset.testo, this)"
                     data-testo="${testoVoce.replace(/"/g, '&quot;')}"
                     aria-label="Ascolta la regola e i passaggi">
                 <i class="fa-solid fa-volume-high"></i>
