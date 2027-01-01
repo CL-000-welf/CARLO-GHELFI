@@ -78,7 +78,7 @@
                             <!-- Argomento -->
                             <div class="flex-grow-1" style="max-width: 340px;">
                                 <label for="filtro-metodo" class="form-label fw-semibold text-secondary small text-uppercase mb-1">
-                                    <i class="fa-solid fa-sliders me-1"></i>Scegli argomento
+                                    <i class="fa-solid fa-sliders me-1"></i><span data-i18n="lbl_scegli_argomento">Scegli argomento</span>
                                 </label>
                                 <select id="filtro-metodo" class="form-select border-2">
                                     <option value="tutti">Tutti gli argomenti</option>
@@ -99,12 +99,12 @@
                             <!-- Selettore Difficoltà -->
                             <div>
                                 <div class="form-label fw-semibold text-secondary small text-uppercase mb-1">
-                                    <i class="fa-solid fa-bolt me-1"></i>Difficoltà
+                                    <i class="fa-solid fa-bolt me-1"></i><span data-i18n="lbl_difficolta">Difficoltà</span>
                                 </div>
                                 <div class="btn-group difficolta-group" role="group" aria-label="Difficoltà esercizi">
-                                    <button type="button" class="btn btn-sm btn-outline-navy" data-difficolta="base">Base</button>
-                                    <button type="button" class="btn btn-sm btn-outline-navy active" data-difficolta="medio">Medio</button>
-                                    <button type="button" class="btn btn-sm btn-outline-navy" data-difficolta="avanzato">Avanzato</button>
+                                    <button type="button" class="btn btn-sm btn-outline-navy" data-difficolta="base" data-i18n="diff_base">Base</button>
+                                    <button type="button" class="btn btn-sm btn-outline-navy active" data-difficolta="medio"data-i18n="diff_medio">Medio</button>
+                                    <button type="button" class="btn btn-sm btn-outline-navy" data-difficolta="avanzato" data-i18n="diff_avanzato">Avanzato</button>
                                 </div>
                             </div>
 
@@ -113,14 +113,14 @@
                                 <div class="form-check form-switch mb-0">
                                     <input class="form-check-input" type="checkbox" role="switch" id="toggle-audio-auto">
                                     <label class="form-check-label small fw-semibold text-secondary text-nowrap" for="toggle-audio-auto">
-                                        <i class="fa-solid fa-volume-high me-1"></i>Lettura automatica
+                                        <i class="fa-solid fa-volume-high me-1"></i><span data-i18n="lbl_lettura_auto">Lettura automatica</span>
                                     </label>
                                 </div>
                             </div>
 
                             <!-- Nuovo esercizio -->
                             <button id="btn-nuovo-esercizio" type="button" class="btn btn-navy fw-semibold px-4 text-nowrap">
-                                <i class="fa-solid fa-rotate-right me-1"></i>Nuovo esercizio
+                                <i class="fa-solid fa-rotate-right me-1"></i><span data-i18n="btn_nuovo_esercizio">Nuovo esercizio</span>
                             </button>
                         </div>
                     </div>
@@ -147,17 +147,17 @@
                                 <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
                                     <div class="d-flex align-items-center gap-1">
                                         <button type="button" id="btn-tool-penna" class="btn btn-sm btn-outline-secondary active rounded-pill px-2 px-sm-3" onclick="impostaModalitaLavagna(false)" title="Penna">
-                                            <i class="fa-solid fa-pen"></i><span class="d-none d-sm-inline ms-1">Penna</span>
+                                            <i class="fa-solid fa-pen"></i><span class="d-none d-sm-inline ms-1" data-i18n="tool_penna">Penna</span>
                                         </button>
                                         <button type="button" id="btn-tool-gomma" class="btn btn-sm btn-outline-secondary rounded-pill px-2 px-sm-3" onclick="impostaModalitaLavagna(true)" title="Gomma">
-                                            <i class="fa-solid fa-eraser"></i><span class="d-none d-sm-inline ms-1">Gomma</span>
+                                            <i class="fa-solid fa-eraser"></i><span class="d-none d-sm-inline ms-1" data-i18n="tool_gomma">Gomma</span>
                                         </button>
                                         <button type="button" id="btn-tool-mic" class="btn btn-sm btn-outline-primary rounded-pill px-2 px-sm-3" title="Detta la risposta a voce">
-                                            <i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>
+                                            <i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1" data-i18n="tool_detta">Detta</span>
                                         </button>
                                     </div>
                                     <button type="button" id="btn-pulisci-lavagna" class="btn btn-sm btn-outline-danger rounded-pill px-2 px-sm-3 text-nowrap flex-shrink-0" title="Pulisci tutto">
-                                        <i class="fa-solid fa-trash-can"></i><span class="d-none d-sm-inline ms-1">Pulisci</span>
+                                        <i class="fa-solid fa-trash-can"></i><span class="d-none d-sm-inline ms-1" data-i18n="tool_pulisci">Pulisci</span>
                                     </button>
                                 </div>
 
@@ -190,7 +190,7 @@
                                 <!-- UNICO bottone principale di verifica -->
                                 <div class="d-flex justify-content-center mt-3">
                                     <button class="btn btn-navy btn-lg rounded-pill px-5 shadow-sm" type="button" id="btn-ocr-verifica">
-                                        <i class="fa-solid fa-check me-2"></i>Verifica
+                                        <i class="fa-solid fa-check me-2"></i><span data-i18n="btn_verifica">Verifica</span>
                                     </button>
                                 </div>
                             </div>
@@ -198,14 +198,14 @@
                             <!-- Aiuti secondari -->
                             <div class="mt-3 d-flex justify-content-center gap-3 flex-wrap">
                                 <button class="btn btn-link btn-sm text-secondary text-decoration-none" id="btn-indizio">
-                                    <i class="fa-regular fa-lightbulb me-1"></i>Mostra indizio
+                                    <i class="fa-regular fa-lightbulb me-1"></i><span data-i18n="btn_indizio">Mostra indizio</span>
                                 </button>
                                 <button class="btn btn-link btn-sm text-danger text-decoration-none" id="btn-soluzione">
-                                    <i class="fa-regular fa-eye me-1"></i>Mostra soluzione
+                                    <i class="fa-regular fa-eye me-1"></i><span data-i18n="btn_soluzione">Mostra soluzione</span>
                                 </button>
                                 <!-- Chiedi aiuto su WhatsApp -->
                                <button class="btn btn-link btn-sm text-success text-decoration-none" id="btn-esercizio-whatsapp" type="button">
-                                   <i class="fa-brands fa-whatsapp me-1"></i>Aiuto / Sfida
+                                   <i class="fa-brands fa-whatsapp me-1"></i><span data-i18n="btn_aiuto_sfida">Aiuto / Sfida</span>
                                </button>
                             </div>
 
@@ -227,7 +227,7 @@
 
                         <!-- Schermata iniziale dati studente -->
                         <div id="test-intro">
-                            <h4 class="fw-bold text-navy mb-2"><i class="fa-solid fa-clipboard-check me-2"></i>Verifica di Scomposizione</h4>
+                            <h4 class="fw-bold text-navy mb-2"><i class="fa-solid fa-clipboard-check me-2"></i><span data-i18n="test_titolo">Verifica di Scomposizione</span></h4>
                             <p class="text-muted small mb-4">Inserisci i tuoi dati e scegli quante domande affrontare. Per la privacy (GDPR), è preferibile usare <strong>Classe, Sezione e Numero di registro</strong>.</p>
 
                             <div class="alert bg-navy-soft border-0 small mb-4">
@@ -291,7 +291,7 @@
                         
                             <div class="col-12 d-grid d-sm-flex justify-content-sm-end mt-3">
                                 <button type="submit" class="btn btn-navy rounded-pill px-4">
-                                    <i class="fa-solid fa-play me-2"></i>Inizia il Test
+                                    <i class="fa-solid fa-play me-2"></i><span data-i18n="btn_inizia_test">Inizia il Test</span>
                                 </button>
                             </div>
                         </form>
@@ -359,7 +359,7 @@
                             
                                 <div class="d-flex justify-content-center mt-3">
                                     <button class="btn btn-navy btn-lg rounded-pill px-5 shadow-sm" type="button" id="btn-test-avanti">
-                                        Conferma <i class="fa-solid fa-arrow-right ms-2"></i>
+                                        <span data-i18n="btn_conferma">Conferma</span> <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </button>
                                 </div>
                                 <!-- Toggle lettura vocale automatica anche nel Test -->
@@ -386,14 +386,14 @@
                                     <i class="fa-solid fa-file-csv me-2"></i>Scarica CSV
                                 </button> -->
                                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" id="btn-test-stampa">
-                                    <i class="fa-solid fa-print me-2"></i>Stampa / Salva PDF
+                                    <i class="fa-solid fa-print me-2"></i><span data-i18n="btn_stampa_pdf">Stampa / Salva PDF</span>
                                 </button>
                                 <button type="button" class="btn btn-outline-navy rounded-pill px-4" id="btn-test-ripeti">
-                                    <i class="fa-solid fa-rotate-right me-2"></i>Nuovo Test
+                                    <i class="fa-solid fa-rotate-right me-2"></i><span data-i18n="btn_nuovo_test">Nuovo Test</span>
                                 </button>
                                 <!-- Condividi / Sfida su WhatsApp -->                               
                                 <button type="button" class="btn btn-success rounded-pill px-4" id="btn-test-whatsapp">
-                                    <i class="fa-brands fa-whatsapp me-2"></i>Condividi / Sfida
+                                    <i class="fa-brands fa-whatsapp me-2"></i><span data-i18n="btn_condividi_sfida">Condividi / Sfida</span>
                                 </button>
                             </div>
                         </div>
