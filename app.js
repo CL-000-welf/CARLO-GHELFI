@@ -1997,3 +1997,94 @@ async function apriDaUrlCondiviso() {
     // 4. Apertura normale
     caricaEsercizioLocale();
 }
+
+/* ==================== SINTESI VOCALE (PLAY / STOP UNIFICATO) ==================== */
+
+let audioAutoAttivo = false;
+let pulsanteAudioAttivo = null;
+let htmlOriginalePulsanteAudio = "";
+
+/**
+ * Evita che la sintesi vocale italiana interpreti variabili algebriche
+ * come abbreviazioni comuni (es. "sx" -> "sinistra", "dx" -> "destra").
+ */
+function pulisciTestoPerVoce(testo) {
+    return String(testo || "")
+        .replace(/\\\(|\\\)|\$\$/g, " ")
+        .replace(/\bsx\b/gi, "esse x")
+        .replace(/\bdx\b/gi, "di x")
+        .replace(/\\cdot/g, " per ")
+        .replace(/·/g, " per ")
+        .replace(/\\times/g, " per ")
+        .replace(/\\pm/g, " più o meno ")
+        .replace(/\\mp/g, " meno o più ")
+        .replace(/\^2/g, " alla seconda ")
+        .replace(/\^3/g, " al cubo ")
+        .replace(/\^(\d+)/g, " alla $1 ");
+}
+
+/**
+ * Ripristina il pulsante audio precedentemente attivo al suo aspetto originale.
+ */
+function ripristinaPulsanteAudio() {
+    if (pulsanteAudioAttivo) {
+        pulsanteAudioAttivo.innerHTML = htmlOriginalePulsanteAudio;
+        pulsanteAudioAttivo.classList.remove("audio-attivo");
+        pulsanteAudioAttivo = null;
+        htmlOriginalePulsanteAudio = "";
+    }
+}
+
+/**
+ * Gestisce il Play/Stop di qualsiasi pulsante di lettura vocale (Teoria, modale formula,
+ * indizi, soluzioni, guida Tutor e feedback).
+ * - Se si clicca lo stesso pulsante mentre sta leggendo -> ferma subito la lettura.
+ * - Se si clicca un altro pulsante -> ferma la lettura precedente e avvia la nuova.
+ */
+function toggleLetturaVocale(testo, btn = null) {
+    if (!("speechSynthesis" in window)) return;
+
+    const staLeggendo = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+
+    // 1. Se riclicco LO STESSO pulsante mentre sta parlando -> STOP immediato
+    if (btn && pulsanteAudioAttivo === btn && staLeggendo) {
+        window.speechSynthesis.cancel();
+        ripristinaPulsanteAudio();
+        return;
+    }
+
+    // 2. Ferma eventuale lettura precedente e ripristina il vecchio pulsante
+    window.speechSynthesis.cancel();
+    ripristinaPulsanteAudio();
+
+    if (!testo || !testo.trim()) return;
+
+    const testoPulito = pulisciTestoPerVoce(testo.trim());
+    const utterance = new SpeechSynthesisUtterance(testoPulito);
+    utterance.lang = "it-IT";
+    utterance.rate = 0.95;
+
+    if (btn) {
+        pulsanteAudioAttivo = btn;
+        htmlOriginalePulsanteAudio = btn.innerHTML;
+        btn.classList.add("audio-attivo");
+
+        const haTesto = btn.textContent.trim().length > 0;
+        btn.innerHTML = haTesto
+            ? `<i class="fa-solid fa-stop me-1"></i>Stop`
+            : `<i class="fa-solid fa-stop text-danger"></i>`;
+    }
+
+    utterance.onend = () => ripristinaPulsanteAudio();
+    utterance.onerror = () => ripristinaPulsanteAudio();
+
+    window.speechSynthesis.speak(utterance);
+}
+
+/**
+ * Wrapper per la lettura automatica (senza pulsante specifico) o forzata.
+ */
+function leggiTesto(testo, forza = false) {
+    if (!forza && !audioAutoAttivo) return;
+    toggleLetturaVocale(testo, null);
+}
