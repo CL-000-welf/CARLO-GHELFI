@@ -1,6 +1,8 @@
 /* ==================== ACCESSIBILITÀ CONDIVISA (carloghelfi.it) ==================== */
 let audioAutoAttivo = false;
 let voceItalianaScelta = null;
+let pulsanteAudioAttivo = null;
+let htmlOriginalePulsanteAudio = "";
 
 /**
  * Sceglie automaticamente la voce italiana più naturale disponibile nel browser/dispositivo.
@@ -36,6 +38,7 @@ if ("speechSynthesis" in window) {
 
 /**
  * Converte testo + formule LaTeX in una lettura italiana naturale.
+ * Evita che la sintesi vocale espanda variabili algebriche come "sx" ("sinistra") o "dx" ("destra").
  */
 function latexToVoce(testo) {
     return String(testo || "")
@@ -44,14 +47,17 @@ function latexToVoce(testo) {
         // 2. Pulisce parentesi descrittive ridondanti nella teoria (es. "(M.C.D.)" -> "")
         .replace(/\(\s*M\.?C\.?D\.?\s*\)/gi, "")
         .replace(/\(\s*m\.?c\.?m\.?\s*\)/gi, "")
-        // 3. Comandi LaTeX comuni
+        // 3. Evita false espansioni italiane su variabili algebriche
+        .replace(/\bsx\b/gi, "esse x")
+        .replace(/\bdx\b/gi, "di x")
+        // 4. Comandi LaTeX comuni
         .replace(/\\text\{([^}]+)\}/g, "$1")
         .replace(/\\big/g, " ")
         .replace(/\\;/g, ", ")
-        .replace(/\\cdot|\\times/g, " per ")
+        .replace(/\\cdot|\\times|·/g, " per ")
         .replace(/\\pm/g, " più o meno ")
         .replace(/\\mp/g, " meno o più ")
-       // 4. Potenze (inclusi esponenti tra parentesi o graffe, es. 2^(x-1) o x^{n+1})
+        // 5. Potenze (inclusi esponenti tra parentesi o graffe, es. 2^(x-1) o x^{n+1})
         .replace(/\^2\b/g, " alla seconda ")
         .replace(/\^3\b/g, " alla terza ")
         .replace(/\^(\d+)/g, " alla $1 ")
@@ -59,28 +65,55 @@ function latexToVoce(testo) {
         .replace(/\^\{([^}]+)\}/g, " elevato alla $1 ")
         .replace(/\^([a-zA-Z])/g, " alla $1 ")
         .replace(/\^/g, " elevato a ")
-        // 5. Separa le variabili nei prodotti impliciti (es. "ab" -> "a b", "2xy" -> "2 x y", "3ax" -> "3 a x")
+        // 6. Separa le variabili nei prodotti impliciti (es. "ab" -> "a b", "2xy" -> "2 x y", "3ax" -> "3 a x")
         .replace(/(\d)([a-zA-Z])/g, "$1 $2")
         .replace(/\b([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2")
         .replace(/\b([abcxyzkmn])([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2 $3")
-        // 6. Parentesi e operatori matematici (con virgole per pause naturali TTS)
+        // 7. Parentesi e operatori matematici (con virgole per pause naturali TTS)
         .replace(/\(/g, ", aperta parentesi, ")
         .replace(/\)/g, ", chiusa parentesi, ")
         .replace(/-/g, " meno ")
         .replace(/\+/g, " più ")
         .replace(/=/g, ", uguale, ")
-        // 7. Pulizia finale
+        // 8. Pulizia finale
         .replace(/\\/g, " ")
         .replace(/\s+([,.;:])/g, "$1")
         .replace(/\s+/g, " ")
         .trim();
 }
 
-function leggiTesto(testo, forza = false) {
-    if (!("speechSynthesis" in window)) return;
-    if (!forza && !audioAutoAttivo) return;
+/**
+ * Ripristina il pulsante audio precedentemente attivo al suo aspetto originale.
+ */
+function ripristinaPulsanteAudio() {
+    if (pulsanteAudioAttivo) {
+        pulsanteAudioAttivo.innerHTML = htmlOriginalePulsanteAudio;
+        pulsanteAudioAttivo.classList.remove("audio-attivo");
+        pulsanteAudioAttivo = null;
+        htmlOriginalePulsanteAudio = "";
+    }
+}
 
-    window.speechSynthesis.cancel(); // ferma eventuali letture precedenti
+/**
+ * Gestisce il Play/Stop unificato di qualsiasi pulsante di lettura vocale.
+ * - Ricliccando lo stesso pulsante mentre sta leggendo -> ferma subito la lettura.
+ * - Cliccando un altro pulsante -> ferma la lettura precedente e avvia la nuova.
+ */
+function toggleLetturaVocale(testo, btn = null) {
+    if (!("speechSynthesis" in window)) return;
+
+    const staLeggendo = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+
+    // 1. Se riclicco LO STESSO pulsante mentre sta parlando -> STOP immediato
+    if (btn && pulsanteAudioAttivo === btn && staLeggendo) {
+        window.speechSynthesis.cancel();
+        ripristinaPulsanteAudio();
+        return;
+    }
+
+    // 2. Ferma eventuale lettura precedente e ripristina il vecchio pulsante
+    window.speechSynthesis.cancel();
+    ripristinaPulsanteAudio();
 
     const pulito = latexToVoce(testo);
     if (!pulito) return;
@@ -92,9 +125,37 @@ function leggiTesto(testo, forza = false) {
 
     msg.rate = 0.95;   // ritmo naturale e comprensibile
     msg.pitch = 1.0;   // tono naturale
+
+    if (btn) {
+        pulsanteAudioAttivo = btn;
+        htmlOriginalePulsanteAudio = btn.innerHTML;
+        btn.classList.add("audio-attivo");
+
+        // Se è solo icona (card Teoria) mostra lo stop rosso; se ha testo mostra "Stop"
+        const haTesto = btn.textContent.trim().length > 0;
+        btn.innerHTML = haTesto
+            ? `<i class="fa-solid fa-stop me-1"></i>Stop`
+            : `<i class="fa-solid fa-stop text-danger"></i>`;
+    }
+
+    msg.onend = () => ripristinaPulsanteAudio();
+    msg.onerror = () => ripristinaPulsanteAudio();
+
     window.speechSynthesis.speak(msg);
 }
 
+/**
+ * Wrapper per la lettura automatica (senza pulsante) o chiamate legacy.
+ */
+function leggiTesto(testo, forza = false) {
+    if (!("speechSynthesis" in window)) return;
+    if (!forza && !audioAutoAttivo) return;
+    toggleLetturaVocale(testo, null);
+}
+
+/**
+ * Inizializza lo switch della lettura vocale automatica salvando la preferenza in localStorage.
+ */
 function inizializzaToggleAudio(toggleId = "toggle-audio-auto", storageKey = "audioAutoMath") {
     const toggleAudio = document.getElementById(toggleId);
     if (!toggleAudio) return;
@@ -107,10 +168,15 @@ function inizializzaToggleAudio(toggleId = "toggle-audio-auto", storageKey = "au
             leggiTesto("Lettura vocale automatica attivata.", true);
         } else {
             window.speechSynthesis?.cancel();
+            ripristinaPulsanteAudio();
         }
     });
 }
 
+/**
+ * Apre il modale di zoom della formula con pulsante "Ascolta formula" in modalità Play/Stop.
+ * Ferma automaticamente la sintesi vocale quando il modale viene chiuso.
+ */
 function apriZoomFormula(latexFormula, titolo = "") {
     let modalEl = document.getElementById("modal-zoom-formula");
     if (!modalEl) {
@@ -137,11 +203,20 @@ function apriZoomFormula(latexFormula, titolo = "") {
             </div>
         `;
         document.body.appendChild(modalEl);
+
+        // Quando si chiude il modale, ferma subito la voce e ripristina il pulsante
+        modalEl.addEventListener("hidden.bs.modal", () => {
+            window.speechSynthesis?.cancel();
+            ripristinaPulsanteAudio();
+        });
     }
 
     document.getElementById("zoom-formula-titolo").textContent = titolo;
     document.getElementById("zoom-formula-corpo").innerHTML = `$$${latexFormula}$$`;
-    document.getElementById("btn-zoom-ascolta").onclick = () => leggiTesto(latexFormula, true);
+
+    const btnAscolta = document.getElementById("btn-zoom-ascolta");
+    btnAscolta.innerHTML = `<i class="fa-solid fa-volume-high me-2"></i>Ascolta formula`;
+    btnAscolta.onclick = () => toggleLetturaVocale(latexFormula, btnAscolta);
 
     if (window.MathJax?.typesetPromise) {
         MathJax.typesetPromise([document.getElementById("zoom-formula-corpo")]);
