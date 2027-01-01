@@ -1329,6 +1329,19 @@ let mediaRecorder = null;
 let audioChunks = [];
 let streamAttivo = null;
 
+/**
+ * Collega un pulsante microfono al flusso di registrazione audio continua
+ * con invio al Worker Cloudflare (/trascrivi) per la trascrizione tramite Whisper.
+ * Gestisce avvio/stop, pulizia del canvas, aggiornamento anteprima e overlay LaTeX,
+ * nonché il ripristino pulito dello stato visivo e del banner di ascolto.
+ *
+ * @param {Object} config
+ * @param {string} config.btnId - ID del pulsante microfono ("Detta" / "Stop").
+ * @param {string} config.statusId - ID del banner testuale di stato ("Ti sto ascoltando...").
+ * @param {string} config.overlayId - ID dell'overlay MathJax sopra la lavagna.
+ * @param {Function} config.getCanvas - Funzione che restituisce il canvas target (Esercizi o Test).
+ * @param {Function} config.updatePreview - Callback per aggiornare l'input e l'anteprima della risposta rilevata.
+ */
 function collegaMicrofono(config) {
     const btnMic = document.getElementById(config.btnId);
     const status = document.getElementById(config.statusId);
@@ -1336,23 +1349,36 @@ function collegaMicrofono(config) {
 
     const WORKER_TRASCRIVI_URL = `${CLOUDFLARE_WORKER_URL}/trascrivi`;
 
-    const resetUI = () => {
+    /**
+     * Ripristina il pulsante microfono allo stato iniziale ("Detta")
+     * e, se richiesto, nasconde il banner di stato.
+     */
+    const resetUI = (nascondiStatus = true) => {
         micAttivo = false;
         btnMic.disabled = false;
         btnMic.classList.remove("listening", "btn-danger", "recording");
         btnMic.innerHTML = `<i class="fa-solid fa-microphone"></i><span class="d-none d-sm-inline ms-1">Detta</span>`;
+        if (nascondiStatus && status) {
+            status.classList.add("d-none");
+            status.innerHTML = "";
+        }
     };
 
     btnMic.addEventListener("click", async () => {
-        // 1. Se sta già registrando -> FERMA e invia a Whisper
+        // 1. Se sta già registrando -> FERMA la registrazione e prepara l'invio a Whisper
         if (micAttivo && mediaRecorder && mediaRecorder.state === "recording") {
             mediaRecorder.stop();
             btnMic.disabled = true;
+            btnMic.classList.remove("listening");
             btnMic.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span class="d-none d-sm-inline ms-1">Elaboro...</span>`;
+            if (status) {
+                status.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i>Elaboro la formula dettata...`;
+                status.classList.remove("d-none");
+            }
             return;
         }
 
-        // 2. Avvia registrazione continua stile WhatsApp
+        // 2. Avvia la registrazione audio continua (stile vocale WhatsApp)
         try {
             streamAttivo = await navigator.mediaDevices.getUserMedia({ audio: true });
             audioChunks = [];
@@ -1368,7 +1394,9 @@ function collegaMicrofono(config) {
             };
 
             mediaRecorder.onstop = async () => {
-                // Rilascia subito il microfono su iOS
+                let mantieniStatusVisibile = false;
+
+                // Rilascia subito il microfono hardware (fondamentale su iOS/Safari)
                 if (streamAttivo) {
                     streamAttivo.getTracks().forEach(t => t.stop());
                     streamAttivo = null;
@@ -1389,11 +1417,12 @@ function collegaMicrofono(config) {
                         if (status) {
                             status.textContent = "Non ho sentito una formula valida, riprova.";
                             status.classList.remove("d-none");
+                            mantieniStatusVisibile = true;
                         }
                         return;
                     }
 
-                    // Pulisce il canvas prima di mostrare il LaTeX
+                    // Pulisce il canvas prima di mostrare la formula in LaTeX
                     const targetCanvas = config.getCanvas();
                     if (targetCanvas) {
                         const context = targetCanvas.getContext("2d");
@@ -1404,8 +1433,10 @@ function collegaMicrofono(config) {
                         context.restore();
                     }
 
+                    // Aggiorna il campo nascosto e l'anteprima "Risposta rilevata"
                     config.updatePreview(formula);
 
+                    // Renderizza la formula LaTeX nell'overlay sopra la lavagna
                     const overlay = document.getElementById(config.overlayId);
                     if (overlay) {
                         overlay.innerHTML = `\\(${formula}\\)`;
@@ -1421,9 +1452,11 @@ function collegaMicrofono(config) {
                     if (status) {
                         status.textContent = "Errore di connessione durante la trascrizione.";
                         status.classList.remove("d-none");
+                        mantieniStatusVisibile = true;
                     }
                 } finally {
-                    resetUI();
+                    // Se c'è stato un errore o audio vuoto lascia il messaggio; altrimenti nasconde tutto
+                    resetUI(!mantieniStatusVisibile);
                 }
             };
 
@@ -1441,7 +1474,7 @@ function collegaMicrofono(config) {
                 status.textContent = "Permesso microfono negato o non disponibile.";
                 status.classList.remove("d-none");
             }
-            resetUI();
+            resetUI(false);
         }
     });
 }
