@@ -31,6 +31,22 @@ const DIZIONARIO_I18N = {
         mod_tutor_li2: "Guida passo-passo in italiano semplice",
         mod_tutor_li3: "Percorso graduale degli argomenti",
         mod_tutor_btn: "Entra in Tutor",
+
+        // Pagina studenti.html
+        stud_titolo: "Scegli un argomento",
+        stud_sottotitolo: "Teoria, esercizi interattivi con AI e test di verifica.",
+        stud_badge_disponibile: "Disponibile",
+        stud_apri_lab: "Apri laboratorio",
+        stud_scomp_desc: "Raccoglimento totale/parziale, prodotti notevoli, trinomio e regola di Ruffini.",
+        stud_retta_desc: "Piano cartesiano, coefficiente angolare, rette parallele e perpendicolari.",
+        stud_coniche_desc: "Equazioni, fuochi, vertici, asintoti e rappresentazione grafica.",
+        stud_gonio_desc: "Circonferenza goniometrica, seno, coseno, tangente e teoremi dei triangoli.",
+        stud_limiti_titolo: "Limiti & Continuità",
+        stud_limiti_desc: "Forme indeterminate, limiti notevoli e classificazione delle discontinuità.",
+        stud_derivate_titolo: "Derivate & Studio di Funzioni",
+        stud_derivate_desc: "Regole di derivazione, massimi, minimi, flessi e grafici completi.",
+        stud_integrali_desc: "Integrali indefiniti, definiti, calcolo di aree e volumi.",
+        stud_prob_desc: "Calcolo combinatorio, eventi, media, varianza e distribuzioni.",
                 
         // Header & Mega Menu
         nav_home: "Home",
@@ -142,6 +158,22 @@ const DIZIONARIO_I18N = {
         mod_tutor_li3: "Gradual topic progression",
         mod_tutor_btn: "Enter Tutor",
 
+        // Page studenti.html
+        stud_titolo: "Choose a topic",
+        stud_sottotitolo: "Theory, interactive AI exercises, and practice tests.",
+        stud_badge_disponibile: "Available",
+        stud_apri_lab: "Open lab",
+        stud_scomp_desc: "Common factor, grouping, special products, trinomials, and Ruffini's rule.",
+        stud_retta_desc: "Cartesian plane, slope, parallel and perpendicular lines.",
+        stud_coniche_desc: "Equations, foci, vertices, asymptotes, and graphs.",
+        stud_gonio_desc: "Unit circle, sine, cosine, tangent, and triangle theorems.",
+        stud_limiti_titolo: "Limits & Continuity",
+        stud_limiti_desc: "Indeterminate forms, notable limits, and classification of discontinuities.",
+        stud_derivate_titolo: "Derivatives & Function Analysis",
+        stud_derivate_desc: "Differentiation rules, maxima, minima, inflection points, and complete graphs.",
+        stud_integrali_desc: "Indefinite and definite integrals, areas, and volumes.",
+        stud_prob_desc: "Combinatorics, events, mean, variance, and distributions.",
+
         // Header & Mega Menu
         nav_home: "Home",
         nav_studenti: "Student Area",
@@ -248,6 +280,22 @@ const DIZIONARIO_I18N = {
         mod_tutor_li2: "Guía paso a paso en lenguaje sencillo",
         mod_tutor_li3: "Recorrido gradual de los temas",
         mod_tutor_btn: "Entrar en Tutor",
+
+        // Página studenti.html
+        stud_titolo: "Elige un tema",
+        stud_sottotitolo: "Teoría, ejercicios interactivos con IA y pruebas de evaluación.",
+        stud_badge_disponibile: "Disponible",
+        stud_apri_lab: "Abrir laboratorio",
+        stud_scomp_desc: "Factor común, agrupación, productos notables, trinomios y regla de Ruffini.",
+        stud_retta_desc: "Plano cartesiano, pendiente, rectas paralelas y perpendiculares.",
+        stud_coniche_desc: "Ecuaciones, focos, vértices, asíntotas y representación gráfica.",
+        stud_gonio_desc: "Circunferencia goniométrica, seno, coseno, tangente y teoremas de triángulos.",
+        stud_limiti_titolo: "Límites y Continuidad",
+        stud_limiti_desc: "Formas indeterminadas, límites notables y clasificación de discontinuidades.",
+        stud_derivate_titolo: "Derivadas y Estudio de Funciones",
+        stud_derivate_desc: "Reglas de derivación, máximos, mínimos, inflexiones y gráficas completas.",
+        stud_integrali_desc: "Integrales indefinidas, definidas, cálculo de áreas y volúmenes.",
+        stud_prob_desc: "Combinatoria, sucesos, media, varianza y distribuciones.",
 
         // Header & Mega Menu
         nav_home: "Inicio",
