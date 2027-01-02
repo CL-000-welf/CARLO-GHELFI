@@ -56,13 +56,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 (function () {
     const params = new URLSearchParams(window.location.search);
     const daUrl = params.get("profilo");
-    const validi = ["standard", "bes", "tutor"];
+    const validi = ["autonomia", "bes", "tutor"];
 
     const profilo = validi.includes(daUrl)
         ? daUrl
         : (validi.includes(localStorage.getItem("profiloDidattico"))
             ? localStorage.getItem("profiloDidattico")
-            : "standard");
+            : "autonomia");
 
     // Salva sempre il profilo attivo
     localStorage.setItem("profiloDidattico", profilo);
@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const container = document.getElementById("profilo-badge-container");
     if (container) {
         const etichette = {
-            standard: { key: "prof_standard", testo: "Autonomia", classe: "bg-navy-soft text-navy" },
+            autonomia: { key: "prof_standard", testo: "Autonomia", classe: "bg-navy-soft text-navy" },
             bes: { key: "prof_bes", testo: "BES / DSA", classe: "bg-success-subtle text-success" },
             tutor: { key: "prof_tutor", testo: "Tutor / Sostegno", classe: "bg-primary-subtle text-primary" }
         };

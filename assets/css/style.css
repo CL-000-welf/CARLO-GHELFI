@@ -336,8 +336,8 @@ header .nav-link:hover,
    6. TEMI DINAMICI PER PROFILO DIDATTICO
    -------------------------------------------------------------------------- */
 :root,
-body.tema-standard,
-body[data-profilo="standard"] {
+body.tema-autonomia,
+body[data-profilo="autonomia"] {
     --accent-color: #1E3A5F;
     --accent-hover: #152B47;
     --accent-soft: #EEF2F6;
