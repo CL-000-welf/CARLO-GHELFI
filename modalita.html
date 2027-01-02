@@ -17,14 +17,14 @@
 
     <main class="container my-4 my-md-5 flex-grow-1">
         <div class="mb-3">
-            <a href="index.html" class="small text-decoration-none text-muted d-inline-block">
-                <i class="fa-solid fa-chevron-left me-1" style="font-size: 0.7rem;"></i>Home
+            <a href="/index.html" class="small text-decoration-none text-muted d-inline-block">
+                <i class="fa-solid fa-chevron-left me-1" style="font-size: 0.7rem;"></i><span data-i18n="nav_home">Home</span>
             </a>
         </div>
 
         <div class="text-center mb-4 mb-md-5">
-            <h1 class="h3 fw-bold text-navy mb-2">Come vuoi usare il laboratorio?</h1>
-            <p class="text-muted mb-0">
+            <h1 class="h3 fw-bold text-navy mb-2" data-i18n="mod_titolo">Come vuoi usare il laboratorio?</h1>
+            <p class="text-muted mb-0" data-i18n="mod_sottotitolo">
                 Scegli il profilo più adatto: potrai cambiarlo in qualsiasi momento con un clic.
             </p>
         </div>
@@ -35,21 +35,21 @@
                 <div class="card h-100 shadow-sm border-0 teoria-card card-standard" style="border-left-color: #163a52 !important;">
                     <div class="card-body d-flex flex-column p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
-                            <span class="badge badge-standard">Autonomia</span>
+                            <span class="badge badge-standard" data-i18n="prof_standard">Autonomia</span>
                             <i class="fa-solid fa-graduation-cap icona-standard fs-3"></i>
                         </div>
-                        <h2 class="h5 fw-bold titolo-standard mb-2">Percorso Autonomo</h2>
-                        <p class="text-muted small mb-3">
+                        <h2 class="h5 fw-bold titolo-standard mb-2" data-i18n="mod_auto_titolo">Percorso Autonomo</h2>
+                        <p class="text-muted small mb-3" data-i18n="mod_auto_desc">
                             Per studenti che lavorano in autonomia con verifica formale della scrittura matematica.
                         </p>
                         <ul class="small text-muted ps-3 mb-4 flex-grow-1">
-                            <li>Equivalenza algebrica (ordine dei fattori)</li>
-                            <li>Valutazione rigorosa di parentesi e segni</li>
-                            <li>Indizi e soluzioni su richiesta</li>
+                            <li data-i18n="mod_auto_li1">Equivalenza algebrica (ordine dei fattori)</li>
+                            <li data-i18n="mod_auto_li2">Valutazione rigorosa di parentesi e segni</li>
+                            <li data-i18n="mod_auto_li3">Indizi e soluzioni su richiesta</li>
                         </ul>
                         <button type="button" class="btn btn-standard rounded-pill w-100 fw-semibold"
                                 onclick="selezionaProfilo('autonomia')">
-                            Entra in Autonomo <i class="fa-solid fa-arrow-right ms-1"></i>
+                            <span data-i18n="mod_auto_btn">Entra in Autonomo</span> <i class="fa-solid fa-arrow-right ms-1"></i>
                         </button>
                     </div>
                 </div>
@@ -60,24 +60,24 @@
                 <div class="card h-100 shadow-sm border-0 teoria-card" style="border-left-color: #198754 !important;">
                     <div class="card-body d-flex flex-column p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
-                            <span class="badge bg-success-subtle text-success">Inclusivo</span>
+                            <span class="badge bg-success-subtle text-success" data-i18n="mod_bes_badge">Inclusivo</span>
                             <i class="fa-solid fa-universal-access text-success fs-3"></i>
                         </div>
-                        <h2 class="h5 fw-bold text-navy mb-2">Percorso BES / DSA</h2>
-                        <p class="text-muted small mb-2">
+                        <h2 class="h5 fw-bold text-navy mb-2" data-i18n="mod_bes_titolo">Percorso BES / DSA</h2>
+                        <p class="text-muted small mb-2" data-i18n="mod_bes_desc">
                             Valorizza il procedimento e la comprensione rispetto alle sviste formali o di trascrizione.
                         </p>
-                        <p class="small text-muted fst-italic mb-3">
+                        <p class="small text-muted fst-italic mb-3" data-i18n="mod_bes_rif">
                             Rif.: Legge 170/2010 · D.M. 27/12/2012 (PDP)
                         </p>
                         <ul class="small text-muted ps-3 mb-4 flex-grow-1">
-                            <li>Tolleranza formale (es. parentesi dimenticate)</li>
-                            <li>Lettura vocale naturale e zoom formule</li>
-                            <li>Feedback costruttivo e non punitivo</li>
+                            <li data-i18n="mod_bes_li1">Tolleranza formale (es. parentesi dimenticate)</li>
+                            <li data-i18n="mod_bes_li2">Lettura vocale naturale e zoom formule</li>
+                            <li data-i18n="mod_bes_li3">Feedback costruttivo e non punitivo</li>
                         </ul>
                         <button type="button" class="btn btn-success rounded-pill w-100 fw-semibold"
                                 onclick="selezionaProfilo('bes')">
-                            Entra in BES / DSA <i class="fa-solid fa-arrow-right ms-1"></i>
+                            <span data-i18n="mod_bes_btn">Entra in BES / DSA</span> <i class="fa-solid fa-arrow-right ms-1"></i>
                         </button>
                     </div>
                 </div>
@@ -88,24 +88,24 @@
                 <div class="card h-100 shadow-sm border-0 teoria-card" style="border-left-color: #0d6efd !important;">
                     <div class="card-body d-flex flex-column p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
-                            <span class="badge bg-primary-subtle text-primary">Guidato</span>
+                            <span class="badge bg-primary-subtle text-primary" data-i18n="mod_tutor_badge">Guidato</span>
                             <i class="fa-solid fa-chalkboard-user text-primary fs-3"></i>
                         </div>
-                        <h2 class="h5 fw-bold text-navy mb-2">Tutor / Sostegno</h2>
-                        <p class="text-muted small mb-2">
+                        <h2 class="h5 fw-bold text-navy mb-2" data-i18n="mod_tutor_titolo">Tutor / Sostegno</h2>
+                        <p class="text-muted small mb-2" data-i18n="mod_tutor_desc">
                             Pensato per docenti di sostegno (anche non specialisti di matematica) e tutor che affiancano lo studente.
                         </p>
-                        <p class="small text-muted fst-italic mb-3">
+                        <p class="small text-muted fst-italic mb-3" data-i18n="mod_tutor_rif">
                             Rif.: Legge 104/1992 (PEI)
                         </p>
                         <ul class="small text-muted ps-3 mb-4 flex-grow-1">
-                            <li>Regola del metodo sempre visibile</li>
-                            <li>Guida passo-passo in italiano semplice</li>
-                            <li>Percorso graduale degli argomenti</li>
+                            <li data-i18n="mod_tutor_li1">Regola del metodo sempre visibile</li>
+                            <li data-i18n="mod_tutor_li2">Guida passo-passo in italiano semplice</li>
+                            <li data-i18n="mod_tutor_li3">Percorso graduale degli argomenti</li>
                         </ul>
                         <button type="button" class="btn btn-primary rounded-pill w-100 fw-semibold"
                                 onclick="selezionaProfilo('tutor')">
-                            Entra in Tutor <i class="fa-solid fa-arrow-right ms-1"></i>
+                            <span data-i18n="mod_tutor_btn">Entra in Tutor</span> <i class="fa-solid fa-arrow-right ms-1"></i>
                         </button>
                     </div>
                 </div>
