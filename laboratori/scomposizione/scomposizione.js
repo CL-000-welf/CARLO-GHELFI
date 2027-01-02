@@ -14,6 +14,19 @@ const METODI_SCOMPOSIZIONE = [
     "mcm_polinomi"
 ];
 
+function _langLab() {
+    return (typeof LINGUA_ATTIVA !== "undefined" && ["it", "en", "es"].includes(LINGUA_ATTIVA))
+        ? LINGUA_ATTIVA
+        : (localStorage.getItem("linguaLab") || "it");
+}
+
+function _txt(it, en, es) {
+    const l = _langLab();
+    if (l === "en") return en;
+    if (l === "es") return es;
+    return it;
+}
+
 const GUIDE_TUTOR_SCOMPOSIZIONE = {
     totale: {
         regola: "Cerca il numero e la lettera con l'esponente più piccolo che dividono TUTTI i termini.",
@@ -135,7 +148,11 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             metodo: "totale",
             polinomio: `${coef1}x^2 ${segno} ${k * b}x`,
             soluzione: `${k}x(${inner1}${segno}${b})`,
-            indizio: `Raccogli il fattore comune \\(${k}x\\).`
+            indizio: _txt(
+                `Raccogli il fattore comune \\(${k}x\\).`,
+                `Factor out the common factor \\(${k}x\\).`,
+                `Saca el factor común \\(${k}x\\).`
+            )
         };
     }
 
@@ -157,7 +174,11 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             metodo: "parziale",
             polinomio: `${c1}x^2 + ${c2}x ${segno} ${c3}x ${segno} ${a * b}`,
             soluzione: (f1 === f2) ? `${f1}^2` : `${f1}${f2}`,
-            indizio: `Raggruppa a due a due: raccogli \\(x\\) nei primi due termini e \\(${bIndizio}\\) negli ultimi due.`
+            indizio: _txt(
+                `Raggruppa a due a due: raccogli \\(x\\) nei primi due termini e \\(${bIndizio}\\) negli ultimi due.`,
+                `Group in pairs: factor out \\(x\\) from the first two terms and \\(${bIndizio}\\) from the last two.`,
+                `Agrupa de dos en dos: saca \\(x\\) en los dos primeros términos y \\(${bIndizio}\\) en los dos últimos.`
+            )
         };
     }
 
@@ -174,8 +195,16 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             polinomio: `${a2}x^2 - ${b * b}`,
             soluzione: `${fattore}(${ax}-${bRed})(${ax}+${bRed})`,
             indizio: g > 1
-                ? `Prima fai un raccoglimento totale di \\(${g * g}\\), poi applica \\(A^2 - B^2 = (A-B)(A+B)\\).`
-                : `Applica la formula \\(A^2 - B^2 = (A-B)(A+B)\\).`
+                ? _txt(
+                    `Prima fai un raccoglimento totale di \\(${g * g}\\), poi applica \\(A^2 - B^2 = (A-B)(A+B)\\).`,
+                    `First factor out \\(${g * g}\\), then apply \\(A^2 - B^2 = (A-B)(A+B)\\).`,
+                    `Primero saca factor común \\(${g * g}\\), luego aplica \\(A^2 - B^2 = (A-B)(A+B)\\).`
+                )
+                : _txt(
+                    `Applica la formula \\(A^2 - B^2 = (A-B)(A+B)\\).`,
+                    `Apply the formula \\(A^2 - B^2 = (A-B)(A+B)\\).`,
+                    `Aplica la fórmula \\(A^2 - B^2 = (A-B)(A+B)\\).`
+                )
         };
     }
 
@@ -193,8 +222,16 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             polinomio: `${a2}x^2 ${segno} ${2 * a * b}x + ${b * b}`,
             soluzione: `${fattore}(${ax}${segno}${bRed})^2`,
             indizio: g > 1
-                ? `Prima fai un raccoglimento totale di \\(${g * g}\\), poi riconosci il quadrato di binomio.`
-                : `Controlla se il termine centrale è il doppio prodotto \\(2 \\cdot ${ax} \\cdot ${bRed}\\).`
+                ? _txt(
+                    `Prima fai un raccoglimento totale di \\(${g * g}\\), poi riconosci il quadrato di binomio.`,
+                    `First factor out \\(${g * g}\\), then recognize the perfect square trinomial.`,
+                    `Primero saca factor común \\(${g * g}\\), luego reconoce el trinomio cuadrado perfecto.`
+                )
+                : _txt(
+                    `Controlla se il termine centrale è il doppio prodotto \\(2 \\cdot ${ax} \\cdot ${bRed}\\).`,
+                    `Check if the middle term is twice the product \\(2 \\cdot ${ax} \\cdot ${bRed}\\).`,
+                    `Comprueba si el término central es el doble producto \\(2 \\cdot ${ax} \\cdot ${bRed}\\).`
+                )
         };
     }
 
@@ -214,8 +251,16 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             polinomio: `${p3} ${s} ${c2}x^2 + ${c1}x ${s} ${c0}`,
             soluzione: `${fattore}(${ax}${s}${bRed})^3`,
             indizio: g > 1
-                ? `Prima fai un raccoglimento totale di \\(${g * g * g}\\), poi riconosci il cubo di binomio.`
-                : `Riconosci lo sviluppo del cubo di un binomio: \\((A \\pm B)^3 = A^3 \\pm 3A^2B + 3AB^2 \\pm B^3\\).`
+                ? _txt(
+                    `Prima fai un raccoglimento totale di \\(${g * g * g}\\), poi riconosci il cubo di binomio.`,
+                    `First factor out \\(${g * g * g}\\), then recognize the cube of a binomial.`,
+                    `Primero saca factor común \\(${g * g * g}\\), luego reconoce el cubo de un binomio.`
+                )
+                : _txt(
+                    `Riconosci lo sviluppo del cubo di un binomio: \\((A \\pm B)^3 = A^3 \\pm 3A^2B + 3AB^2 \\pm B^3\\).`,
+                    `Recognize the cube of a binomial expansion: \\((A \\pm B)^3 = A^3 \\pm 3A^2B + 3AB^2 \\pm B^3\\).`,
+                    `Reconoce el desarrollo del cubo de un binomio: \\((A \\pm B)^3 = A^3 \\pm 3A^2B + 3AB^2 \\pm B^3\\).`
+                )
         };
     }
 
@@ -237,8 +282,16 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             polinomio: `${p3} ${s1} ${b * b * b}`,
             soluzione: `${fattore}(${ax}${s1}${bRed})(${a2x2}${s2}${abx}+${bRed * bRed})`,
             indizio: g > 1
-                ? `Prima fai un raccoglimento totale di \\(${g * g * g}\\), poi applica \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`
-                : `Riconosci ${isSomma ? "la somma" : "la differenza"} di cubi: \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`
+                ? _txt(
+                    `Prima fai un raccoglimento totale di \\(${g * g * g}\\), poi applica \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`,
+                    `First factor out \\(${g * g * g}\\), then apply \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`,
+                    `Primero saca factor común \\(${g * g * g}\\), luego aplica \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`
+                )
+                : _txt(
+                    `Riconosci ${isSomma ? "la somma" : "la differenza"} di cubi: \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`,
+                    `Recognize the ${isSomma ? "sum" : "difference"} of cubes: \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`,
+                    `Reconoce la ${isSomma ? "suma" : "diferencia"} de cubos: \\(A^3 ${s1} B^3 = (A ${s1} B)(A^2 ${s2} AB + B^2)\\).`
+                )
         };
     }
 
@@ -256,7 +309,11 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             metodo: "trinomio_caratteristico",
             polinomio: `x^2 ${sStr} ${pStr}`.replace(/\s+/g, " ").trim(),
             soluzione: `${fmt(p)}${fmt(q)}`,
-            indizio: `Cerca due numeri con somma \\(${s}\\) e prodotto \\(${prod}\\).`
+            indizio: _txt(
+                `Cerca due numeri con somma \\(${s}\\) e prodotto \\(${prod}\\).`,
+                `Find two numbers with sum \\(${s}\\) and product \\(${prod}\\).`,
+                `Busca dos números con suma \\(${s}\\) y producto \\(${prod}\\).`
+            )
         };
     }
 
@@ -278,8 +335,16 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             polinomio: `${termA} ${termB} ${termC}`.replace(/\s+/g, " ").trim(),
             soluzione: `${gTot === 1 ? "" : gTot}${f1}${f2}`,
             indizio: gTot > 1
-                ? `Prima fai un raccoglimento totale di \\(${gTot}\\), poi scomponi il trinomio cercando due numeri con prodotto \\(A \\cdot C\\) e somma \\(B\\).`
-                : `Cerca due numeri con prodotto \\(${A * C}\\) e somma \\(${B}\\) per spezzare il termine in \\(x\\) e raccogliere parzialmente.`
+                ? _txt(
+                    `Prima fai un raccoglimento totale di \\(${gTot}\\), poi scomponi il trinomio cercando due numeri con prodotto \\(A \\cdot C\\) e somma \\(B\\).`,
+                    `First factor out \\(${gTot}\\), then factor the trinomial by finding two numbers with product \\(A \\cdot C\\) and sum \\(B\\).`,
+                    `Primero saca factor común \\(${gTot}\\), luego factoriza el trinomio buscando dos números con producto \\(A \\cdot C\\) y suma \\(B\\).`
+                )
+                : _txt(
+                    `Cerca due numeri con prodotto \\(${A * C}\\) e somma \\(${B}\\) per spezzare il termine in \\(x\\) e raccogliere parzialmente.`,
+                    `Find two numbers with product \\(${A * C}\\) and sum \\(${B}\\) to split the \\(x\\) term and factor by grouping.`,
+                    `Busca dos números con producto \\(${A * C}\\) y suma \\(${B}\\) para dividir el término en \\(x\\) y agrupar.`
+                )
         };
     }
 
@@ -305,8 +370,16 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
             polinomio: poli,
             soluzione: `${k === 1 ? "" : k}${lin}${quad}`,
             indizio: k > 1
-                ? `Prima fai un raccoglimento totale di \\(${k}\\), poi cerca una radice tra i divisori del termine noto con la regola di Ruffini.`
-                : `Cerca uno zero del polinomio tra i divisori di \\(${Math.abs(c0)}\\) e applica la regola di Ruffini.`
+                ? _txt(
+                    `Prima fai un raccoglimento totale di \\(${k}\\), poi cerca una radice tra i divisori del termine noto con la regola di Ruffini.`,
+                    `First factor out \\(${k}\\), then find a root among the divisors of the constant term using Ruffini's rule.`,
+                    `Primero saca factor común \\(${k}\\), luego busca una raíz entre los divisores del término independiente con Ruffini.`
+                )
+                : _txt(
+                    `Cerca uno zero del polinomio tra i divisori di \\(${Math.abs(c0)}\\) e applica la regola di Ruffini.`,
+                    `Find a root of the polynomial among the divisors of \\(${Math.abs(c0)}\\) and apply Ruffini's rule.`,
+                    `Busca una raíz del polinomio entre los divisores de \\(${Math.abs(c0)}\\) y aplica la regla de Ruffini.`
+                )
         };
     }
 
@@ -314,18 +387,26 @@ function generaEsercizioScomposizione(metodo = "tutti", difficolta = "medio") {
         const a = randInt(1, difficolta === "base" ? 3 : 6);
         return {
             metodo: "mcd_polinomi",
-            polinomio: `\\text{M.C.D.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
+            polinomio: `\\text{${_txt("M.C.D.", "GCF", "M.C.D.")}}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
             soluzione: `(x-${a})`,
-            indizio: `Scomponi \\(x^2-${a * a} = (x-${a})(x+${a})\\) e prendi solo i fattori comuni col minimo esponente.`
+            indizio: _txt(
+                `Scomponi \\(x^2-${a * a} = (x-${a})(x+${a})\\) e prendi solo i fattori comuni col minimo esponente.`,
+                `Factor \\(x^2-${a * a} = (x-${a})(x+${a})\\) and take only the common factors with the lowest exponent.`,
+                `Factoriza \\(x^2-${a * a} = (x-${a})(x+${a})\\) y toma solo los factores comunes con el menor exponente.`
+            )
         };
     }
 
     const a = randInt(1, difficolta === "base" ? 3 : 6);
     return {
         metodo: "mcm_polinomi",
-        polinomio: `\\text{m.c.m.}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
+        polinomio: `\\text{${_txt("m.c.m.", "LCM", "m.c.m.")}}\\big((x-${a})^2,\\; x^2-${a * a}\\big)`,
         soluzione: `(x-${a})^2(x+${a})`,
-        indizio: `Scomponi \\(x^2-${a * a} = (x-${a})(x+${a})\\) e prendi fattori comuni e non comuni col massimo esponente.`
+        indizio: _txt(
+            `Scomponi \\(x^2-${a * a} = (x-${a})(x+${a})\\) e prendi fattori comuni e non comuni col massimo esponente.`,
+            `Factor \\(x^2-${a * a} = (x-${a})(x+${a})\\) and take all factors (common and uncommon) with the highest exponent.`,
+            `Factoriza \\(x^2-${a * a} = (x-${a})(x+${a})\\) y toma factores comunes y no comunes con el mayor exponente.`
+        )
     };
 }
 
@@ -334,7 +415,7 @@ initLab({
     dataDir: "../../assets/data/scomposizione",
     storageAudioKey: "audioAutoPolinomi",
     pageUrl: "https://carloghelfi.it/laboratori/scomposizione/scomposizione.html",
-    titoloCondivisione: "Scomposizione di Polinomi",
+    titoloCondivisione: _txt("Scomposizione di Polinomi", "Polynomial Factoring", "Factorización de Polinomios"),
     metodiDisponibili: METODI_SCOMPOSIZIONE,
     guideTutor: GUIDE_TUTOR_SCOMPOSIZIONE,
     generaEsercizio: generaEsercizioScomposizione

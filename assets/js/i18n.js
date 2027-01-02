@@ -47,6 +47,13 @@ const DIZIONARIO_I18N = {
         stud_derivate_desc: "Regole di derivazione, massimi, minimi, flessi e grafici completi.",
         stud_integrali_desc: "Integrali indefiniti, definiti, calcolo di aree e volumi.",
         stud_prob_desc: "Calcolo combinatorio, eventi, media, varianza e distribuzioni.",
+
+        // Traduce "Esempio:" nelle card e "Indizio:" / "Ascolta" negli esercizi
+        lbl_esempio: "Esempio:", 
+        lbl_indizio: "Indizio:", 
+        lbl_soluzione_corretta: "Soluzione corretta:", 
+        lbl_ascolta: "Ascolta", 
+        lbl_nessun_indizio: "Nessun indizio.",
                 
         // Header & Mega Menu
         nav_home: "Home",
@@ -174,6 +181,13 @@ const DIZIONARIO_I18N = {
         stud_integrali_desc: "Indefinite and definite integrals, areas, and volumes.",
         stud_prob_desc: "Combinatorics, events, mean, variance, and distributions.",
 
+        // Traduce "Esempio:" nelle card e "Indizio:" / "Ascolta" negli esercizi
+        lbl_esempio: "Example:", 
+        lbl_indizio: "Hint:", 
+        lbl_soluzione_corretta: "Correct solution:", 
+        lbl_ascolta: "Listen", 
+        lbl_nessun_indizio: "No hint available.",
+
         // Header & Mega Menu
         nav_home: "Home",
         nav_studenti: "Student Area",
@@ -296,6 +310,13 @@ const DIZIONARIO_I18N = {
         stud_derivate_desc: "Reglas de derivación, máximos, mínimos, inflexiones y gráficas completas.",
         stud_integrali_desc: "Integrales indefinidas, definidas, cálculo de áreas y volúmenes.",
         stud_prob_desc: "Combinatoria, sucesos, media, varianza y distribuciones.",
+
+        // Traduce "Esempio:" nelle card e "Indizio:" / "Ascolta" negli esercizi
+        lbl_esempio: "Ejemplo:", 
+        lbl_indizio: "Pista:", 
+        lbl_soluzione_corretta: "Solución correcta:", 
+        lbl_ascolta: "Escuchar", 
+        lbl_nessun_indizio: "Sin pistas.",
 
         // Header & Mega Menu
         nav_home: "Inicio",

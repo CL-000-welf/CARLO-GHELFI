@@ -34,6 +34,15 @@ let mediaRecorder = null;
 let audioChunks = [];
 let streamAttivo = null;
 
+// Restituisce la traduzione della chiave dal dizionario globale (con fallback)
+function _tLab(key, fallback) {
+    const lang = (typeof LINGUA_ATTIVA !== "undefined") ? LINGUA_ATTIVA : "it";
+    if (typeof DIZIONARIO_I18N !== "undefined" && DIZIONARIO_I18N[lang]?.[key]) {
+        return DIZIONARIO_I18N[lang][key];
+    }
+    return fallback;
+}
+
 /**
  * Inizializza l'intero laboratorio usando la configurazione fornita dal modulo specifico
  * (es. assets/js/laboratori/scomposizione.js).
@@ -47,6 +56,7 @@ let streamAttivo = null;
  * @param {Object} config.guideTutor - Mappa { metodo: { regola, passi } } per il profilo Tutor.
  * @param {Function} config.generaEsercizio - Funzione (metodo, difficolta) => oggetto esercizio.
  */
+
 function initLab(config) {
     window.LAB_CONFIG = config;
 
@@ -101,33 +111,37 @@ function initLab(config) {
         document.getElementById("btn-nuovo-esercizio")?.addEventListener("click", caricaEsercizioLocale);
 
         document.getElementById("btn-indizio")?.addEventListener("click", () => {
-            const testoIndizio = esercizioCorrente?.indizio || "Nessun indizio.";
+            const testoIndizio = esercizioCorrente?.indizio || _tLab("lbl_nessun_indizio", "Nessun indizio.");
+            const lblIndizio = _tLab("lbl_indizio", "Indizio:");
+            const lblAscolta = _tLab("lbl_ascolta", "Ascolta");
             mostraFeedback(
-                `<i class="fa-solid fa-lightbulb me-2"></i><strong>Indizio:</strong> ${testoIndizio}
+                `<i class="fa-solid fa-lightbulb me-2"></i><strong>${lblIndizio}</strong> ${testoIndizio}
                  <button type="button" class="btn btn-sm btn-outline-primary rounded-pill ms-2"
                          onclick="toggleLetturaVocale(this.dataset.testo, this)"
                          data-testo="${testoIndizio.replace(/"/g, '&quot;')}"
-                         aria-label="Ascolta indizio ad alta voce">
-                     <i class="fa-solid fa-volume-high"></i> Ascolta
+                         aria-label="${lblAscolta}">
+                     <i class="fa-solid fa-volume-high"></i> ${lblAscolta}
                  </button>`,
                 "alert-warning"
             );
-            leggiTesto(`Indizio: ${testoIndizio}`);
+            leggiTesto(`${lblIndizio} ${testoIndizio}`);
         });
 
         document.getElementById("btn-soluzione")?.addEventListener("click", () => {
             const sol = esercizioCorrente?.soluzione || "";
+            const lblSol = _tLab("lbl_soluzione_corretta", "Soluzione corretta:");
+            const lblAscolta = _tLab("lbl_ascolta", "Ascolta");
             mostraFeedback(
-                `<i class="fa-solid fa-eye me-2"></i>Soluzione corretta: <strong>\\(${sol}\\)</strong>
+                `<i class="fa-solid fa-eye me-2"></i>${lblSol} <strong>\\(${sol}\\)</strong>
                  <button type="button" class="btn btn-sm btn-outline-primary rounded-pill ms-2"
                          onclick="toggleLetturaVocale(this.dataset.testo, this)"
-                         data-testo="La soluzione corretta è ${sol.replace(/"/g, '&quot;')}"
-                         aria-label="Ascolta soluzione ad alta voce">
-                     <i class="fa-solid fa-volume-high"></i> Ascolta
+                         data-testo="${lblSol} ${sol.replace(/"/g, '&quot;')}"
+                         aria-label="${lblAscolta}">
+                     <i class="fa-solid fa-volume-high"></i> ${lblAscolta}
                  </button>`,
                 "alert-info"
             );
-            leggiTesto(`La soluzione corretta è: ${sol}`);
+            leggiTesto(`${lblSol} ${sol}`);
         });
 
         // Selettore Difficoltà (Base / Medio / Avanzato)
@@ -181,8 +195,9 @@ function renderTeoria() {
     const container = document.getElementById("teoria-container");
     if (!container) return;
 
-    container.innerHTML = db.teoria.map(item => {
-        const testoCompletoCard = `${item.titolo}. ${item.descrizione}. Formula: ${item.formula}. Esempio: ${item.esempio}`;
+   container.innerHTML = db.teoria.map(item => {
+        const lblEsempio = _tLab("lbl_esempio", "Esempio:");
+        const testoCompletoCard = `${item.titolo}. ${item.descrizione}. Formula: ${item.formula}. ${lblEsempio} ${item.esempio}`;
         const formulaPulita = String(item.formula || "").replace(/^\$\$|\$\$$/g, "").trim();
 
         return `
@@ -209,7 +224,7 @@ function renderTeoria() {
                          onclick="apriZoomFormula(this.dataset.formula, this.dataset.titolo)">
                         ${item.formula}
                     </div>
-                    <p class="mb-0 small"><strong>Esempio:</strong> ${item.esempio}</p>
+                    <p class="mb-0 small"><strong>${lblEsempio}</strong> ${item.esempio}</p>
                 </div>
             </div>
         </div>
