@@ -1,81 +1,142 @@
 /* ==================== ACCESSIBILITÀ CONDIVISA (carloghelfi.it) ==================== */
 let audioAutoAttivo = false;
-let voceItalianaScelta = null;
 let pulsanteAudioAttivo = null;
 let htmlOriginalePulsanteAudio = "";
 
+function _langAudio() {
+    return (typeof LINGUA_ATTIVA !== "undefined" && ["it", "en", "es"].includes(LINGUA_ATTIVA))
+        ? LINGUA_ATTIVA
+        : (localStorage.getItem("linguaLab") || "it");
+}
+
+function _tAudio(key, fallback) {
+    const lang = _langAudio();
+    if (typeof DIZIONARIO_I18N !== "undefined" && DIZIONARIO_I18N[lang]?.[key]) {
+        return DIZIONARIO_I18N[lang][key];
+    }
+    return fallback;
+}
+
 /**
- * Sceglie automaticamente la voce italiana più naturale disponibile nel browser/dispositivo.
+ * Sceglie automaticamente la voce più naturale disponibile nel browser per la lingua attiva.
  */
-function scegliVoceMigliore() {
+function scegliVoceMigliore(lang = _langAudio()) {
     if (!("speechSynthesis" in window)) return null;
     const voci = window.speechSynthesis.getVoices() || [];
-    const italiane = voci.filter(v => v.lang && v.lang.toLowerCase().startsWith("it"));
-    if (!italiane.length) return null;
+    const candidate = voci.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+    if (!candidate.length) return null;
 
     // Ordine di preferenza: voci neurali / naturali / potenziate rispetto a quelle robotiche base
     const priorita = [
-        /google italiano/i,
+        new RegExp(`google\\s+(italiano|us english|uk english|español)`, "i"),
         /natural|neural|online/i,
-        /elsa|isabella|diego|federica|luca|paola|alice/i,
+        /elsa|isabella|diego|federica|luca|paola|alice|samantha|aria|monica|jorge/i,
         /enhanced|premium|migliorat/i
     ];
 
     for (const regex of priorita) {
-        const trovata = italiane.find(v => regex.test(v.name));
+        const trovata = candidate.find(v => regex.test(v.name));
         if (trovata) return trovata;
     }
-    return italiane[0];
+    return candidate[0];
 }
 
 // Le voci vengono caricate in modo asincrono da Chrome/Safari
 if ("speechSynthesis" in window) {
-    voceItalianaScelta = scegliVoceMigliore();
     window.speechSynthesis.onvoiceschanged = () => {
-        voceItalianaScelta = scegliVoceMigliore();
+        // Ricalcolata dinamicamente in toggleLetturaVocale in base a _langAudio()
     };
 }
 
 /**
- * Converte testo + formule LaTeX in una lettura italiana naturale.
- * Evita che la sintesi vocale espanda variabili algebriche come "sx" ("sinistra") o "dx" ("destra").
+ * Converte testo + formule LaTeX in una lettura naturale nella lingua attiva (IT/EN/ES).
+ * Alleggerisce le parentesi usando "aperta / chiusa" ("open / close", "abre / cierra").
  */
-function latexToVoce(testo) {
-    return String(testo || "")
+function latexToVoce(testo, lang = _langAudio()) {
+    let s = String(testo || "")
         // 1. Rimuove delimitatori LaTeX (inclusi i singoli "$", che altrimenti vengono letti "dollari"!)
         .replace(/\\\(|\\\)|\$\$|\$/g, " ")
-        // 2. Pulisce parentesi descrittive ridondanti nella teoria (es. "(M.C.D.)" -> "")
+        // 2. Pulisce parentesi descrittive ridondanti nella teoria
         .replace(/\(\s*M\.?C\.?D\.?\s*\)/gi, "")
         .replace(/\(\s*m\.?c\.?m\.?\s*\)/gi, "")
-        // 3. Evita false espansioni italiane su variabili algebriche
-        .replace(/\bsx\b/gi, "esse x")
-        .replace(/\bdx\b/gi, "di x")
-        // 4. Comandi LaTeX comuni
-        .replace(/\\text\{([^}]+)\}/g, "$1")
-        .replace(/\\big/g, " ")
-        .replace(/\\;/g, ", ")
-        .replace(/\\cdot|\\times|·/g, " per ")
-        .replace(/\\pm/g, " più o meno ")
-        .replace(/\\mp/g, " meno o più ")
-        // 5. Potenze (inclusi esponenti tra parentesi o graffe, es. 2^(x-1) o x^{n+1})
-        .replace(/\^2\b/g, " alla seconda ")
-        .replace(/\^3\b/g, " alla terza ")
-        .replace(/\^(\d+)/g, " alla $1 ")
-        .replace(/\^\(([^)]+)\)/g, " elevato alla $1 ")
-        .replace(/\^\{([^}]+)\}/g, " elevato alla $1 ")
-        .replace(/\^([a-zA-Z])/g, " alla $1 ")
-        .replace(/\^/g, " elevato a ")
-        // 6. Separa le variabili nei prodotti impliciti (es. "ab" -> "a b", "2xy" -> "2 x y", "3ax" -> "3 a x")
-        .replace(/(\d)([a-zA-Z])/g, "$1 $2")
-        .replace(/\b([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2")
-        .replace(/\b([abcxyzkmn])([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2 $3")
-        // 7. Parentesi e operatori matematici (con virgole per pause naturali TTS)
-        .replace(/\(/g, ", aperta parentesi, ")
-        .replace(/\)/g, ", chiusa parentesi, ")
-        .replace(/-/g, " meno ")
-        .replace(/\+/g, " più ")
-        .replace(/=/g, ", uguale, ")
-        // 8. Pulizia finale
+        .replace(/\(\s*GCF\s*\)/gi, "")
+        .replace(/\(\s*LCM\s*\)/gi, "");
+
+    if (lang === "en") {
+        s = s
+            .replace(/\\text\{([^}]+)\}/g, "$1")
+            .replace(/\\big/g, " ")
+            .replace(/\\;/g, ", ")
+            .replace(/\\cdot|\\times|·/g, " times ")
+            .replace(/\\pm/g, " plus or minus ")
+            .replace(/\\mp/g, " minus or plus ")
+            .replace(/\^2\b/g, " squared ")
+            .replace(/\^3\b/g, " cubed ")
+            .replace(/\^(\d+)/g, " to the power of $1 ")
+            .replace(/\^\(([^)]+)\)/g, " to the power of $1 ")
+            .replace(/\^\{([^}]+)\}/g, " to the power of $1 ")
+            .replace(/\^([a-zA-Z])/g, " to the power of $1 ")
+            .replace(/\^/g, " to the power of ")
+            .replace(/(\d)([a-zA-Z])/g, "$1 $2")
+            .replace(/\b([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2")
+            .replace(/\b([abcxyzkmn])([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2 $3")
+            .replace(/\(/g, ", open, ")
+            .replace(/\)/g, ", close, ")
+            .replace(/-/g, " minus ")
+            .replace(/\+/g, " plus ")
+            .replace(/=/g, ", equals, ");
+    } else if (lang === "es") {
+        s = s
+            .replace(/\\text\{([^}]+)\}/g, "$1")
+            .replace(/\\big/g, " ")
+            .replace(/\\;/g, ", ")
+            .replace(/\\cdot|\\times|·/g, " por ")
+            .replace(/\\pm/g, " más o menos ")
+            .replace(/\\mp/g, " menos o más ")
+            .replace(/\^2\b/g, " al cuadrado ")
+            .replace(/\^3\b/g, " al cubo ")
+            .replace(/\^(\d+)/g, " a la $1 ")
+            .replace(/\^\(([^)]+)\)/g, " elevado a $1 ")
+            .replace(/\^\{([^}]+)\}/g, " elevado a $1 ")
+            .replace(/\^([a-zA-Z])/g, " a la $1 ")
+            .replace(/\^/g, " elevado a ")
+            .replace(/(\d)([a-zA-Z])/g, "$1 $2")
+            .replace(/\b([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2")
+            .replace(/\b([abcxyzkmn])([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2 $3")
+            .replace(/\(/g, ", abre, ")
+            .replace(/\)/g, ", cierra, ")
+            .replace(/-/g, " menos ")
+            .replace(/\+/g, " más ")
+            .replace(/=/g, ", igual a, ");
+    } else {
+        // Italiano (default)
+        s = s
+            .replace(/\bsx\b/gi, "esse x")
+            .replace(/\bdx\b/gi, "di x")
+            .replace(/\\text\{([^}]+)\}/g, "$1")
+            .replace(/\\big/g, " ")
+            .replace(/\\;/g, ", ")
+            .replace(/\\cdot|\\times|·/g, " per ")
+            .replace(/\\pm/g, " più o meno ")
+            .replace(/\\mp/g, " meno o più ")
+            .replace(/\^2\b/g, " alla seconda ")
+            .replace(/\^3\b/g, " alla terza ")
+            .replace(/\^(\d+)/g, " alla $1 ")
+            .replace(/\^\(([^)]+)\)/g, " elevato alla $1 ")
+            .replace(/\^\{([^}]+)\}/g, " elevato alla $1 ")
+            .replace(/\^([a-zA-Z])/g, " alla $1 ")
+            .replace(/\^/g, " elevato a ")
+            .replace(/(\d)([a-zA-Z])/g, "$1 $2")
+            .replace(/\b([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2")
+            .replace(/\b([abcxyzkmn])([abcxyzkmn])([abcxyzkmn])\b/g, "$1 $2 $3")
+            .replace(/\(/g, ", aperta, ")
+            .replace(/\)/g, ", chiusa, ")
+            .replace(/-/g, " meno ")
+            .replace(/\+/g, " più ")
+            .replace(/=/g, ", uguale, ");
+    }
+
+    return s
         .replace(/\\/g, " ")
         .replace(/\s+([,.;:])/g, "$1")
         .replace(/\s+/g, " ")
@@ -96,8 +157,6 @@ function ripristinaPulsanteAudio() {
 
 /**
  * Gestisce il Play/Stop unificato di qualsiasi pulsante di lettura vocale.
- * - Ricliccando lo stesso pulsante mentre sta leggendo -> ferma subito la lettura.
- * - Cliccando un altro pulsante -> ferma la lettura precedente e avvia la nuova.
  */
 function toggleLetturaVocale(testo, btn = null) {
     if (!("speechSynthesis" in window)) return;
@@ -115,13 +174,15 @@ function toggleLetturaVocale(testo, btn = null) {
     window.speechSynthesis.cancel();
     ripristinaPulsanteAudio();
 
-    const pulito = latexToVoce(testo);
+    const lang = _langAudio();
+    const pulito = latexToVoce(testo, lang);
     if (!pulito) return;
 
+    const mappaLang = { it: "it-IT", en: "en-US", es: "es-ES" };
     const msg = new SpeechSynthesisUtterance(pulito);
-    msg.lang = "it-IT";
-    if (!voceItalianaScelta) voceItalianaScelta = scegliVoceMigliore();
-    if (voceItalianaScelta) msg.voice = voceItalianaScelta;
+    msg.lang = mappaLang[lang] || "it-IT";
+    const voce = scegliVoceMigliore(lang);
+    if (voce) msg.voice = voce;
 
     msg.rate = 0.95;   // ritmo naturale e comprensibile
     msg.pitch = 1.0;   // tono naturale
@@ -131,7 +192,6 @@ function toggleLetturaVocale(testo, btn = null) {
         htmlOriginalePulsanteAudio = btn.innerHTML;
         btn.classList.add("audio-attivo");
 
-        // Se è solo icona (card Teoria) mostra lo stop rosso; se ha testo mostra "Stop"
         const haTesto = btn.textContent.trim().length > 0;
         btn.innerHTML = haTesto
             ? `<i class="fa-solid fa-stop me-1"></i>Stop`
@@ -165,7 +225,13 @@ function inizializzaToggleAudio(toggleId = "toggle-audio-auto", storageKey = "au
         audioAutoAttivo = toggleAudio.checked;
         localStorage.setItem(storageKey, audioAutoAttivo);
         if (audioAutoAttivo) {
-            leggiTesto("Lettura vocale automatica attivata.", true);
+            const lang = _langAudio();
+            const msgOn = lang === "en"
+                ? "Automatic voice read-aloud enabled."
+                : lang === "es"
+                    ? "Lectura de voz automática activada."
+                    : "Lettura vocale automatica attivata.";
+            leggiTesto(msgOn, true);
         } else {
             window.speechSynthesis?.cancel();
             ripristinaPulsanteAudio();
@@ -175,7 +241,6 @@ function inizializzaToggleAudio(toggleId = "toggle-audio-auto", storageKey = "au
 
 /**
  * Apre il modale di zoom della formula con pulsante "Ascolta formula" in modalità Play/Stop.
- * Ferma automaticamente la sintesi vocale quando il modale viene chiuso.
  */
 function apriZoomFormula(latexFormula, titolo = "") {
     let modalEl = document.getElementById("modal-zoom-formula");
@@ -204,7 +269,6 @@ function apriZoomFormula(latexFormula, titolo = "") {
         `;
         document.body.appendChild(modalEl);
 
-        // Quando si chiude il modale, ferma subito la voce e ripristina il pulsante
         modalEl.addEventListener("hidden.bs.modal", () => {
             window.speechSynthesis?.cancel();
             ripristinaPulsanteAudio();
@@ -214,8 +278,15 @@ function apriZoomFormula(latexFormula, titolo = "") {
     document.getElementById("zoom-formula-titolo").textContent = titolo;
     document.getElementById("zoom-formula-corpo").innerHTML = `$$${latexFormula}$$`;
 
+    const lang = _langAudio();
+    const lblAscoltaFormula = lang === "en"
+        ? "Listen to formula"
+        : lang === "es"
+            ? "Escuchar fórmula"
+            : _tAudio("lbl_ascolta_formula", "Ascolta formula");
+
     const btnAscolta = document.getElementById("btn-zoom-ascolta");
-    btnAscolta.innerHTML = `<i class="fa-solid fa-volume-high me-2"></i>Ascolta formula`;
+    btnAscolta.innerHTML = `<i class="fa-solid fa-volume-high me-2"></i>${lblAscoltaFormula}`;
     btnAscolta.onclick = () => toggleLetturaVocale(latexFormula, btnAscolta);
 
     if (window.MathJax?.typesetPromise) {
