@@ -11,8 +11,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     };
 
-    await loadPartial("#site-header", "includes/header.html");
-    await loadPartial("#site-footer", "includes/footer.html");
+    await loadPartial("#site-header", "/includes/header.html");
+    await loadPartial("#site-footer", "/includes/footer.html");
     
     // Così i pulsanti della lingua appena caricati si illuminano subito sulla lingua attiva
     if (typeof applicaTraduzioni === "function") applicaTraduzioni();
@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Salva sempre il profilo attivo
     localStorage.setItem("profiloDidattico", profilo);
-    // Colore automatico in base alla modalità (Standard / BES / Sostegno)
+    // Colore automatico in base alla modalità (Autonomia / BES / Sostegno)
     document.body.classList.add(`tema-${profilo}`);
 
     // Espone una variabile globale comoda per app.js e i futuri laboratori
@@ -76,17 +76,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     const container = document.getElementById("profilo-badge-container");
     if (container) {
         const etichette = {
-            standard: { testo: "Standard", classe: "bg-navy-soft text-navy" },
-            bes: { testo: "BES / DSA", classe: "bg-success-subtle text-success" },
-            tutor: { testo: "Tutor / Sostegno", classe: "bg-primary-subtle text-primary" }
+            standard: { key: "prof_standard", testo: "Autonomia", classe: "bg-navy-soft text-navy" },
+            bes: { key: "prof_bes", testo: "BES / DSA", classe: "bg-success-subtle text-success" },
+            tutor: { key: "prof_tutor", testo: "Tutor / Sostegno", classe: "bg-primary-subtle text-primary" }
         };
         const info = etichette[profilo];
         container.innerHTML = `
             <span class="badge ${info.classe} rounded-pill px-3 py-2 fw-semibold">
-                Modalità attiva: ${info.testo}
-                <a href="modalita.html" class="ms-2 text-decoration-underline text-reset fw-normal">Cambia</a>
+                <span data-i18n="modalita_attiva">Modalità attiva:</span>
+                <span data-i18n="${info.key}">${info.testo}</span>
+                <a href="/modalita.html" class="ms-2 text-decoration-underline text-reset fw-normal" data-i18n="btn_cambia">Cambia</a>
             </span>
         `;
+        if (typeof applicaTraduzioni === "function") applicaTraduzioni();
     }
 
     // 2. Propaga ?profilo=... a TUTTI i link dei laboratori (oggi scomposizione, domani retta, coniche, ecc.)
