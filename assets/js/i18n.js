@@ -1,6 +1,11 @@
 /* ==================== SISTEMA MULTILINGUA (i18n.js) ==================== */
 const DIZIONARIO_I18N = {
     it: {
+        // Home (index.html)
+        home_contatti: "Contatti",
+        home_linkedin: "Profilo LinkedIn",
+        home_area_studenti_btn: "AREA STUDENTI",
+                
         // Header & Mega Menu
         nav_home: "Home",
         nav_studenti: "Area Studenti",
@@ -80,6 +85,11 @@ const DIZIONARIO_I18N = {
         fb_errore_std: "Non proprio."
     },
     en: {
+        // Home (index.html)
+        home_contatti: "Contact",
+        home_linkedin: "LinkedIn Profile",
+        home_area_studenti_btn: "STUDENT AREA",
+
         // Header & Mega Menu
         nav_home: "Home",
         nav_studenti: "Student Area",
@@ -156,6 +166,11 @@ const DIZIONARIO_I18N = {
         fb_errore_std: "Not quite."
     },
     es: {
+        // Home (index.html)
+        home_contatti: "Contacto",
+        home_linkedin: "Perfil de LinkedIn",
+        home_area_studenti_btn: "ÁREA DE ESTUDIANTES",
+        
         // Header & Mega Menu
         nav_home: "Inicio",
         nav_studenti: "Área de Estudiantes",
